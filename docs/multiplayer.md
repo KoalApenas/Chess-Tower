@@ -9,7 +9,9 @@ Cada servidor mantém 12 filas, uma por combinação de ante e jogo. Dois jogado
 3. Todos usam a mesma porta TCP, por padrão `32145`. Para testar no mesmo computador, conecte duas instâncias a `127.0.0.1`. Use perfis separados para evitar que uma instância sobrescreva a campanha da outra.
 4. Entre na fila com o mesmo ante e jogo do adversário. O relógio começa quando os dois se conectam à partida.
 
-O programa aceita IPv4 e `localhost`. O servidor recebe nomes de até 24 caracteres, ante, jogo e lances. Esta versão usa TCP em texto aberto, sem contas, autenticação ou reconexão. A campanha fica no cliente. Use uma rede de confiança. Não há servidor público incluído.
+Use a versão **0.2.1** nos dois clientes e no servidor. O protocolo 3 separa os jogadores das versões anteriores para que ambos os lados reconheçam as capturas em L dos peões.
+
+O programa aceita IPv4 e `localhost`. O servidor recebe nomes de até 24 caracteres, ante, jogo, cartas, imunidades e ações. Cada cliente recebe o baralho do rival para reproduzir a partida. Esta versão usa TCP em texto aberto, sem contas, autenticação ou reconexão. A campanha fica no cliente. O servidor valida o formato do inventário, mas não consegue confirmar o histórico das compras locais. Use uma rede de confiança. Não há servidor público incluído.
 
 ## Servidor dedicado
 
@@ -39,7 +41,8 @@ O último argumento pode ser o IPv4 de uma única interface local. Evite iniciar
 
 ## Regras e diagnóstico
 
-- O servidor mantém o tabuleiro e valida lado, número e legalidade de cada lance. Ambos os clientes aguardam a confirmação antes de aplicar a jogada.
+- O servidor mantém o tabuleiro e valida a ordem das ações, o jogador, o alvo e a legalidade de cada lance ou gambito. Ambos os clientes aguardam a confirmação antes de aplicar a jogada. O servidor sorteia a ordem de Fischer e o resultado de Cara ou coroa.
+- Controle de mentes cobra tempo do jogador que move as peças. Durante o controle, os dois baralhos ficam bloqueados. A Distorção no espaço-tempo mantém o relógio infinito, com derrota após dez minutos de inatividade na sua vez. Usar cartas e enviar mensagens de conexão não reinicia o prazo.
 - O tempo por jogador vem de `src/stages.lua`. Rapid tem 10 minutos, Blitz tem 5 e Bullet tem 2. O servidor sincroniza os relógios a cada segundo e após cada lance.
 - Fechar a conexão durante a partida dá vitória ao adversário. Se a conexão parar de responder, o servidor encerra a sessão após 18 segundos sem mensagens. Sair da fila antes do pareamento libera a vaga.
 - Em caso de espera prolongada, confira servidor, porta, ante e jogo de ambos. Se a conexão falhar, verifique se o servidor está em execução e se o firewall permite a conexão na rede usada.
@@ -50,4 +53,4 @@ O último argumento pode ser o IPv4 de uma única interface local. Evite iniciar
 .\tools\love-11.5-win64\lovec.exe . --test net
 ```
 
-O teste usa portas temporárias em `127.0.0.1`. Ele cobre clientes TCP reais, filas distintas, lances inválidos, xeque-mate, repetição, tempo esgotado, desistência, queda e hospedagem no jogo.
+O teste usa portas temporárias em `127.0.0.1`. Ele cobre clientes TCP reais, filas distintas, versões incompatíveis, lances inválidos, xeque-mate, repetição, tempo esgotado, desistência, queda e hospedagem no jogo. Uma partida com os dois clientes exercita o embaralhamento, o congelamento, as extensões do relógio, a segunda jogada, o controle do rival, a captura de peão em L e o limite de inatividade.

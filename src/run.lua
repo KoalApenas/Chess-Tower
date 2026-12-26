@@ -1,15 +1,20 @@
 local Stages = require("src.stages")
 local Chess = require("src.chess")
+local Shop = require("src.shop")
+local Codec = require("src.codec")
+local Cards = require("src.cards")
+local Effects = require("src.effects")
 
-local Run = {}
+local Run = setmetatable({}, {__index=Shop})
 Run.__index = Run
 
 function Run.new(mode, game, rating, side)
     assert(mode == "online" or mode == "offline" or mode == "test")
     return setmetatable({
-        ante = 1, game = game or 1, lives = 3, cash = 0, rerolls = 0,
+        ante = 1, game = game or 1, lives = 3, cash = 4, rerolls = 0,
         mode = mode, phase = "ready", level = rating, side = side or "w",
-        moves = {}, san = {},
+        moves = {}, san = {}, gambits = {}, jokers = {}, tokens = {},
+        offers = {}, packs = {}, paid = {gambits={},jokers={}}, permanent = {},
     }, Run)
 end
 
@@ -18,11 +23,13 @@ function Run:rating()
 end
 
 function Run:begin(side)
-    assert(self.phase == "ready" or self.phase == "shop")
+    if self.pack or (self.phase~="ready" and self.phase~="shop") then return false end
     self.side = side or self.side
     self.phase, self.board, self.moves, self.san = "match", Chess.new(), {}, {}
+    self.effects = nil
     local seconds = Stages.seconds[self.game]
     self.clocks = {w = seconds, b = seconds}
+    return true
 end
 
 function Run:play(uci)
@@ -37,89 +44,142 @@ end
 
 function Run:tick(seconds)
     if self.phase ~= "match" or self.mode == "online" then return end
-    local side = self.board.turn
+    local side = self.effects and Effects.controller(self) or self.board.turn
+    if self.effects and self.effects.infinite and self.effects.infinite[side] then return end
     self.clocks[side] = math.max(0, self.clocks[side] - seconds)
     if self.clocks[side] == 0 then
         local other = side == "w" and "b" or "w"
-        return self.board:canMate(other) and other or "draw", "time"
+        local rules = self.effects and Effects.rules(self)
+        return self.board:canMate(other,rules) and other or "draw", "time"
     end
 end
 
-function Run:finish(result)
+function Run:finish(result,reason)
     assert(self.phase == "match")
     local outcome = result == "draw" and "draw" or result == self.side and "win" or "loss"
-    self.phase = "ready"
-    local reward = 0
-    if self.mode == "test" then
+    if self.mode=="test" then
         self.phase = "done"
-    elseif outcome == "win" then
-        reward = 5
-        self.cash, self.rerolls = self.cash + reward, 0
-        if self.game < #Stages.names then
-            self.game, self.phase = self.game + 1, "shop"
-        elseif self.ante < #Stages.ratings then
-            self.ante, self.game, self.phase = self.ante + 1, 1, "shop"
-        else
-            self.phase = "won"
-        end
-    elseif outcome == "loss" then
-        self.lives = self.lives - 1
-        if self.lives == 0 then self.phase = "lost" end
+        return outcome,0,{base=0,bonus=0,interest=0,sadist=0}
     end
-    return outcome, reward
+    local bonus = outcome=="draw" and 1 or 0
+    if outcome=="win" then
+        bonus = reason=="time" and 2 or reason=="mate" and 3 or 0
+    end
+    local sadist = outcome=="loss" and self:has("sadist") and 7 or 0
+    local interest = math.min(5,math.floor(self.cash/4))
+    local breakdown = {base=self.game,bonus=bonus,interest=interest,sadist=sadist}
+    local reward = self.game+bonus+interest+sadist
+    self.cash = self.cash+reward
+    if outcome=="loss" then self.lives = self.lives-1 end
+
+    -- Each stage is played only once. Surviving the last stage clears the tower.
+    if self.lives<=0 then
+        self.phase="lost"
+    elseif self.ante==#Stages.ratings and self.game==#Stages.names then
+        self.phase="won"
+    else
+        self.game=self.game+1
+        if self.game>#Stages.names then self.ante,self.game=self.ante+1,1 end
+        self.phase="shop"
+        self:visit()
+    end
+    return outcome,reward,breakdown
 end
 
-function Run:price()
-    return 5 + self.rerolls
-end
-
--- Charge only after the store has actually supplied a new selection.
-function Run:reroll(refresh)
-    if self.phase ~= "shop" or self.cash < self:price() or not refresh or not refresh() then
-        return false
-    end
-    self.cash, self.rerolls = self.cash - self:price(), self.rerolls + 1
-    return true
-end
+local inventory = {"gambits","jokers","tokens","paid","permanent","tokenAnte","token"}
+local boardState = {"seen","repetitions","again","againPawn","againSame","pendingEp"}
 
 function Run:snapshot()
     if self.mode == "test" or self.phase == "won" or self.phase == "lost" then return {} end
     local data = {mode = self.mode, ante = self.ante, game = self.game, phase = self.phase,
         cash = self.cash, lives = self.lives, rerolls = self.rerolls, side = self.side}
-    if self.phase == "match" and self.mode == "offline" then
+    local state = {}
+    for _,key in ipairs(inventory) do state[key]=self[key] end
+    if self.phase=="shop" then
+        state.offers,state.packs,state.pack=self.offers,self.packs,self.pack
+    elseif self.phase=="match" and self.mode=="offline" then
         data.w, data.b = self.clocks.w, self.clocks.b
         data.moves = table.concat(self.moves, " ")
+        -- Card effects can change the position without a move. FEN records
+        -- those changes, while the remaining fields restore a pending turn.
+        if self.effects or self.board.again then
+            state.fen,state.san,state.effects=self.board:fen(),self.san,self.effects
+            for _,key in ipairs(boardState) do state[key]=self.board[key] end
+        end
     end
+    data.state = Codec.encode(state)
     return data
 end
 
-function Run.restore(data)
+local function validList(list,group,limit)
+    if type(list)~="table" or #list>limit then return false end
+    local seen={}
+    for _,id in ipairs(list) do
+        if not Cards[id] or Cards[id].group~=group or (group~="gambits" and seen[id]) then return false end
+        seen[id]=true
+    end
+    return true
+end
+
+local function restore(data)
     if data.mode ~= "offline" and data.mode ~= "online" then return end
     if not Stages.valid(data.ante, data.game) or (data.side ~= "w" and data.side ~= "b") then return end
     if not data.lives or data.lives < 1 or data.lives > 3 or not data.cash or not data.rerolls then return end
+    if data.cash<0 or data.rerolls<0 then return end
     local r = Run.new(data.mode, data.game, nil, data.side)
     r.ante, r.cash, r.lives, r.rerolls = data.ante, data.cash, data.lives, data.rerolls
+    local s={}
+    if data.state then
+        s=Codec.decode(data.state)
+        if not s or not validList(s.gambits,"gambits",5) or not validList(s.jokers,"jokers",5)
+            or not validList(s.tokens,"tokens",4) then return end
+        for _,key in ipairs(inventory) do r[key]=s[key] end
+    end
     if data.phase == "match" then
         r:begin()
         if data.mode == "online" then
             -- A terminated connection cannot be resumed against a live opponent.
-            r:finish(r.side == "w" and "b" or "w")
+            r:finish(r.side == "w" and "b" or "w","disconnect")
             return r, "disconnect"
         end
         if not data.w or not data.b or not data.moves then return end
-        local limit = Stages.seconds[r.game]
-        if math.min(data.w, data.b) <= 0 or math.max(data.w, data.b) > limit then return end
-        r.clocks.w, r.clocks.b = data.w, data.b
-        for uci in data.moves:gmatch("%S+") do
-            if not r:play(uci) then return end
+        if math.min(data.w,data.b)<=0 or math.max(data.w,data.b)==math.huge then return end
+        if s.fen then
+            r.board=Chess.new(s.fen)
+            for _,key in ipairs(boardState) do r.board[key]=s[key] end
+            r.san,r.effects=s.san,s.effects
+            for uci in data.moves:gmatch("%S+") do table.insert(r.moves,uci) end
+            local me=r.effects and r.effects.players and r.effects.players[r.side]
+            if me then
+                me.gambits,me.jokers,me.cash,me.permanent=r.gambits,r.jokers,r.cash,r.permanent
+            end
+        else
+            -- v0.1.1 saves and plain chess can be reconstructed from UCI.
+            for uci in data.moves:gmatch("%S+") do
+                if not r:play(uci) then return end
+            end
+            if r.board:result() then return end
         end
-        if r.board:result() then return end
+        r.clocks.w, r.clocks.b = data.w, data.b
     elseif data.phase == "ready" or data.phase == "shop" then
         r.phase = data.phase
+        if r.phase=="shop" then
+            if s.offers then
+                r.offers,r.packs,r.pack=s.offers,s.packs,s.pack
+                r:repairJokers()
+            else
+                r:visit()
+            end
+        end
     else
         return
     end
     return r
+end
+
+function Run.restore(data)
+    local ok,r,reason=pcall(restore,data)
+    if ok then return r,reason end
 end
 
 return Run

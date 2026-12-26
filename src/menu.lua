@@ -96,7 +96,7 @@ local function home(a)
     end)
     UI.rect(196,666,2,21,c.edge)
     icon(a.prefs.volume==0 and "mute" or "sound",235,676,2,sound and c.gold or c.pale)
-    label("v0.1.1",1245,677,"e5d6ed","right",nil,16)
+    label("v0.2.1",1245,677,"e5d6ed","right",nil,16)
     if preview and r then campaign(a,r) end
 end
 
@@ -105,7 +105,7 @@ local function modes(a)
     local choices={
         {"online","Multiplayer",a:t("Encontre alguém no mesmo ante e jogo","Match with someone at your stage"),"globe"},
         {"offline","Offline",a:t("Suba os 4 antes contra o Stockfish","Climb all 4 antes against Stockfish"),"tower"},
-        {"test",a:t("Modo teste","Practice"),a:t("Escolha cor, relógio e força do motor","Choose color, time and engine strength"),"settings"},
+        {"test",a:t("Modo teste","Practice"),a:t("Escolha cartas, cor, tempo e nível","Choose cards, color, time and level"),"settings"},
     }
     for i,entry in ipairs(choices) do
         local top=y+97+(i-1)*104
@@ -167,7 +167,10 @@ local function practice(a)
             button(k..i,s,376+(i-1)*180,y+293+(group-1)*64,168,48,function() p[k]=i end,p[k]==i and "gold" or nil)
         end
     end
-    label(a:t("O treino não altera a campanha.","Practice does not affect your run."),640,y+436,c.muted,"center")
+    local build=p.build
+    local count=#build.gambits+#build.jokers+#build.tokens
+    button("build",a:t("Montar baralho","Build deck").."   "..count.."/14",376,y+414,306,43,function() a:go("build") end,nil,"joker")
+    button("trialShop",a:t("Loja de teste","Test shop"),694,y+414,210,43,function() a:testGame(true) end,nil,"coin")
     button("back",a:t("Voltar","Back"),376,y+469,177,53,function() a:back() end)
     button("start",a:t("Jogar","Play"),571,y+469,333,53,function() a:testGame() end,"gold","play")
 end
@@ -207,6 +210,10 @@ local function queue(a)
 end
 
 function Menu.draw(a)
+    if a.screen=="build" then
+        UI.sky(.8)
+        return require("src.card_ui").build(a)
+    end
     UI.sky()
     UI.active=a.screen=="home"
     banner(a)

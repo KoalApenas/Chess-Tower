@@ -13,7 +13,7 @@ local defaults = {
 local function encode(fields)
     local lines = {}
     for key, value in pairs(fields) do
-        local s = tostring(value)
+        local s = type(value)=="number" and string.format("%.17g",value) or tostring(value)
         assert(not s:find("[%c]"))
         lines[#lines + 1] = key .. "=" .. s .. "\n"
     end
@@ -49,11 +49,18 @@ end
 -- Alternate files. A truncated write leaves the last complete snapshot intact.
 function Storage.open(prefix)
     local self = setmetatable({prefix = prefix or "tower", sequence = 0, prefs = {}}, Storage)
-    local data = {}
+    local data, candidates = {}, {}
     for i = 0, 1 do
         local candidate = read(self.prefix .. i .. ".sav")
-        if candidate and candidate.sequence > self.sequence then
-            data, self.sequence = candidate, candidate.sequence
+        if candidate then table.insert(candidates,candidate) end
+    end
+    table.sort(candidates,function(a,b) return a.sequence>b.sequence end)
+    for _,candidate in ipairs(candidates) do
+        local run,interrupted=Run.restore(candidate)
+        if not candidate.mode or run then
+            data,self.sequence=candidate,candidate.sequence
+            self.run,self.interrupted=run,interrupted
+            break
         end
     end
     for k, v in pairs(defaults) do
@@ -63,10 +70,14 @@ function Storage.open(prefix)
     local p = self.prefs
     if not utf8.len(p.name) or p.name:match("^%s*$") then p.name = defaults.name end
     if p.theme < 1 or p.theme > 3 then p.theme = 1 end
-    self.run, self.interrupted = Run.restore(data)
     if self.interrupted then
         p.loss = p.loss + 1
-        if self.run.phase == "lost" then self.run = nil end
+        p.best = math.max(p.best,(data.ante-1)*3+data.game)
+        if self.run.phase=="won" then p.towers=p.towers+1 end
+        if self.run.phase=="lost" or self.run.phase=="won" then self.run=nil end
+        self:save()
+    elseif self.run and not data.state then
+        -- Persist the first offers generated for a shop from an older save.
         self:save()
     end
     return self

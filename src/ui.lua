@@ -4,6 +4,23 @@ local Typography = require("src.typography")
 local g = love.graphics
 local UI = {point=View.point, measure=Typography.width}
 local hand, arrow, cursor
+local skyShader
+
+-- Apply the phosphor pattern only to the illustration. Typography, pieces
+-- and hit targets keep their native pixel grid, including on high DPI.
+local skyEffect=[[
+extern number phase;
+vec4 effect(vec4 tint, Image art, vec2 uv, vec2 pixel) {
+    vec2 d = uv - vec2(0.5);
+    float falloff = 1.0 - dot(d,d)*0.46;
+    float lines = 0.965 + 0.035*cos(pixel.y*2.0944);
+    float air = sin(phase*0.46 + uv.y*8.0 + cos(uv.x*11.0));
+    vec4 sampleColor = Texel(art,uv);
+    sampleColor.rgb *= falloff*lines;
+    sampleColor.rgb += vec3(0.013,0.004,0.025)*(1.0+air);
+    return sampleColor*tint;
+}
+]]
 
 UI.c = {
     ink="0b0922", night="141331", panel="1d1d40", raised="292953",
@@ -14,6 +31,7 @@ UI.c = {
 function UI.init()
     hand, arrow = love.mouse.getSystemCursor("hand"), love.mouse.getSystemCursor("arrow")
     Art.init()
+    skyShader=g.newShader(skyEffect)
 end
 
 function UI.begin(app)
@@ -84,10 +102,13 @@ end
 function UI.button(id,s,x,y,w,h,fn,style,icon)
     local c = UI.c
     local hot = UI.hit(id,x,y,w,h,fn)
-    local primary, danger = style=="gold",style=="red"
+    local primary, danger = style=="gold",style=="red" or style=="sale"
     local fill = primary and (hot and "ffe7a3" or c.gold) or danger and (hot and "fd8c91" or "da5369") or (hot and "404075" or c.raised)
     local ink = primary and "38203a" or c.white
     local edge = primary and "ffeec2" or danger and "ff9b96" or (hot and c.gold or c.edge)
+    if style=="sale" then
+        fill,ink,edge=hot and "ffa4a5" or "ff7988","2e1027","ffc0af"
+    end
     if not fn then fill,ink,edge = c.night,"8682a9","38375b" end
     if hot then y = y-2 end
     UI.box(x,y+5,w,h,c.ink,6)
@@ -95,7 +116,7 @@ function UI.button(id,s,x,y,w,h,fn,style,icon)
     UI.box(x,y,w,h,edge,6)
     UI.box(x+2,y+2,w-4,h-4,fill,5)
     if icon then Art.icon(icon,x+(s=="" and w/2 or 25),y+h/2,2,ink) end
-    UI.text(s,x+w/2+(icon and 10 or 0),y+h/2-1,h>=50 and 35 or 29,ink,"center",w-(icon and 52 or 24))
+    UI.text(s,x+w/2+(icon and 10 or 0),y+h/2-1,h>=50 and 35 or 29,ink,"center",w-(icon and 52 or style=="sale" and 12 or 24))
     return hot
 end
 
@@ -116,7 +137,12 @@ end
 function UI.sky(darken)
     local img = Art.background
     g.setColor(1,1,1)
+    if skyShader and UI.time>0 then
+        skyShader:send("phase",UI.time)
+        g.setShader(skyShader)
+    end
     g.draw(img,View.left,View.top,0,View.width/img:getWidth(),View.height/img:getHeight())
+    g.setShader()
     local t=UI.time
     for i=1,64 do
         local x=(i*137+43)%1260

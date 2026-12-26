@@ -2,6 +2,7 @@ local socket = require("socket")
 local Chess = require("src.chess")
 local Stages = require("src.stages")
 local Wire = require("src.net_wire")
+local Effects = require("src.effects")
 
 local Server = {}
 Server.__index = Server
@@ -25,7 +26,8 @@ function Server.new(port, bind)
 end
 
 local function broadcast(match, event)
-    local line = string.format("%s %d %d", event,
+    local line = string.format("%s %s%s%d %d %d", event,match.board.turn,Effects.controller(match),
+        match.effects.infinite[Effects.controller(match)] and 1 or 0,
         math.ceil(match.clocks.w * 1000), math.ceil(match.clocks.b * 1000))
     match.w.wire:queue(line)
     match.b.wire:queue(line)
@@ -47,25 +49,37 @@ local function pair(white, black, time)
     local seconds = Stages.seconds[white.game]
     local match = {
         w = white, b = black, clocks = {w = seconds, b = seconds},
-        board = Chess.new(), ply = 0, last = time, sync = time,
+        board = Chess.new(), ply = 0, last = time, sync = time, lastMove=time,
+        moves={},san={},side="w",gambits=white.build.gambits,jokers=white.build.jokers,
+        permanent=white.build.permanent,cash=0,
     }
     white.ticket, black.ticket = nil, nil
     white.match, black.match = match, match
     white.side, black.side = "w", "b"
-    white.wire:queue("BEGIN w " .. black.name)
-    black.wire:queue("BEGIN b " .. white.name)
+    local seed=math.random(1,10000000)
+    Effects.init(match,black.build,seed)
+    white.wire:queue("BEGIN w "..seed.." "..Wire.build(black.build).." "..black.name)
+    black.wire:queue("BEGIN b "..seed.." "..Wire.build(white.build).." "..white.name)
+    broadcast(match,"CLOCK")
 end
 
 -- Both peers share this timestamp. Charge the elapsed interval once, before
 -- accepting input, even if a move and a flag fall arrive on the same tick.
 local function advance(match, time)
     if time <= match.last then return end
-    local side, clocks = match.board.turn, match.clocks
-    clocks[side] = math.max(0, clocks[side] - (time - match.last))
+    local side, clocks = Effects.controller(match), match.clocks
+    if match.effects.infinite[side] then
+        if time-match.lastMove>=600 then
+            finish(match,other[side],"time",time)
+            return
+        end
+    else
+        clocks[side] = math.max(0, clocks[side] - (time - match.last))
+    end
     match.last = time
     if clocks[side] <= 0 then
         local winner = other[side]
-        finish(match, match.board:canMate(winner) and winner or "draw", "time", time)
+        finish(match, match.board:canMate(winner,Effects.rules(match)) and winner or "draw", "time", time)
     elseif time - match.sync >= 1 then
         broadcast(match, "CLOCK")
         match.sync = time
@@ -78,9 +92,11 @@ local function handle(peer, line, time)
     peer.credit = peer.credit - 1
     peer.last = time
     if not peer.name then
-        local ante, game, name = line:match("^JOIN 1 (%d) (%d) (.+)$")
+        local version, ante, game, build, name = line:match("^JOIN (%d+) (%d) (%d) (%S+) (.+)$")
+        if tonumber(version)~=Wire.version then return false end
+        peer.build=Wire.readBuild(build)
         ante, game = tonumber(ante), tonumber(game)
-        if not Stages.valid(ante, game) or not Wire.validName(name) then return false end
+        if not peer.build or not Stages.valid(ante, game) or not Wire.validName(name) then return false end
         peer.ticket, peer.game, peer.name = ante .. "/" .. game, game, name
         peer.wire:queue("WAIT")
         return true
@@ -95,15 +111,27 @@ local function handle(peer, line, time)
         finish(match, other[peer.side], "resign", time)
         return true
     end
-    local ply, uci = line:match("^MOVE (%d+) (.+)$")
-    if not Wire.validMove(uci) then return false end
-    if peer.side ~= match.board.turn or tonumber(ply) ~= match.ply + 1 or not match.board:play(uci) then
+    local kind, ply, value = line:match("^(%u+) (%d+) (.+)$")
+    local event
+    if peer.side==Effects.controller(match) and tonumber(ply)==match.ply+1 then
+        if kind=="MOVE" and (Wire.validMove(value) or value=="pass") and Effects.play(match,value) then
+            event="MOVE "..value
+            match.lastMove=time
+        elseif kind=="CARD" then
+            local index,sq,promo=value:match("^([1-5]) ([a-h][1-8]) ([qrbn%-])$")
+            local coin=math.random(0,1)
+            if index and Effects.use(match,tonumber(index),sq,promo,coin) then
+                event="CARD "..value.." "..coin
+            end
+        end
+    end
+    if not event then
         peer.wire:queue("INVALID")
         return true
     end
     match.ply = match.ply + 1
-    broadcast(match, "MOVE " .. uci)
-    local result, reason = match.board:result()
+    broadcast(match,event)
+    local result, reason = Effects.result(match)
     if result then finish(match, result, reason, time) end
     return true
 end

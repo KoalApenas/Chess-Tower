@@ -20,6 +20,7 @@ function Engine:close()
     if self.closed then return end
     self.closed = true
     self.job, self.running, self.answer = nil, nil, nil
+    self.planning, self.hint, self.badHint = nil, nil, nil
     self.commands:push("quit")
     self.worker:wait()
     if not self.error then self.status = "ready" end
@@ -29,11 +30,13 @@ function Engine:_fail(reason)
     self.status, self.error = "error", reason
     self.commands:push("quit")
     self.job, self.running, self.answer = nil, nil, nil
+    self.planning, self.hint, self.badHint = nil, nil, nil
 end
 
 function Engine:stop()
     if self.closed or self.error then return end
     self.job, self.answer, self.depth, self.score = nil, nil, nil, nil
+    self.planning, self.hint, self.badHint = nil, nil, nil
     if self.running and not self.stopping then
         -- Após stop, UCI ainda envia bestmove. Só então outra busca pode começar.
         self.commands:push("stop")
@@ -46,10 +49,34 @@ end
 function Engine:position(board, rating, rules)
     if self.closed or self.error then return end
     self:stop()
-    local branches = planTurn(board, rules)
-    if #branches == 0 then return end
-    self.job = {branches = branches, rating = rating, index = 1, round = 1}
+    -- Split large plans across frames. Cancelling the search also drops its
+    -- coroutine, so it cannot overwrite the next position's suggestions.
     if self.initialized then self.status = "thinking" end
+    local snapshot = board:clone()
+    if not rating and not snapshot.again then
+        local legal = snapshot:legal(rules)
+        if #legal == 1 then
+            self.hint = legal[1]
+            if rules and rules.needBadHint then self.badHint = legal[1] end
+        end
+    end
+    self.planning = coroutine.wrap(function()
+        local start = love.timer.getTime()
+        local branches = planTurn(snapshot, rules, function()
+            if love.timer.getTime()-start > .002 then
+                coroutine.yield()
+                start = love.timer.getTime()
+            end
+        end)
+        self.planning = nil
+        if #branches == 0 then
+            if self.initialized then self.status = "ready" end
+            return
+        end
+        self.job = {branches=branches, rating=rating, index=1, round=1, scores={},
+            needBadHint=not rating and rules and rules.needBadHint}
+    end)
+    self.planning()
 end
 
 local function strength(self, rating)
@@ -83,12 +110,29 @@ local function timeLimit(job)
     elseif job.rating then
         budget = 260 + math.floor(job.rating / 5)
     end
-    return "movetime " .. math.max(25, math.floor(budget / #job.branches))
+    return "movetime " .. math.max(8, math.floor(budget / #job.branches))
 end
 
 local function record(job, move, score)
-    if not job.best or score > job.best then job.best, job.move = score, move end
+    local branch = job.branches[job.index]
+    if branch.paired then
+        job.paired = score
+    else
+        if branch.guard then score = math.min(score,job.paired) end
+        if not job.best or score > job.best then job.best, job.move = score, move end
+        if not job.scores[move] or score > job.scores[move] then job.scores[move] = score end
+    end
     job.index = job.index + 1
+end
+
+local function worst(scores, best)
+    local candidate, value
+    for move,score in pairs(scores) do
+        if move~=best and move~="pass" and (not value or score<value) then
+            candidate,value=move,score
+        end
+    end
+    return candidate or best
 end
 
 function Engine:_search()
@@ -99,7 +143,8 @@ function Engine:_search()
         branch = job.branches[job.index]
     end
     if not branch then
-        self.score = job.best
+        self.score,self.hint = job.best,job.move
+        if job.needBadHint then self.badHint=worst(job.scores,self.hint) end
         if job.rating or not job.searched then
             if job.rating then self.answer = job.move end
             self.job, self.status = nil, "ready"
@@ -107,6 +152,7 @@ function Engine:_search()
         end
         -- Com várias continuações, repita a rodada com mais tempo por posição.
         job.index, job.round, job.best = 1, job.round + 1, nil
+        job.scores = {}
         return
     end
     if not job.searched then self.commands:push(strength(self, job.rating)) end
@@ -114,6 +160,11 @@ function Engine:_search()
     self.running, self.currentScore, self.status = branch, nil, "thinking"
     if job.rating then self.deadline = love.timer.getTime() + 10 end
     local allowed = candidates(self, job.rating, branch.moves)
+    local count = job.needBadHint and not branch.first and #allowed or 1
+    if count~=self.multiPV then
+        self.commands:push("setoption name MultiPV value "..count)
+        self.multiPV=count
+    end
     self.commands:push("position fen " .. branch.fen .. "\ngo " .. timeLimit(job)
         .. " searchmoves " .. table.concat(allowed, " "))
 end
@@ -155,14 +206,37 @@ function Engine:_line(line)
         self.depth = math.max(self.depth or 0, tonumber(line:match("^info depth (%d+)")) or 0)
         local score = parseScore(line)
         if score then
-            self.currentScore = branch.reverse and -score or score
-            if #self.job.branches == 1 then self.score = self.currentScore end
+            local rank = tonumber(line:match(" multipv (%d+)")) or 1
+            local pv = line:match(" pv (%S+)")
+            local job = self.job
+            if rank == 1 then
+                self.currentScore = branch.reverse and -score or score
+                if job.needBadHint and not branch.first then
+                    job.lines, job.top = {}, pv
+                elseif #job.branches == 1 then
+                    self.score, self.hint = self.currentScore, branch.first or pv
+                    if job.needBadHint then self.badHint = self.hint end
+                end
+            end
+            if job.lines and pv and not branch.first then
+                job.lines[pv] = score
+                -- Publish a complete MultiPV depth together. A partial update
+                -- could otherwise show the old worst line as the new best.
+                if rank == self.multiPV then
+                    job.scores, job.lines = job.lines, nil
+                    if #job.branches == 1 then
+                        self.score, self.hint = self.currentScore, job.top
+                        self.badHint = worst(job.scores, self.hint)
+                    end
+                end
+            end
         end
     end
 end
 
 function Engine:update()
     if self.closed or self.error then return end
+    if self.planning then self.planning() end
     while true do
         local data = self.output:pop()
         if not data then break end

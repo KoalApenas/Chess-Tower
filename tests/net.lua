@@ -3,6 +3,8 @@ local Network = require("src.network")
 local Server = require("src.server")
 local Host = require("src.host")
 local Wire = require("src.net_wire")
+local Game = require("src.game")
+local Run = require("src.run")
 
 local function waitUntil(ready, step)
     local timeout = love.timer.getTime() + 3
@@ -116,8 +118,13 @@ local function testServer()
     wait(j, "ended")
     assert(i.result == "draw" and j.reason == "repetition")
 
+    local legacy=assert(socket.connect("127.0.0.1", server.port))
+    assert(legacy:send("JOIN 2 4 2 "..Wire.build().." Legacy\n"))
+    step()
+    waitUntil(function() return #server.peers==0 end,step)
+    legacy:close()
     local raw = assert(socket.connect("127.0.0.1", server.port))
-    assert(raw:send("JOIN 1 4 2 Ma"))
+    assert(raw:send("JOIN "..Wire.version.." 4 2 "..Wire.build().." Ma"))
     step()
     assert(#server.peers == 1 and not server.peers[1].ticket)
     assert(raw:send("ria\nPING\n"))
@@ -130,6 +137,84 @@ local function testServer()
     local refused = Network.new("localhost", server.port, "K", 1, 1)
     refused:update(9)
     assert(refused.state == "error" and refused.error)
+end
+
+-- Exercise both actual client reducers against the server. Advance a virtual
+-- clock so the ten minute inactivity limit can be tested without sleeping.
+local function cardMatch()
+    local server=Server.new(0)
+    local time=0
+    local function client(name,ids)
+        local r=Run.new("online")
+        for _,id in ipairs(ids) do assert(r:add(id)) end
+        local a=setmetatable({
+            screen="queue",onlineRun=r,elapsed=0,
+            prefs={name=name,win=0,draw=0,loss=0,best=0},
+            storage={save=function() return true end},
+            go=function(self,screen) self.screen=screen end,
+            t=function(_,s) return s end,message=function() end,
+            engine={position=function() end,stop=function() end},
+            net=Network.new("localhost", server.port, name, 1, 1,r)
+        },{__index=Game})
+        return a
+    end
+    local a=client("Ana",{"doublePawn","timeBoost","freeze","time4","time4","control","infinity"})
+    local b
+    local function step()
+        server:step(time)
+        if a.net then a:networkStep(0) end
+        if b and b.net then b:networkStep(0) end
+    end
+    waitUntil(function() return a.net.state=="waiting" end,step)
+    b=client("Bia",{"pawnLeap","fischer"})
+    waitUntil(function() return a.screen=="battle" and b.screen=="battle" end,step)
+    local function sync(n)
+        waitUntil(function() return a.received==n and b.received==n end,step)
+        assert(a.run.board:fen()==b.run.board:fen())
+        assert(a.run.clocks.w==b.run.clocks.w and a.run.clocks.b==b.run.clocks.b)
+    end
+    sync(0)
+    assert(a.run.clocks.w==660 and a.net.seed==b.net.seed and not b:canGambit())
+    assert(a.net:card(1,"e2"))
+    waitUntil(function() return not a.net.pending end,step)
+    assert(#a.run.gambits==5 and a.received==0)
+    assert(a:useGambit(1,"e7")) sync(1)
+    assert(b.run.effects.marks.e7.frozen)
+    assert(a:useGambit(1)) sync(2)
+    assert(a:useGambit(1)) sync(3)
+    assert(a.run.clocks.w==1140)
+    assert(a:useGambit(1)) sync(4)
+    a:submit("e2e3") sync(5)
+    assert(a:canAct() and not a:canGambit() and a.run.board.again)
+    a:submit("pass") sync(6)
+    assert(a:canAct() and not a:canGambit() and a.net.turn=="b" and not b:canAct())
+    time=time+2
+    a:submit("e7e5")
+    waitUntil(function() return not a.net.pending end,step)
+    assert(a.received==6)
+    a:submit("d7d5") sync(7)
+    assert(a.run.clocks.w==1138 and b.run.clocks.b==600)
+    assert(a:canGambit() and not b.run.effects.marks.e7.frozen)
+    a:submit("a2a3") sync(8)
+    a:submit("pass") sync(9)
+    assert(b:useGambit(1,"d5")) sync(10)
+    b:submit("d5d4")
+    waitUntil(function() return not b.net.pending end,step)
+    assert(b.received==10 and b.run.board:piece("d5")=="p")
+    b:submit("d5e3") sync(11)
+    assert(a.run.board:piece("e3")=="p" and not a.run.effects.marks.e3.pawnLeap)
+    assert(a:useGambit(1)) sync(12)
+    for _=1,59 do
+        time=time+10
+        a.net.wire:queue("PING")
+        b.net.wire:queue("PING")
+        for _=1,3 do step() end
+    end
+    assert(a.run.phase=="match" and a.run.clocks.w==1138 and b.run.effects.infinite.w)
+    time=time+10
+    waitUntil(function() return a.screen=="result" and b.screen=="result" end,step)
+    assert(a.result.outcome=="loss" and b.result.reason=="time" and b.result.pay.bonus==2)
+    server:close()
 end
 
 local function testHost()
@@ -169,6 +254,7 @@ return function()
     assert(Network.new("999.0.0.1", 32145, "X", 1, 1).state == "error")
     assert(Network.new("localhost", 32145, "Y", 5, 1).state == "error")
     testServer()
+    cardMatch()
     testHost()
     print("OK  TCP, filas, lances, relógios, resultados e hospedagem")
 end

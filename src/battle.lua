@@ -3,6 +3,9 @@ local Art = require("src.art")
 local Stages = require("src.stages")
 local themes = require("src.themes")
 local audio = require("src.audio")
+local Effects = require("src.effects")
+local Cards = require("src.cards")
+local CardUI = require("src.card_ui")
 local Battle = {}
 local button, label, text, icon = UI.button, UI.label, UI.text, Art.icon
 local c = UI.c
@@ -30,11 +33,83 @@ local function marks(x,y,size,color,span)
     end
 end
 
-local function board(a)
+local function evaluation(a)
+    local r=a.run
+    if not r:has("monitor") then return end
+    local cp=(a.engine.score or 0)*(r.side==r.board.turn and 1 or -1)
+    local fraction=1/(1+math.exp(-cp/310))
+    local split=by+math.floor(576*(1-fraction))
+    local white,black="fff4db","161127"
+    local mine,enemy=r.side=="w" and white or black,r.side=="w" and black or white
+    UI.box(669,68,24,584,c.edge,4)
+    UI.rect(672,72,18,576,enemy)
+    UI.rect(672,split,18,648-split,mine)
+    UI.rect(668,math.max(72,math.min(split-2,644)),26,4,c.gold)
+    local value=math.abs(cp)>90000 and "M" or string.format("%.1f",math.abs(cp)/100)
+    text(a.engine.score and value or "–",681,cp>=0 and 665 or 55,21,c.pale,"center",38)
+end
+
+local function pieceState(a,square,x,y,hovered)
+    local m=a.run.effects.marks[square]
+    if not m then return end
+    local names={}
+    local function tag(pt,en)
+        if hovered then names[#names+1]=a:t(pt,en) end
+    end
+    if m.gold then marks(x+2,y+2,68,c.gold,22) tag("Dourada","Golden") end
+    if m.frozen then
+        UI.rect(x+2,y+2,68,68,"61e5ff",.45)
+        marks(x+2,y+2,68,"8afaff",25)
+        tag("Congelada","Frozen")
+    end
+    if m.intangible then marks(x+2,y+2,68,"e3aaff",19) tag("Intangível","Intangible") end
+    if m.pawnLeap or m.yin or m.yang or m.mistress then
+        icon("bolt",x+59,y+16,1.5,"ffda65")
+        tag("Movimento especial","Special move")
+    end
+    if m.vaccine or m.immunity then
+        UI.box(x+4,y+4,14,14,c.ink,2)
+        icon("tick",x+11,y+11,1,c.mint)
+        if m.vaccine then tag("Vacina","Vaccine") end
+        if m.immunity then tag("Imune a veneno","Poison immunity") end
+    end
+    if m.zombie then tag("Zumbi","Zombie") end
+    if m.hp<3 or m.virus or m.zombie then
+        local col=m.virus and "ff6382" or m.zombie and c.mint or c.amber
+        UI.box(x+16,y+59,40,11,c.ink,2)
+        for k=1,3 do UI.rect(x+9+k*10,y+62,8,5,k<=m.hp and col or c.edge) end
+        if m.virus then tag("Vírus","Virus") end
+        if m.hp<3 then tag("Vida "..m.hp.."/3","HP "..m.hp.."/3") end
+    end
+    if m.poison then
+        UI.box(x+49,y+3,20,22,c.ink,4)
+        text(m.poison,x+59,y+14,23,"bbfa6d","center")
+        tag("Veneno "..m.poison,"Poison "..m.poison)
+    end
+    if m.value then
+        UI.box(x+2,y+38,26,20,c.ink,3)
+        text("$"..m.value,x+15,y+48,21,c.gold,"center",24)
+    end
+    if hovered and (#names>0 or m.value) then
+        local v=Effects.value(a.run,square)
+        return {square=square..(v>0 and "   /   $"..v or ""),
+            first=table.concat(names,"   ·   ",1,math.min(#names,3)),
+            second=#names>3 and table.concat(names,"   ·   ",4) or nil}
+    end
+end
+
+local function board(a,hint)
     local r = a.run
     local palette = themes[a.prefs.theme]
     local last = r.moves[#r.moves] or ""
-    local check = r.board:inCheck()
+    local check = r.board:inCheck(Effects.rules(r))
+    local mine=Effects.controller(r)==r.side
+    local aim=a.aim and r.gambits[a.aim]
+    local grab=a.cardUI and a.cardUI.grab
+    if grab and a:canGambit() and Cards[grab.id].kind=="gambit" then aim=grab.id end
+    if not Effects.targets[aim] then aim=nil end
+    local status
+    evaluation(a)
     local over=Battle.square(r,UI.mouseX,UI.mouseY)
     local drag = a.drag and (math.abs(a.drag.x-UI.mouseX)+math.abs(a.drag.y-UI.mouseY))>6
     UI.panel(bx-10,by-10,596,596,"241938","a57160")
@@ -57,7 +132,19 @@ local function board(a)
                 UI.rect(x,y,cell,cell,"f9c251",.96)
                 marks(x,y,cell,"fff5c9",16)
             end
-            if square==over and UI.active and r.board.turn==r.side then
+            if hint and (hint:sub(1,2)==square or hint:sub(3,4)==square) then
+                UI.rect(x,y,cell,cell,c.mint,.58)
+                marks(x,y,cell,"1e9d7d",18)
+            end
+            if aim and Effects.canTarget(r,aim,square) then
+                marks(x,y,cell,over==square and c.white or "30c594",14)
+                if over==square then UI.hot="target" end
+            end
+            if aim=="quake" and over and math.abs(square:byte(1)-over:byte(1))<=1
+                and math.abs(square:byte(2)-over:byte(2))<=1 then
+                UI.rect(x,y,cell,cell,c.pink,.55)
+            end
+            if square==over and UI.active and mine then
                 UI.rect(x,y,cell,cell,"fff5d7",.18)
                 if piece or a.targets[square] then UI.hot="board" end
             end
@@ -70,6 +157,7 @@ local function board(a)
             end
             if piece and not (drag and square==a.selected) and not (a.motion and a.motion.to==square) then
                 Art.piece(piece,x+36,y+36,cell)
+                status=pieceState(a,square,x,y,square==over and UI.active) or status
             end
         end
         text(bottom:sub(1,1),bx+(j+.5)*cell,by+593,19,c.pale,"center")
@@ -81,6 +169,7 @@ local function board(a)
         Art.piece(r.board:piece(a.motion.to),x+(x2-x)*f,y+(y2-y)*f,cell)
     end
     if drag and a.selected then Art.piece(r.board:piece(a.selected),UI.mouseX,UI.mouseY-5,81) end
+    return status
 end
 
 local function clock(seconds)
@@ -97,7 +186,7 @@ local function player(a,mine)
         local level=r:rating()
         name="Stockfish  "..(level=="max" and a:t("Máximo","Maximum") or level)
     end
-    local active = side==r.board.turn
+    local active = side==Effects.controller(r)
     local tint = active and c.gold or c.pale
     if not mine then
         button("pause","",62,9,44,41,function() a:pause() end,nil,"pause")
@@ -105,13 +194,18 @@ local function player(a,mine)
     local x = mine and 76 or 130
     UI.box(x-11,y-11,22,22,c.edge,3)
     UI.box(x-9,y-9,18,18,side=="w" and "fff0c2" or "17102f",3)
-    text(name or "Multiplayer",x+24,y-1,32,tint,nil,314)
+    local pass=mine and r.board.again and Effects.controller(r)==side
+    text(name or "Multiplayer",x+24,y-1,32,tint,nil,pass and 198 or 314)
+    if pass then
+        button("pass",a:t("Passar","Pass"),310,y-22,170,41,function() a:submit("pass") end,"gold")
+    end
     local secs=r.clocks[side]
-    local fill = active and (secs<=20 and "ff7580" or c.gold) or c.panel
+    local infinite=r.effects.infinite[side]
+    local fill = active and (not infinite and secs<=20 and "ff7580" or c.gold) or c.panel
     UI.box(501,y-21,156,42,active and c.white or c.edge,5)
     UI.box(503,y-19,152,38,fill,4)
     icon("time",527,y,2,active and c.ink or c.muted)
-    text(clock(secs),592,y-1,38,active and c.ink or c.pale,"center")
+    text(infinite and "INF" or clock(secs),592,y-1,38,active and c.ink or c.pale,"center")
 end
 
 local function progress(a)
@@ -121,7 +215,7 @@ local function progress(a)
     if r.mode=="test" then
         text(a:t("Modo teste","Practice"),782,58,41,c.white)
         text(Stages.names[r.game],1204,58,38,c.gold,"right")
-        label(a:t("Partida livre","Free play"),782,96,c.muted)
+        UI.gold(794,94,r.cash)
         label((Stages.seconds[r.game]/60).." min",1204,96,c.pale,"right")
     else
         text("Ante "..r.ante.." / 4",782,55,37,c.white)
@@ -135,90 +229,82 @@ local function progress(a)
     end
 end
 
-local function history(a)
+-- Number full moves, grouping both halves of an optional double move.
+local function rows(r)
+    local out={}
+    local prev
+    for i,san in ipairs(r.san) do
+        local side=(r.effects.sides or {})[i] or (i%2==1 and "w" or "b")
+        if not prev or (prev=="b" and side=="w") then out[#out+1]={} end
+        local row=out[#out]
+        row[side]=row[side] and row[side].."  "..san or san
+        prev=side
+    end
+    return out,prev
+end
+
+local function history(a,hint,status)
     local r=a.run
-    local mine=r.board.turn==r.side
-    local check=r.board:inCheck()
+    local e=r.effects
+    local mine=Effects.controller(r)==r.side
+    local check=r.board:inCheck(Effects.rules(r))
     local turn=mine and a:t("Sua vez","Your turn") or a:t("Vez do oponente","Opponent's turn")
+    if e.controller then
+        turn=mine and a:t("Controle o rival","Control opponent") or a:t("Sob controle","Under control")
+    elseif r.board.again then
+        turn=mine and a:t("Lance extra","Bonus move") or a:t("Extra do rival","Opponent's bonus")
+    elseif e.takeover then
+        turn=a:t("Controle armado","Control ready")
+    end
     if check then turn=turn.."  /  "..a:t("Xeque","Check") end
     UI.panel(704,145,530,173)
     local col=check and c.pink or mine and c.mint or c.pale
     icon("cog",737,181,1.5,col)
-    text(turn,759,178,35,col,nil,255)
+    text(turn,759,178,35,col,nil,276)
     local state = a.engine.error and a:t("Motor offline","Engine offline") or "Stockfish  "..(a.engine.depth and "d"..a.engine.depth or "…")
     label(state,1205,180,a.engine.error and c.pink or c.muted,"right",161,16)
     UI.rect(728,208,482,2,"403964")
+    local card=a.aim and Cards[r.gambits[a.aim]]
+    if card then
+        text(a:t(card.name,card.en),969,235,30,c.gold,"center",458)
+        label(a:t("Escolha o alvo no tabuleiro. Esc cancela.","Pick a target on the board. Esc cancels."),969,272,c.pale,"center",455)
+        return
+    end
+    if e.hint and mine then
+        text(a:t("Sugestão","Suggestion").."   "..(hint or "..."),969,240,34,c.gold,"center")
+        label(a:t("Válida somente neste lance","Valid for this move only"),969,277,c.pale,"center")
+        return
+    end
+    if status then
+        text(status.square,969,232,30,c.gold,"center")
+        label(status.first,969,261,c.pale,"center",453)
+        if status.second then label(status.second,969,288,c.pale,"center",453) end
+        return
+    end
     if #r.san==0 then
         label(a:t("O histórico aparece após o primeiro lance.","Moves will appear here after the first turn."),969,260,c.muted,"center",470)
         return
     end
-    local start=math.max(1,math.ceil(#r.san/2)-2-a.scroll)
+    local pairs,last=rows(r)
+    local steps=math.max(0,#pairs-3)
+    a.scroll=math.min(steps,a.scroll)
+    local start=math.max(1,#pairs-2-a.scroll)
     for j=0,2 do
         local pair=start+j
         local yy=232+j*30
-        if r.san[pair*2-1] then
+        if pairs[pair] then
             label(pair..".",747,yy,c.muted)
-            for i=0,1 do
-                local index=pair*2-1+i
-                if r.san[index] then
-                    text(r.san[index],835+173*i,yy,28,index==#r.san and c.gold or c.pale)
+            for i,side in ipairs({"w","b"}) do
+                local san=pairs[pair][side]
+                if san then
+                    text(san,815+185*(i-1),yy,28,pair==#pairs and last==side and c.gold or c.pale,nil,178)
                 end
             end
         end
     end
-    if #r.san>6 then
-        local steps = math.ceil(#r.san/2)-3
+    if steps>0 then
         UI.rect(1202,227,4,68,c.edge)
         UI.rect(1201,227+math.floor((1-a.scroll/steps)*44),6,24,c.pale)
-    end
-end
-
-local function emptySlots(a,y,gambits)
-    UI.panel(704,y,530,169)
-    local tint=gambits and c.gold or "f997a8"
-    icon(gambits and "bolt" or "joker",738,y+30,2,tint)
-    text(gambits and a:t("Gambitos","Gambits") or a:t("Coringas","Jokers"),762,y+28,33,c.white)
-    label("0 / 5",1205,y+30,c.muted,"right")
-    for i=0,4 do
-        local x=733+i*97
-        UI.box(x,y+56,83,94,"3f3b65",6)
-        UI.box(x+2,y+58,79,90,"11112c",5)
-        icon("cog",x+41,y+103,1,"4b466b")
-        UI.rect(x+14,y+102,13,2,"383359")
-        UI.rect(x+55,y+102,13,2,"383359")
-    end
-end
-
-local function shop(a)
-    local r=a.run
-    UI.panel(53,49,605,620)
-    icon("tower",109,110,5,c.gold)
-    text(a:t("Loja da torre","Tower shop"),158,107,56,c.white)
-    UI.gold(550,110,r.cash)
-    UI.rect(84,166,542,2,"50446b")
-    for i=0,1 do
-        local x=146+i*222
-        UI.box(x,200,196,198,"4b4063",10)
-        UI.box(x+3,203,190,192,"110f2b",8)
-        icon("cog",x+98,284,4,"49365a")
-        label(a:t("Sem estoque","Out of stock"),x+98,355,c.muted,"center")
-    end
-    label(a:t("Ainda não há cartas ou pacotes disponíveis.","There are no cards or packs available yet."),355,440,c.pale,"center",535,18)
-    UI.rect(84,478,542,2,"50446b")
-    label(a:t("Próxima partida","Next match"),85,520,c.muted)
-    text("Ante "..r.ante.."   /   "..Stages.names[r.game].."   /   "..(Stages.seconds[r.game]/60).." min",625,518,34,c.gold,"right")
-    button("reroll","Reroll   $"..r:price(),85,561,186,56,nil,nil,"continue")
-    button("next",a:t("Próximo jogo","Next game"),287,561,338,56,function() a:resumeGame() end,"gold","play")
-    local hot=UI.hit("save",188,623,334,45,function() a:home() end)
-    label(a:t("Salvar e voltar ao menu","Save and return to menu"),355,645,hot and c.gold or c.pale,"center")
-    progress(a)
-    UI.panel(704,145,530,173)
-    text(a:t("Sua jornada","Your journey"),735,181,35,c.white)
-    for i,s in ipairs(Stages.names) do
-        local x=789+(i-1)*178
-        local color=i==r.game and c.gold or i<r.game and c.mint or c.muted
-        text(s,x,233,32,color,"center")
-        label((Stages.seconds[i]/60).." min",x,271,color,"center")
     end
 end
 
@@ -255,12 +341,12 @@ local function result(a)
     label("Ante "..d.ante.."   /   "..Stages.names[d.game].."   /   "..messages[d.reason],640,y+119,c.pale,"center",500,20)
     if r.mode~="test" then
         UI.lives(610,y+173,r.lives)
-        local summary
-        if done then summary=r.phase=="won" and a:t("12 vitórias na torre","12 victories in the tower") or a:t("Você ficou sem vidas.","You have no lives left.")
-        elseif d.reward>0 then summary=a:t("Recompensa   +$","Reward   +$")..d.reward
-        elseif d.outcome=="draw" then summary=a:t("Jogue de novo sem perder vida.","Replay without losing a life.")
-        else summary=a:t("Tente de novo nesta etapa.","Try this stage again.") end
-        text(summary,640,y+230,32,c.gold,"center",495)
+        local p=d.pay
+        local summary=a:t("Partida","Match").." $"..p.base.."   /   "..a:t("Bônus","Bonus").." $"..p.bonus
+            .."   /   "..a:t("Juros","Interest").." $"..p.interest
+        if p.sadist>0 then summary=summary.."   /   "..a:t("Sádico","Sadist").." $"..p.sadist end
+        label(summary,640,y+211,c.pale,"center",495)
+        text("+$"..d.reward.."     "..a:t("Saldo","Balance").."  $"..r.cash,640,y+248,34,c.gold,"center",495)
     else
         text(a:t("Modo teste","Practice"),640,y+192,39,c.gold,"center")
         label(a:t("A campanha continua intacta.","Your run is unchanged."),640,y+236,c.muted,"center")
@@ -292,26 +378,30 @@ local function overlay(a)
         local _,y=UI.dialog(a:t("Promover peão","Promote pawn"),494,239)
         for i,p in ipairs({"q","r","b","n"}) do
             local x=434+(i-1)*105
-            local hot=UI.hit(p,x,y+105,92,95,function() a:submit(a.promotion..p) end)
+            local hot=UI.hit(p,x,y+105,92,95,function() a:choosePromotion(p) end)
             UI.box(x,y+105,92,95,hot and c.gold or c.edge,6)
-            Art.piece(a.run.side=="w" and p:upper() or p,x+46,y+151,91)
+            Art.piece(a.run.board.turn=="w" and p:upper() or p,x+46,y+151,91)
         end
     elseif a.screen=="result" then result(a) end
 end
 
 function Battle.draw(a)
     UI.sky(.8)
-    if a.screen=="shop" then shop(a)
+    if a.screen=="shop" then CardUI.shop(a)
     else
         UI.active = a.screen=="battle"
         player(a,false)
         player(a,true)
-        board(a)
+        local hint
+        if a.run.board.turn==a.run.side and a.run.effects.hint then
+            if a.run.effects.hint=="bad" then hint=a.engine.badHint
+            else hint=a.engine.hint end
+        end
+        local status=board(a,hint)
         progress(a)
-        history(a)
+        history(a,hint,status)
+        CardUI.battle(a)
     end
-    emptySlots(a,339,true)
-    emptySlots(a,529,false)
     UI.active=true
     overlay(a)
 end

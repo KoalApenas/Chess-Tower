@@ -18,6 +18,119 @@ local function wait(e, done)
     error("Stockfish demorou demais. Estado " .. e.status)
 end
 
+local function verifyPlan(b, rules)
+    local before, first = b:fen(), {}
+    local branches = planTurn(b, rules)
+    assert(#branches > 0 and b:fen() == before)
+    for _,branch in ipairs(branches) do
+        if branch.first then
+            assert(branch.first=="pass" and b.again or b:moveInfo(branch.first,rules))
+            first[branch.first]=true
+        end
+        if not branch.terminal then
+            local orthodox = Chess.new(branch.fen)
+            assert(orthodox:orthodoxReady(),branch.fen)
+            assert(#branch.moves>0)
+            local legal={}
+            for _,move in ipairs(orthodox:legal()) do legal[move]=true end
+            for _,move in ipairs(branch.moves) do
+                assert(legal[move],"Lance incompatível com UCI "..move.." em "..branch.fen)
+                if not branch.first then first[move]=true end
+            end
+        end
+    end
+    for _,move in ipairs(b:legal(rules)) do assert(first[move],"Candidato esquecido "..move) end
+    return branches
+end
+
+local function variants(e)
+    local b = Chess.new()
+    local coin = {needBadHint=true}
+    e:position(b,nil,coin)
+    wait(e,function() return e.hint and e.badHint end)
+    assert(e.hint~=e.badHint and b:moveInfo(e.hint) and b:moveInfo(e.badHint))
+
+    local boost = {doubleKnight={w=true},extraPawn={w=true},yin={e2=true}}
+    verifyPlan(b,boost)
+    assert(b:play("g1f3",boost))
+    verifyPlan(b,boost)
+    b = Chess.new()
+    local defense = {doubleKnight={b=true}}
+    local guards = 0
+    for _,branch in ipairs(verifyPlan(b,defense)) do
+        if branch.guard then
+            assert(not branch.reverse)
+            guards=guards+1
+        end
+    end
+    assert(guards==20)
+    verifyPlan(b,{extraPawn={b=true}})
+    verifyPlan(b,{emperor={w=true}, queenKnight={w=true}})
+    verifyPlan(b,{intangible={a2=true}, frozen={h7=true}})
+
+    -- A pawn's knight capture is the only way out of the rook check.
+    -- Neither the jump nor a forbidden pawn push belongs in searchmoves.
+    for _,id in ipairs({"pawnLeap","yin"}) do
+        for _,branch in ipairs(verifyPlan(Chess.new(),{[id]={e2=true}})) do
+            if not branch.first then
+                for _,move in ipairs(branch.moves) do assert(move:sub(1,2)~="e2") end
+            end
+        end
+        for _,case in ipairs({
+            {"7k/8/8/8/r7/8/1P6/K7 w - - 0 1","a1","b2a4"},
+            {"k7/1p6/8/R7/8/8/8/7K b - - 0 1","a8","b7a5"},
+        }) do
+            local fen,king,move=unpack(case)
+            b=Chess.new(fen)
+            local rules={[id]={[move:sub(1,2)]=true}, frozen={[king]=true},needBadHint=true}
+            verifyPlan(b,rules)
+            e:position(b,nil,rules)
+            assert(e.hint==move and e.badHint==e.hint)
+            e:position(b,100,rules)
+            assert(not e.hint and not e.badHint and not e.score)
+            assert(wait(e)==move)
+        end
+    end
+
+    -- Forced promotion can give check even before the player makes a move.
+    b = Chess.new("4k3/8/8/8/4Q3/8/8/K7 w - - 0 1")
+    assert(not b:orthodoxReady())
+    for _,branch in ipairs(verifyPlan(b,coin)) do assert(branch.first and branch.reverse) end
+    e:position(b,nil,coin)
+    wait(e,function() return e.hint and e.badHint end)
+    assert(e.hint~=e.badHint and b:moveInfo(e.hint) and b:moveInfo(e.badHint))
+    assert(e.score > 0)
+
+    b = Chess.new("7k/8/8/8/8/5r2/8/K5N1 w - - 0 1")
+    local rookMan = {rookMan={w=true}}
+    local transformed = false
+    for _,branch in ipairs(verifyPlan(b,rookMan)) do
+        if branch.first=="g1f3" then transformed=Chess.new(branch.fen):piece("f3")=="Q" end
+    end
+    assert(transformed)
+    b = Chess.new("7k/8/8/8/8/8/PPPPPPPP/KQQ5 w - - 0 1")
+    assert(not b:orthodoxReady())
+    for _,branch in ipairs(verifyPlan(b,{})) do assert(branch.terminal and not branch.fen) end
+    e:position(b,100)
+    assert(b:play(wait(e)))
+    -- Capturing the extra queen restores a position Stockfish can analyse.
+    b = Chess.new("7k/8/7Q/8/8/8/PPPPPPPP/KQ6 w - - 0 1")
+    for _,branch in ipairs(verifyPlan(b,{})) do
+        if branch.first=="h6h7" then
+            assert(branch.fen and Chess.new(branch.fen):piece("h7")=="k")
+        end
+    end
+
+    local combo = {doubleKnight={w=true},doublePawn={w=true},extraPawn={w=true},
+        queenKnight={w=true},emperor={w=true},needBadHint=true}
+    b = Chess.new()
+    local start = love.timer.getTime()
+    e:position(b,nil,combo)
+    wait(e,function() return e.hint and e.badHint end)
+    assert(e.hint~=e.badHint and b:moveInfo(e.hint,combo) and b:moveInfo(e.badHint,combo))
+    print(("Dicas com cinco coringas em %.2fs"):format(love.timer.getTime()-start))
+end
+
 local function check(e)
     local b = Chess.new()
     e:position(b)
@@ -70,6 +183,7 @@ local function check(e)
     e:position(b, "max")
     assert(b:play(wait(e)))
     assert(b:result() == "w")
+    variants(e)
     e:position(Chess.new())
     wait(e, function() return e.depth and e.depth > 1 end)
     e:stop()

@@ -127,6 +127,137 @@ local function modifiers()
     assert(blocked.turn == "b" and not blocked.again)
 end
 
+local function knightPawns()
+    for _,id in ipairs({"pawnLeap","yin"}) do
+        local rules = {[id]={e2=true,e7=true}}
+        local b = Chess.new("7k/8/8/8/5r2/3p4/4P3/K7 w - - 0 1")
+        assert(b:attacked("f4","w",rules) and not b:attacked("d3","w",rules))
+        assert(not b:play("e2e3",rules) and not b:play("e2e4",rules) and not b:play("e2d3",rules))
+        assert(b:moveInfo("e2f4",rules).capture=="f4")
+        play(b:clone(),"e2d4","d4",rules)
+        play(b,"e2f4","exf4",rules)
+        assert(b:piece("f4")=="P" and not b.ep)
+
+        b = Chess.new("k7/4p3/3P4/5R2/8/8/8/7K b - - 0 1")
+        assert(b:attacked("f5","b",rules) and not b:attacked("d6","b",rules))
+        assert(not b:play("e7e6",rules) and not b:play("e7e5",rules) and not b:play("e7d6",rules))
+        play(b:clone(),"e7d5","d5",rules)
+        play(b,"e7f5","exf5",rules)
+        assert(b:piece("f5")=="p" and not b.ep)
+
+        b = Chess.new("7k/8/8/3pP3/8/8/8/K7 w - d6 0 1")
+        assert(b:moveInfo("e5d6") and not b:play("e5d6",{[id]={e5=true}}))
+        b = Chess.new("k7/8/8/8/3Pp3/8/8/7K b - d3 0 1")
+        assert(b:moveInfo("e4d3") and not b:play("e4d3",{[id]={e4=true}}))
+
+        b = Chess.new("5r1k/8/4P3/8/8/8/8/K7 w - - 0 1")
+        assert(not b:play("e6f8",{[id]={e6=true}}))
+        play(b,"e6f8q","exf8=Q+",{[id]={e6=true}})
+        assert(b:piece("f8")=="Q")
+        b = Chess.new("k7/8/8/8/8/4p3/8/5R1K b - - 0 1")
+        play(b,"e3f1q","exf1=Q+",{[id]={e3=true}})
+        assert(b:piece("f1")=="q")
+
+        local pinned = Chess.new("k3r3/8/8/8/8/8/4P3/4K3 w - - 0 1")
+        assert(not pinned:play("e2f4",rules))
+        rules.frozen={e2=true}
+        assert(not Chess.new():play("e2f4",rules))
+    end
+end
+
+local function gambits()
+    local yang = {yang={d5=true}}
+    local b = Chess.new("7k/8/8/3Np3/8/8/8/K7 w - e6 0 1")
+    assert(b:attacked("c6","w",yang) and b:moveInfo("d5e6",yang).capture=="e5")
+    play(b:clone(),"d5d6","Nd6",yang)
+    play(b,"d5e6","Nxe6",yang)
+    assert(not b:piece("e5") and b:piece("e6")=="N")
+
+    local mistress = {mistress={d4=true}}
+    b = Chess.new("7k/8/8/5p2/3P4/8/8/K7 w - - 0 1")
+    assert(not b:moveInfo("d4f6",mistress).capture)
+    local seen = {}
+    for _,move in ipairs(b:legal(mistress)) do
+        assert(not seen[move],"Duplicate move "..move)
+        seen[move]=true
+    end
+    play(b:clone(),"d4d8q","d8=Q+",mistress)
+    play(b,"d4f6","f6",mistress)
+    assert(b:piece("f5")=="p" and not b.ep)
+    local backward = Chess.new("7k/8/8/8/3P4/8/8/K7 w - - 0 1")
+    play(backward,"d4d1","d1",mistress)
+    assert(backward:piece("d1")=="P" and not backward:orthodoxReady())
+
+    b = Chess.new("7k/8/8/8/p7/8/P7/R6K w - - 0 1")
+    local ghost = {intangible={a2=true,a4=true}}
+    assert(not b:play("a1a5") and not b:play("a1a2",ghost))
+    play(b:clone(),"a1a4","Rxa4",ghost)
+    play(b,"a1a5","Ra5",ghost)
+    assert(b:piece("a2")=="P" and b:piece("a4")=="p")
+end
+
+local function passives()
+    local both = {emperor={w=true},queenKnight={w=true}}
+    local b = Chess.new("2k5/8/8/8/8/8/8/Q3K2R w K - 0 1")
+    assert(b:moveInfo("e1g1",both).rookFrom=="h1")
+    play(b:clone(),"e1g1","O-O",both)
+    play(b:clone(),"e1e5","Ke5",both)
+    play(b:clone(),"a1b3","Qb3",both)
+    b:setPiece("h1",nil)
+    b:refresh()
+    assert(b.castling=="" and b.halfmove==0 and b.repetitions==1)
+    assert(not b:moveInfo("e1g1",both).rookFrom)
+    play(b,"e1g1","Kg1",both)
+    assert(not b:piece("f1"))
+
+    b = Chess.new("7k/8/7q/8/4K3/8/8/8 w - - 0 1")
+    assert(b:moveInfo("e4f5") and not b:moveInfo("e4f5",{queenKnight={b=true}}))
+    assert(b:moveInfo("e4e5") and not b:moveInfo("e4e5",{emperor={b=true}}))
+    b = Chess.new("7k/8/8/5Q2/8/8/8/K7 w - - 0 1")
+    local permanent = {queenKnight={w=true}}
+    local temporary = {queenKnight={w=true},cavalier="w"}
+    play(b:clone(),"f5f7","Qf7#",permanent)
+    play(b,"f5f7","Qf7",temporary)
+    assert(b:inCheck(permanent) and not b:inCheck())
+
+    local rookMan = {rookMan={w=true},doubleKnight={w=true}}
+    b = Chess.new("7k/8/8/8/8/5r2/8/K5N1 w - - 0 1")
+    play(b,"g1f3","Nxf3",rookMan)
+    assert(b:piece("f3")=="Q" and not b.again)
+    b = Chess.new("7k/8/8/8/8/8/r7/K7 w - - 0 1")
+    play(b,"a1a2","Kxa2",rookMan)
+    assert(b:piece("a2")=="K")
+    b = Chess.new("7k/8/8/3pP3/8/8/8/K7 w - d6 12 15")
+    b:setPiece("d5",nil)
+    b:refresh()
+    assert(not b.ep and not b:play("e5d6") and b.turn=="w" and b.fullmove==15)
+end
+
+local function continuations()
+    local rules = {doubleKnight={w=true}, extraPawn={w=true}}
+    local b = Chess.new()
+    play(b,"g1f3","Nf3",rules)
+    assert(b.again=="f3" and b.againSame and b.againPawn)
+    assert(not b:play("b1c3",rules))
+    play(b:clone(),"f3e5","Ne5",rules)
+    play(b,"e2e4","e4",rules)
+    assert(b.turn=="b" and b.ep and not b.again)
+    local boost = {doublePawn={w=true}}
+    b = Chess.new()
+    play(b,"e2e4","e4",boost)
+    assert(not b:play("d2d4",boost) and not b.ep and b.pendingEp)
+    local pass = b:clone()
+    assert(pass:pass() and pass.ep and pass.turn=="b")
+    play(b,"e4e5","e5",boost)
+    assert(b.turn=="b" and not b.ep and not b.again)
+    boost.yin={e2=true}
+    b = Chess.new("7k/8/8/3p4/8/8/4P3/K7 w - - 0 1")
+    play(b,"e2d4","d4",boost)
+    assert(b.again and boost.yin.e2 and not boost.yin.d4)
+    play(b,"d4f5","f5",Chess.shiftRules(boost,"e2d4"))
+    assert(b.turn=="b" and not b.again)
+end
+
 return function()
     assert(not pcall(Chess.new, "8/8/8/8/8/8/8/8 w - - 0 1"))
     local start = Chess.new()
@@ -139,5 +270,9 @@ return function()
     specialMoves()
     outcomes()
     modifiers()
+    knightPawns()
+    gambits()
+    passives()
+    continuations()
     print("OK chess: perft, SAN, FEN, regras, resultados e turnos especiais")
 end

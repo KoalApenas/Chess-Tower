@@ -2,12 +2,15 @@ local utf8 = require("utf8")
 local UI = require("src.ui")
 local Menu = require("src.menu")
 local Battle = require("src.battle")
+local CardUI = require("src.card_ui")
+local Run = require("src.run")
 local Storage = require("src.storage")
 local Wire = require("src.net_wire")
 local audio = require("src.audio")
 
 local App = require("src.game")
 App.__index = App
+App.burnCard = CardUI.burn
 App.resolutions = {{960,540},{1280,720},{1600,900},{1920,1080},{2560,1440},{3840,2160}}
 
 function App:t(pt,en)
@@ -16,10 +19,11 @@ function App:t(pt,en)
 end
 
 function App:message(text)
-    self.notice, self.untilTime = text,self.elapsed+4
+    self.notice, self.untilTime = text,self.elapsed+2.5
 end
 
 function App:go(screen)
+    self.notice=nil
     self.screen,self.focus,self.buttons = screen,1,{}
     self.edit = nil
     love.keyboard.setTextInput(false)
@@ -106,21 +110,27 @@ end
 
 function App:back()
     if self.edit then self.edit=nil love.keyboard.setTextInput(false) return end
+    if CardUI.dismiss(self) then return end
     audio.play("back")
     local s=self.screen
+    if s=="battle" and self.aim then return self:resetBoard() end
     if s=="battle" then return self:pause() end
     if s=="pause" then return self:unpause() end
     if s=="resign" then return self:go("pause") end
     if s=="promote" then self:resetBoard() return self:go("battle") end
     if s=="queue" then self:disconnect() return self:go("online") end
     if s=="home" then return self:go("quit") end
+    if s=="shop" and self.run.mode=="test" then
+        self.run=nil
+        return self:go("test")
+    end
     if s=="result" or s=="engineError" or s=="shop" then return self:home() end
     if s=="online" then
         if self.onlineRun==self.storage.run then return self:home() end
         return self:go("modes")
     end
     if s=="settings" then self:save() end
-    local parents={replace="modes",test="modes",settings="options",stats="options",credits="options",custom="options"}
+    local parents={replace="modes",test="modes",build="test",settings="options",stats="options",credits="options",custom="options"}
     if s=="custom" and self.customParent=="home" then return self:go("home") end
     self:go(parents[s] or "home")
 end
@@ -153,7 +163,7 @@ function App:key(key)
         return
     end
     if self.screen=="battle" and key=="p" then return self:pause() end
-    if self.screen=="promote" and key:match("^[qrbn]$") then return self:submit(self.promotion..key) end
+    if self.screen=="promote" and key:match("^[qrbn]$") then return self:choosePromotion(key) end
     if #self.buttons==0 then return end
     if key=="down" or key=="up" or key=="tab" or key=="right" or key=="left" then
         local d = (key=="up" or key=="left") and -1 or 1
@@ -166,11 +176,12 @@ function App:key(key)
 end
 
 function App:press(x,y,button)
-    if button==2 and self.screen=="battle" then self:resetBoard() return end
-    if button~=1 then return end
-    self.keys=false
     local px,py=UI.point(x,y)
     UI.mouseX,UI.mouseY=px,py
+    self.keys=false
+    if CardUI.press(self,px,py,button) then return end
+    if button==2 and self.screen=="battle" then self:resetBoard() return end
+    if button~=1 then return end
     for i=#self.buttons,1,-1 do
         local b=self.buttons[i]
         if UI.contains(b.x,b.y,b.w,b.h,px,py) then
@@ -186,17 +197,23 @@ function App:press(x,y,button)
 end
 
 function App:release(x,y,button)
+    local px,py=UI.point(x,y)
+    UI.mouseX,UI.mouseY=px,py
+    if CardUI.release(self,px,py,button) then return end
     if button~=1 or not self.drag then return end
     self.drag=nil
-    if self.screen=="battle" then self:target(Battle.square(self.run,UI.point(x,y))) end
+    if self.screen=="battle" then self:target(Battle.square(self.run,px,py)) end
 end
 
 function App:draw()
     UI.begin(self)
     if self.run and self.screen~="online" and self.screen~="queue" then Battle.draw(self) else Menu.draw(self) end
+    CardUI.drawEffects(self)
     if self.notice and self.elapsed<self.untilTime then
-        UI.panel(305,642,670,52)
-        UI.label(self.notice,640,668,UI.c.white,"center",635)
+        local x,y=self.screen=="battle" and 969 or 640,self.screen=="battle" and 261 or 668
+        local w=self.screen=="battle" and 488 or 670
+        UI.panel(x-w/2,y-26,w,52)
+        UI.label(self.notice,x,y,UI.c.white,"center",w-22)
     end
     UI.finish(self)
 end
@@ -207,7 +224,7 @@ function App.start(args)
     local storage = Storage.open(smoke and "smoke"..os.time().."_" or profile and "player_"..profile.."_" or "tower")
     local self = setmetatable({
         elapsed=0, keys=false, storage=storage, prefs=storage.prefs, tab=1,
-        practice={level=1000,side=1,game=1},
+        practice={level=1000,side=1,game=1,build=Run.new("test")},
     },App)
     self:go("home")
     if storage.interrupted then self:message(self:t("Partida online encerrada por desconexão. Você perdeu uma vida.","Disconnected from your match. You lost one life.")) end
@@ -218,6 +235,7 @@ function App.start(args)
     love.keyboard.setKeyRepeat(true)
     function love.update(dt)
         self:update(dt)
+        CardUI.update(self,dt)
         if not self.prefs.vsync and self.prefs.fps>0 then
             local wait=1/self.prefs.fps-(love.timer.getTime()-(self.lastFrame or 0))
             if wait>0 then love.timer.sleep(wait) end

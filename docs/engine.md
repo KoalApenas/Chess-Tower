@@ -10,7 +10,8 @@ O jogo procura `tools/stockfish/stockfish.exe` e depois `stockfish.exe` na raiz 
 - Chame `engine:position(board, nil, rules)` ao entrar em uma posição humana, inclusive na partida em rede. A análise contínua usa `go infinite` no xadrez comum.
 - Para pedir um lance, passe o nível numérico ou `"max"` no lugar de `nil`.
 - Consulte `engine:update(dt)` a cada quadro. O retorno contém um lance UCI apenas na vez do bot. O retorno especial `"pass"` só pode ocorrer se a segunda jogada for opcional.
-- `engine.depth` mostra a profundidade alcançada. `engine.score` é uma estimativa em centipeões do ponto de vista do lado da vez, com sentinelas próximas de ±100000 para mate. Evite mostrar o valor ao jogador durante uma partida competitiva.
+- `engine.depth` mostra a maior profundidade alcançada na posição. `engine.score` estima a vantagem em centipeões do ponto de vista do lado da vez, com valores próximos de ±100000 para mate. O coringa Monitoramento em tempo real usa essa avaliação.
+- `engine.hint` recebe o melhor lance em UCI. Para a face de erro de Cara ou coroa, `rules.needBadHint = true` habilita MultiPV nas buscas humanas e preenche `engine.badHint` com a opção pior avaliada entre os outros lances. Se só há um lance possível, as duas dicas coincidem. Os campos são limpos ao trocar de posição.
 - `engine:stop()` interrompe buscas na pausa ou ao fim da partida. `engine:close()` libera o processo na saída. Sempre que uma posição é substituída, o conector descarta a resposta anterior antes da próxima busca.
 
 O motor recebe a posição em FEN. A contagem de repetições e a decisão final de empate pertencem ao árbitro em Lua.
@@ -21,19 +22,30 @@ No início, o conector lê os limites de `UCI_Elo` anunciados pelo Stockfish. No
 
 No máximo, a limitação de força fica desligada. O bot ainda tem um orçamento de 1,4 segundo por lance comum. Os números do jogo representam dificuldades aproximadas. A força real varia com hardware e tempo de reflexão. Consulte a [documentação de força do Stockfish](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html).
 
-## Regras opcionais
+## Regras das cartas
 
-O adaptador `src/engine_turn.lua` converte as restrições em posições e listas `searchmoves`. As regras ficam inativas na campanha básica.
+`Effects.rules(run)` reúne as marcas e os passivos dos dois lados. O árbitro `src/chess.lua` recebe essa tabela em `legal`, `play`, `moveInfo`, `attacked`, `inCheck` e `result`.
 
-- `{frozen = {g8 = true}}` bloqueia a origem g8. Se pertencer ao adversário, cada candidato gera uma posição para analisar a resposta dele com o bloqueio.
-- `{again = "g1"}` admite uma continuação com a mesma peça. Além da busca convencional, o adaptador avalia as posições intermediárias com o mesmo lado na vez. Quando já existe uma segunda jogada pendente, também avalia passar.
+- `frozen`, `intangible`, `pawnLeap`, `yin`, `yang` e `mistress` são mapas por casa, como `{frozen = {g8 = true}}`. Uma peça congelada permanece defendendo suas casas. Uma peça intangível permite passagem e pode ser capturada se for inimiga.
+- O Gambito do peão e Yin substituem os movimentos e ataques do peão pelos saltos do cavalo até o fim do turno, inclusive no lance extra. O peão pode capturar no salto. Avanços, capturas diagonais e en passant ficam desativados. A peça continua sendo um peão para promoção, recompensas e o coringa Peão tunado.
+- `queenKnight`, `emperor`, `rookMan`, `doublePawn`, `doubleKnight` e `extraPawn` são mapas por cor, como `{doublePawn = {w = true}}`. O campo `cavalier` distingue o salto temporário da dama do efeito permanente. RookMan transforma a peça que tomou a torre antes de calcular o xeque.
+- Um primeiro lance sem xeque pode abrir uma segunda jogada. `board.again` guarda a casa de chegada, `againSame` permite repetir a peça e `againPawn` permite mover qualquer peão. As autorizações se combinam sem conceder um terceiro lance. `board:pass()` encerra o turno e preserva o alvo de en passant do primeiro lance. A forma antiga `{again = "g1"}` continua válida para uma peça específica.
+- `board:moveInfo(uci, rules)` informa a casa da captura, inclusive en passant, e o deslocamento da torre no roque. Transformações entre lances usam `board:setPiece(casa, peça)` e `board:refresh()` para reiniciar o histórico de repetição após a alteração.
 
-Com vários ramos, a análise humana repete rodadas de busca com orçamentos crescentes. As restrições valem para o turno afetado e a resposta imediata com bloqueio. Os lances posteriores seguem xadrez comum. Nenhuma carta é necessária para testar essa interface.
+## Limites da análise
+
+O adaptador `src/engine_turn.lua` restringe `searchmoves` à interseção entre os lances permitidos pelas cartas e os lances ortodoxos. Um movimento exclusivo da variante é aplicado em uma cópia do tabuleiro. O Stockfish recebe a FEN resultante e o adaptador inverte o sinal da avaliação quando muda a cor da vez. Quando há uma jogada extra, também avalia o tabuleiro intermediário com o mesmo lado na vez e as opções legais da continuação.
+
+Contra uma peça congelada ou uma zona de ataque ampliada, o adaptador restringe as respostas legais de cada candidato. Contra poderes do adversário, compara a resposta convencional com uma ameaça especial selecionada por material, xeque e mate, inclusive ataques em duas jogadas. Essa previsão é aproximada. A busca mais profunda segue o xadrez comum. O efeito futuro de veneno, vírus, dinheiro e novas cartas não entra no cálculo.
+
+O Stockfish 19 rejeita posições nas quais seria possível capturar o rei adversário, há peões nas fileiras extremas ou o material excede as promoções possíveis. Nesses casos a análise tenta primeiro as posições após cada lance legal. Se a FEN continuar incompatível, o árbitro examina as respostas legais do adversário e seleciona a ameaça mais forte por material e xeque. Uma captura pode restabelecer uma posição compatível com a UCI. Caso contrário, o árbitro estima a vantagem localmente, incluindo mate e afogamento.
+
+A geração de variantes usa uma corrotina com pausas entre quadros. Durante a vez humana, buscas com vários ramos repetem rodadas com orçamentos crescentes. Uma troca de posição cancela a análise anterior e descarta respostas atrasadas.
 
 ## Verificação
 
 ```powershell
-.\tools\love-11.5-win64\lovec.exe . --test engine
+.\tools\love-11.5-win64\lovec.exe . --test chess engine effects
 ```
 
-O teste abre o Stockfish real. Exercita análise, níveis de força, mate, cancelamento, bloqueio, segunda jogada e ausência do executável.
+Os testes verificam as regras comuns, as cartas, a compatibilidade UCI dos candidatos e as sugestões. O teste de engine abre o Stockfish real e cobre níveis de força, mate, cancelamento, bloqueio, segunda jogada, posições incompatíveis e ausência do executável.

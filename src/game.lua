@@ -2,6 +2,8 @@ local Engine = require("src.engine")
 local Network = require("src.network")
 local Host = require("src.host")
 local Run = require("src.run")
+local Effects = require("src.effects")
+local Cards = require("src.cards")
 local audio = require("src.audio")
 
 local Game = {}
@@ -25,6 +27,7 @@ function Game:home()
 end
 
 function Game:resetBoard()
+    self.aim,self.forced=nil,nil
     self.selected, self.targets, self.drag, self.promotion, self.motion = nil, {}, nil, nil, nil
     self.scroll = 0
 end
@@ -61,21 +64,36 @@ function Game:resume()
     end
 end
 
-function Game:testGame()
+function Game:testGame(visitShop)
     local p = self.practice
     local side = p.side == 3 and (love.math.random(2) == 1 and "w" or "b") or (p.side == 1 and "w" or "b")
-    self:begin(Run.new("test",p.game,p.level,side))
+    local r=Run.new("test",p.game,p.level,side)
+    if p.build then
+        for _,group in ipairs({"gambits","jokers","tokens"}) do
+            for _,id in ipairs(p.build[group]) do r:add(id) end
+        end
+    end
+    if visitShop then
+        -- Keep trial purchases separate from both the run and the loadout.
+        r.cash,r.phase=50,"shop"
+        r:visit()
+        self.run=r
+        self:go("shop")
+    else
+        self:begin(r)
+    end
 end
 
 function Game:queue()
     local r, p = self.onlineRun, self.prefs
     self:disconnect()
-    self.net = Network.new(p.host,p.port,p.name,r.ante,r.game)
+    self.net = Network.new(p.host,p.port,p.name,r.ante,r.game,r)
     self:save()
     self:go("queue")
 end
 
 function Game:resumeGame()
+    if self.run.pack then return end
     if self.run.mode=="online" then
         self.onlineRun = self.run
         self:go("online")
@@ -97,7 +115,11 @@ end
 function Game:begin(r)
     self.run = r
     self.opponent = self.net and self.net.opponent
-    if r.phase ~= "match" then r:begin(self.net and self.net.side) end
+    if r.phase ~= "match" and not r:begin(self.net and self.net.side) then return end
+    self.received=0
+    if not r.effects then
+        Effects.init(r,self.net and self.net.loadout,self.net and self.net.seed or love.math.random(1,10000000))
+    end
     if r.mode ~= "test" then self.storage.run = r end
     self:resetBoard()
     self:go("battle")
@@ -113,8 +135,8 @@ function Game:analyze()
         if self.engine then self.engine:close() end
         self.engine = Engine.new()
     end
-    local bot = r.mode ~= "online" and r.board.turn ~= r.side
-    self.engine:position(r.board,bot and r:rating() or nil)
+    local bot = r.mode ~= "online" and Effects.controller(r) ~= r.side
+    self.engine:position(r.board,bot and r:rating() or nil,Effects.rules(r))
 end
 
 -- LÖVE dispatches input before love.update. Charge the moving side up to the
@@ -149,8 +171,8 @@ function Game:finish(winner,reason)
     self:disconnect()
     self:resetBoard()
     local ante,game = r.ante,r.game
-    local outcome, reward = r:finish(winner)
-    self.result = {outcome=outcome, reward=reward, reason=reason, ante=ante, game=game}
+    local outcome, reward, pay = r:finish(winner,reason)
+    self.result = {outcome=outcome, reward=reward, pay=pay, reason=reason, ante=ante, game=game}
     if r.mode ~= "test" then
         local p = self.prefs
         p[outcome] = p[outcome]+1
@@ -172,25 +194,101 @@ function Game:resign()
     end
 end
 
-function Game:applyMove(uci)
+function Game:afterAction()
     local r = self.run
-    if not r:play(uci) then return false end
-    self:resetBoard()
-    if self.prefs.animation then
-        self.motion = {from=uci:sub(1,2), to=uci:sub(3,4), started=self.elapsed}
-    end
     if not self.net then
-        local winner, reason = r.board:result()
+        local winner, reason = Effects.result(r)
         if winner then self:finish(winner,reason) return true end
-        if r.mode == "offline" then self:save() end
     end
-    local san = r.san[#r.san]
-    audio.play(r.board:inCheck() and "check" or san:find("x") and "capture" or "move")
+    if r.mode~="test" then self:save() end
     self:analyze()
     return true
 end
 
+function Game:applyMove(uci)
+    local r = self.run
+    if not Effects.play(r,uci) then return false end
+    self:resetBoard()
+    if uci~="pass" then
+        if self.prefs.animation and r.board:piece(uci:sub(3,4)) then
+            self.motion = {from=uci:sub(1,2), to=uci:sub(3,4), started=self.elapsed}
+        end
+        local san = r.san[#r.san]
+        audio.play(r.board:inCheck(Effects.rules(r)) and "check" or san:find("x") and "capture" or "move")
+    end
+    return self:afterAction()
+end
+
+function Game:canAct()
+    local r,n=self.run,self.net
+    return self.screen=="battle" and r and r.phase=="match" and Effects.controller(r)==r.side
+        and not (n and (n.pending or n.resigning))
+end
+
+function Game:canGambit()
+    return self:canAct() and not self.run.board.again and not self.run.effects.controller
+end
+
+function Game:applyGambit(i,square,promo,coin)
+    local r=self.run
+    local mine=r.board.turn==r.side
+    local ok,id=Effects.use(r,i,square,promo,coin)
+    if not ok then return false end
+    self:resetBoard()
+    if mine then
+        self.notice=nil
+        if self.burnCard then self:burnCard(id,i) end
+    else
+        local card=Cards[id]
+        local target=Effects.targets[id] and "  /  "..square or ""
+        self:message(self:t("Oponente usou ","Opponent used ")..self:t(card.name,card.en)..target)
+    end
+    audio.play("select")
+    return self:afterAction()
+end
+
+function Game:useGambit(i,square,promo)
+    if not self:canGambit() then return false end
+    local r=self.run
+    local id=r.gambits[i]
+    if not id then return false end
+    if Effects.targets[id] and not square then
+        local prev=self.aim
+        self:resetBoard()
+        if prev~=i then self.aim=i end
+        return true
+    end
+    if not Effects.canTarget(r,id,square) then
+        self:message(self:t("Escolha um alvo válido.","Select a valid target."))
+        return false
+    end
+    if id=="promote" and not promo then
+        self.forced={index=i,square=square}
+        self:go("promote")
+        return true
+    end
+    if not self:chargeClock() then return false end
+    if self.net then
+        self:resetBoard()
+        return self.net:card(i,square,promo)
+    end
+    if self:applyGambit(i,square,promo,love.math.random(0,1)) then return true end
+    self:message(self:t("O gambito não teria efeito.","This gambit would have no effect."))
+    return false
+end
+
+function Game:choosePromotion(p)
+    local forced=self.forced
+    if forced then
+        self:go("battle")
+        self.forced=nil
+        return self:useGambit(forced.index,forced.square,p)
+    end
+    self:submit(self.promotion..p)
+end
+
 function Game:submit(move)
+    if self.screen~="promote" and not self:canAct() then return end
     if not self:chargeClock() then return end
     self.selected,self.targets,self.drag,self.promotion = nil,{},nil,nil
     if self.screen=="promote" then self:go("battle") end
@@ -211,12 +309,16 @@ end
 
 function Game:select(square)
     local r = self.run
-    if self.screen~="battle" or r.side~=r.board.turn or (self.net and (self.net.pending or self.net.resigning)) then return end
+    if not self:canAct() then return end
+    if self.aim then
+        if square then self:useGambit(self.aim,square) else self:resetBoard() end
+        return
+    end
     if self:target(square) then return end
     local old = self.selected
     self.selected, self.targets = nil, {}
     if old==square then return end
-    for _,move in ipairs(r.board:legal()) do
+    for _,move in ipairs(r.board:legal(Effects.rules(r))) do
         if move:sub(1,2)==square then
             self.selected = square
             self.targets[move:sub(3,4)] = move
@@ -232,12 +334,21 @@ function Game:networkStep(dt)
     end
     local r = self.run
     if not r or r.phase ~= "match" then return end
-    r.clocks = n.clocks
-    while #r.moves < #n.moves do
-        if not self:applyMove(n.moves[#r.moves+1]) then
+    if n.rejected then
+        n.rejected=nil
+        self:message(self:t("Ação inválida.","Invalid action."))
+    end
+    while self.received < #n.actions do
+        self.received=self.received+1
+        local action=n.actions[self.received]
+        local ok
+        if action.move then ok=self:applyMove(action.move)
+        else ok=self:applyGambit(action.index,action.square,action.promo,action.coin) end
+        if not ok then
             return self:finish(r.side=="w" and "b" or "w","disconnect")
         end
     end
+    r.clocks.w,r.clocks.b=n.clocks.w,n.clocks.b
     if n.state=="ended" then
         self:finish(n.result,n.reason)
     elseif n.state=="error" then
@@ -259,7 +370,7 @@ function Game:update(dt)
             return
         end
         if not self:chargeClock() then return end
-        if move and r.board.turn~=r.side then
+        if move and Effects.controller(r)~=r.side then
             if not self:applyMove(move) then self:go("engineError") end
         end
     end

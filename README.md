@@ -1,6 +1,6 @@
-# Chess Tower 0.1.1
+# Chess Tower 0.2.1
 
-Xadrez roguelike em Lua para Windows x64. Vença 12 partidas para conquistar a torre.
+Xadrez roguelike em Lua para Windows x64. Sobreviva a 12 partidas, monte um baralho e conquiste a torre com pelo menos uma vida.
 
 ## Jogar
 
@@ -10,7 +10,7 @@ No projeto, abra **Jogar.cmd**. Na primeira execução, o script baixa [LÖVE 11
 
 - **Multiplayer** pareia dois jogadores no mesmo ante e jogo. Um jogador pode hospedar a partida pelo menu. O outro informa o IPv4 e a porta. Há também um servidor dedicado. Consulte o [guia de rede](docs/multiplayer.md).
 - **Offline** começa com as brancas contra o Stockfish. A dificuldade aumenta conforme a tabela.
-- **Modo teste** permite escolher cor, relógio e nível. Clique no número para digitar um valor de 100 a 3190. A posição final do controle seleciona Máximo. O teste preserva a campanha e as estatísticas.
+- **Modo teste** permite escolher cor, relógio, nível e baralho. Clique no número para digitar um valor de 100 a 3190. A posição final do controle seleciona Máximo. Em **Montar baralho**, escolha cartas livremente. Para experimentar os tokens, entre na **Loja de teste** com $50. As compras valem para o treino iniciado dali. A campanha e as estatísticas ficam intactas.
 - **Continuar** retoma a campanha local. Passe o mouse sobre a opção para ver a etapa, o saldo e as vidas.
 
 | Ante | Rapid · 10 min | Blitz · 5 min | Bullet · 2 min |
@@ -20,13 +20,19 @@ No projeto, abra **Jogar.cmd**. Na primeira execução, o script baixa [LÖVE 11
 | 3 | 1000 | 1400 | 1800 |
 | 4 | 1800 | 2200 | 2800 |
 
-Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de dificuldade. Abaixo de 1320, o jogo simula erros graduais. No Máximo, a limitação de força fica desligada e o motor recebe até 1,4 segundo por lance. A [integração do Stockfish](docs/engine.md) mantém a análise durante a partida e não exibe sugestões de lance.
+Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de dificuldade. Abaixo de 1320, o jogo simula erros graduais. No Máximo, a limitação de força fica desligada. A [integração do Stockfish](docs/engine.md) analisa a posição durante a partida. Monitoramento em tempo real libera a barra de avaliação. Cheat e Cara ou coroa liberam sugestões.
 
 ## Controles
 
 | Ação | Controle |
 | --- | --- |
 | Mover peça | Clique na peça e no destino ou arraste |
+| Usar gambito | Antes de mover, clique na carta e no alvo ou arraste até a casa. Cartas sem alvo funcionam com um clique |
+| Encerrar turno com lance extra disponível | Clique em Passar ao lado do relógio |
+| Ver detalhes | Passe o mouse sobre a carta para abrir uma descrição ao lado dela. Também funciona em peças com efeito |
+| Comprar ou vender | Clique na carta e confirme no botão abaixo dela ou arraste entre loja e inventário |
+| Escolher no pacote | Clique na carta e em Escolher ou arraste para o inventário. É possível vender com o pacote aberto |
+| Reordenar | Na loja ou no editor, solte uma carta sobre outra do mesmo grupo |
 | Cancelar seleção | Botão direito |
 | Promover | Clique na peça ou use Q, R, B ou N |
 | Ver lances anteriores | Roda do mouse |
@@ -35,17 +41,19 @@ Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de di
 | Editar nome e tema | Clique no avatar ou entre em Opções e Personalizar |
 | Alternar janela e tela cheia sem bordas | F11 |
 
-A vez passa automaticamente após um lance válido. Há roque, en passant, promoção, xeque, mate e afogamento. A partida empata automaticamente por material insuficiente, terceira repetição ou 50 lances de cada lado sem captura ou avanço de peão. Se o relógio zerar, o adversário vence quando tem material para mate.
+A vez passa automaticamente após um lance válido, salvo quando um coringa oferece um movimento extra. Há roque, en passant, promoção, xeque, mate e afogamento. A partida empata automaticamente por material insuficiente, terceira repetição ou 50 lances de cada lado sem captura ou avanço de peão. Se o relógio zerar, o adversário vence quando tem material para mate.
 
-## Regras provisórias da campanha
+## Campanha e loja
 
-Comece com três vidas e $0. Uma vitória rende $5 e libera o próximo jogo. A derrota custa uma vida e mantém a etapa. Empates repetem a partida sem penalidade. O último Bullet do ante 4 encerra a torre. Uma nova campanha substitui o progresso anterior ao iniciar a primeira partida.
+Comece com três vidas e $4. Toda partida avança uma etapa. Derrotas custam uma vida. A torre termina ao perder a última vida ou concluir o Bullet do ante 4. Uma nova campanha substitui o progresso anterior ao iniciar a primeira partida.
 
-A loja abre entre vitórias. O catálogo está vazio nesta versão. Os espaços de gambitos e coringas estão reservados. Não há cartas, pacotes ou tokens utilizáveis. O preço do reroll começa em $5 por visita e sobe $1 após cada renovação bem-sucedida. O botão permanece desativado enquanto não há ofertas.
+Rapid paga $1, Blitz $2 e Bullet $3. Some $3 por vitória por mate, $2 por vitória no tempo ou $1 por empate. Cada $4 em caixa antes do pagamento rende $1 de juros, até $5.
+
+A loja abre entre partidas. Há 27 gambitos, 26 coringas, 4 tokens e 6 pacotes. Você pode carregar até cinco gambitos e cinco coringas. Um token fica à venda por ante. Reroll começa em $5 a cada visita e sobe $1 por uso. Veja as [regras das cartas e da loja](docs/cards.md).
 
 ## Salvamento
 
-O jogo alterna duas cópias locais em `%APPDATA%\LOVE\ChessTower`. O modo offline grava a cada lance, ao pausar e ao sair. O histórico permite reconstruir a posição e as repetições. A partida online continua durante a pausa. Sair de uma partida online em andamento conta como derrota. Cancelar a busca antes do pareamento preserva a campanha.
+O jogo alterna duas cópias locais em `%APPDATA%\LOVE\ChessTower`. O modo offline grava lances, efeitos, posição, repetições e a segunda jogada pendente. A loja preserva compras, ofertas e pacotes abertos. O jogo lê campanhas da versão 0.1.1. A partida online continua durante a pausa. Sair de uma partida online em andamento conta como derrota. Cancelar a busca antes do pareamento preserva a campanha.
 
 Use `--profile Nome` para separar os arquivos de jogadores no mesmo computador. Use letras sem acentos e números para o identificador. O nome exibido pode ter acentos.
 
@@ -55,10 +63,10 @@ No PowerShell, a partir da raiz do projeto, prepare os executáveis e rode as su
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
-.\tools\love-11.5-win64\lovec.exe . --test chess run net engine
+.\tools\love-11.5-win64\lovec.exe . --test chess run shop effects matches net engine
 ```
 
-A verificação de interface usa um perfil temporário separado. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, campanha, treino e dois clientes em loopback. No projeto, ela grava as telas em `captures`.
+A verificação de interface usa um perfil temporário separado. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas em `captures`.
 
 ```powershell
 New-Item -ItemType Directory -Force captures
@@ -71,7 +79,7 @@ Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1
 ```
 
-Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.1.1` ao comando para gerar a pasta `dist\Chess Tower v0.1.1` em paralelo.
+Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.1` ao comando para gerar a pasta `dist\Chess Tower v0.2.1` em paralelo.
 
 ## Nitidez da interface
 
@@ -81,7 +89,9 @@ O jogo usa coordenadas de 1280 × 720 para posicionar os elementos. `src/viewpor
 
 - `src/chess.lua` aplica as regras e gera a notação dos lances. `src/stages.lua`, `src/run.lua` e `src/storage.lua` controlam progressão e salvamento.
 - `src/game.lua` coordena os modos. `src/app.lua`, `src/menu.lua`, `src/options.lua` e `src/battle.lua` ligam a interface aos controles.
-- `src/engine*.lua` adapta o protocolo UCI e avalia as restrições de movimento previstas para as cartas futuras. `src/server.lua` valida as partidas online.
+- `src/cards.lua` contém preços, raridades e textos em português e inglês. `src/shop.lua` controla a loja. `src/effects.lua` resolve os efeitos em todos os modos.
+- `src/card_art.lua`, `src/card_fx.lua` e `src/card_ui.lua` desenham as cartas, a inclinação, o brilho e a queima.
+- `src/engine*.lua` adapta o protocolo UCI e avalia as restrições de movimento das cartas. `src/server.lua` valida as partidas online.
 - As peças, o logo e os ícones são desenhados em Lua em `src/art.lua`. Os efeitos são sintetizados em `src/audio.lua`. O cenário `assets/tower.png` foi criado com ImageGen integrado. O [prompt original](docs/art-prompt.txt) acompanha o projeto.
 - Jersey 10 e Chakra Petch usam a SIL Open Font License. As licenças estão em `assets/fonts` e no pacote portátil.
 - O jogo chama o Stockfish 19 como processo independente. A distribuição inclui o executável oficial, o código fornecido pelo projeto, a GPL v3 e os créditos em `tools/stockfish`. A licença do LÖVE está em `licenses/love.txt` no pacote.

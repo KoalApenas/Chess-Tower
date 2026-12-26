@@ -3,6 +3,7 @@ local Game = require("src.game")
 local Run = require("src.run")
 local Stages = require("src.stages")
 local Storage = require("src.storage")
+local Effects = require("src.effects")
 
 local function checkpoint(store)
     assert(store:save())
@@ -15,6 +16,7 @@ local function tower(store, mode)
     assert(table.concat(Stages.seconds, "/") == "600/300/120")
     assert(not Stages.valid(0, 1) and not Stages.valid(5, 1) and not Stages.valid(1, 4))
     store.run = Run.new(mode)
+    assert(store.run.cash==4)
     for index, rating in ipairs(ratings) do
         local ante, game = math.ceil(index / 3), (index - 1) % 3 + 1
         local r = store.run
@@ -26,8 +28,10 @@ local function tower(store, mode)
         assert(r.clocks.w == Stages.seconds[game] and r.clocks.b == r.clocks.w)
         assert(#r.moves == 0 and #r.san == 0 and r.board.turn == "w")
         assert(r:play("e2e4"))
-        local outcome, reward = r:finish(r.side)
-        assert(outcome == "win" and reward == 5 and r.cash == index * 5)
+        local before = r.cash
+        local outcome, reward, pay = r:finish(r.side,"mate")
+        assert(outcome=="win" and reward==game+3+math.min(5,math.floor(before/4)))
+        assert(pay.base==game and pay.bonus==3 and r.cash==before+reward)
         assert(r.phase == (index == 12 and "won" or "shop"))
         store = checkpoint(store)
     end
@@ -38,46 +42,77 @@ end
 local function shop(store)
     local r = Run.new("offline")
     store.run = r
-    local function refresh() return true end
-    assert(not r:reroll(refresh))
+    assert(not r:reroll())
     for _ = 1, 4 do
         r:begin()
         r:finish("w")
     end
-    assert(not r:reroll() and not r:reroll(function() return false end))
-    assert(r.cash == 20 and r:price() == 5)
+    r.cash=20
+    assert(r:price()==5)
     for price = 5, 7 do
         local balance = r.cash
-        assert(r:price() == price and r:reroll(refresh))
+        assert(r:price() == price and r:reroll())
         store = checkpoint(store)
         r = store.run
         assert(r.phase == "shop" and r.cash == balance - price and r:price() == price + 1)
     end
-    assert(r.cash == 2 and not r:reroll(function() error("saldo insuficiente") end))
+    assert(r.cash == 2 and not r:reroll())
     r:begin()
-    assert(not r:reroll(refresh))
-    r:finish("w")
-    assert(r.cash == 7 and r:price() == 5)
+    assert(not r:reroll())
+    r:finish("w","time")
+    assert(r.cash == 6 and r:price() == 5)
+    -- Disk saves in the middle of a pack preserve the unfinished draft and
+    -- sale prices. Reopening does not restore sold cards or award more cash.
+    assert(r:add("infinity") and r:add("sadist") and r:add("discount"))
+    r.packs[2]="jokers3"
+    assert(r:buy("packs",2) and r.cash==2)
+    local first,second=r.pack.choices[1],r.pack.choices[2]
+    r.offers={first,"time"}
+    assert(r:sell("gambits",1) and r:take(1) and r.cash==7)
+    local newOffer=r.offers[1]
+    assert(newOffer~=first)
+    store=checkpoint(store)
+    r=store.run
+    assert(r.pack.remaining==1 and r.pack.choices[2]==second and not r:take(1))
+    assert(r.offers[1]==newOffer and #r.gambits==0 and r.cash==7 and r:sale("jokers",1)==3)
+    assert(r:sell("jokers",1) and r.cash==10)
+    store=checkpoint(store)
+    r=store.run
+    assert(#r.jokers==1 and r.jokers[1]==first and r:take(2) and r.jokers[2]==second)
+    assert(not r.pack and not r.packs[2] and r.cash==10)
     return store
 end
 
 local function losses(store)
-    local r = store.run
-    local ante, game, cash = r.ante, r.game, r.cash
+    store.run=Run.new("offline")
+    local r=store.run
+    assert(r:add("sadist"))
     for lives = 3, 1, -1 do
+        local index=(3-lives)*2
+        local cash=r.cash
         r:begin("b")
-        local outcome, reward = r:finish("draw")
-        assert(outcome == "draw" and reward == 0 and r.lives == lives and r.phase == "ready")
+        local outcome, reward, pay = r:finish("draw","stalemate")
+        assert(outcome == "draw" and r.lives == lives and r.phase == "shop")
+        assert(reward==pay.base+1+math.min(5,math.floor(cash/4)) and r.cash==cash+reward)
+        assert((r.ante-1)*3+r.game==index+2)
         r:begin()
-        outcome, reward = r:finish("w")
-        assert(outcome == "loss" and reward == 0 and r.lives == lives - 1)
-        assert(r.phase == (lives == 1 and "lost" or "ready"))
-        assert(r.ante == ante and r.game == game and r.cash == cash)
+        outcome, reward, pay = r:finish("w","mate")
+        assert(outcome=="loss" and pay.bonus==0 and pay.sadist==7 and r.lives==lives-1)
+        assert(r.phase == (lives == 1 and "lost" or "shop"))
+        assert(reward==pay.base+pay.sadist+pay.interest)
+        if lives>1 then assert((r.ante-1)*3+r.game==index+3) end
         store = checkpoint(store)
         r = store.run
         if lives > 1 then assert(r.side == "b" and r.lives == lives - 1) end
     end
     assert(not store.run)
+    for _,remaining in ipairs({1,2}) do
+        local last=Run.new("offline",3)
+        last.ante,last.lives=4,remaining
+        last:begin()
+        last:finish("b","time")
+        assert(last.phase==(remaining==1 and "lost" or "won"))
+    end
     return store
 end
 
@@ -89,11 +124,61 @@ local function clocks()
     local result, reason = r:tick(301)
     assert(result == "w" and reason == "time" and r.clocks.b == 0 and r.clocks.w == 295.75)
     assert(not Run.restore(r:snapshot()))
-    r:finish(result)
+    r:finish(result,reason)
     r:begin()
     r.board = Chess.new("7k/8/8/8/8/8/8/Q5K1 w - - 0 1")
-    result, reason = r:tick(120)
+    result, reason = r:tick(600)
     assert(result == "draw" and reason == "time")
+end
+
+local function withCards(store)
+    local r=Run.new("offline")
+    store.run=r
+    for _,id in ipairs({"vaccine","time4","midas","poison","infinity","doublePawn","timeBoost","fischer"}) do
+        assert(r:add(id))
+    end
+    r:begin()
+    Effects.init(r,nil,521)
+    assert(r.clocks.w==660)
+    assert(Effects.use(r,1,"e2"))
+    assert(Effects.use(r,1))
+    assert(Effects.use(r,1,"e2"))
+    assert(Effects.use(r,1,"e7"))
+    assert(r.clocks.w==900 and #r.gambits==1 and r.paid.gambits[1]==10)
+    assert(Effects.play(r,"e2e4") and r.board.again=="e4")
+    local fen=r.board:fen()
+    store=checkpoint(store)
+    r=store.run
+    assert(r.board:fen()==fen and r.board.again=="e4" and r.board.againSame)
+    assert(r.clocks.w==900 and r.effects.marks.e4.gold and r.effects.marks.e7.poison==4)
+    assert(r.effects.players.w.gambits==r.gambits and r.effects.players.w.jokers==r.jokers)
+    assert(r.effects.players.w.permanent==r.permanent and r.permanent.e2.vaccine)
+    assert(Effects.play(r,"pass") and r.board.turn=="b")
+    assert(r.effects.marks.e7.poison==3)
+    assert(Effects.play(r,"a7a6"))
+    assert(Effects.use(r,1))
+    store=checkpoint(store)
+    r=store.run
+    assert(#r.gambits==0 and #r.paid.gambits==0)
+    assert(not r:tick(9001) and r.clocks.w==900)
+    r:finish("w","mate")
+    store=checkpoint(store)
+    r=store.run
+    r:begin("b")
+    Effects.init(r,nil,523)
+    assert(r.clocks.b==360 and not r.effects.infinite.b)
+    assert(r.effects.marks.e7.vaccine and not r.effects.marks.e7.gold)
+    return store
+end
+
+local function legacy()
+    local data={mode="offline",phase="match",side="w",lives=2,game=2,ante=1,rerolls=0,
+        cash=0,moves="e2e4 c7c5",w=263,b=256}
+    local r=assert(Run.restore(data))
+    assert(r.cash==0 and r.board:piece("c5")=="p" and #r.gambits==0)
+    data.phase="shop"
+    r=assert(Run.restore(data))
+    assert(r.game==2 and #r.offers==2 and #r.packs==2 and r.token)
 end
 
 local function replay(store)
@@ -136,14 +221,27 @@ local function practice(store)
         go = function(self, screen) self.screen = screen end,
     }, {__index = Game})
     local wins = game.prefs.win
+    local build=Run.new("test")
+    for _,id in ipairs({"time","promote","timeBoost","doublePawn","goldPromo","space"}) do
+        assert(build:add(id))
+    end
     for _, level in ipairs({100, 750, 2800, "max"}) do
         game.engine = {position = function() end, stop = function() end, close = function() end}
-        game.practice = {game = 3, level = level, side = 2}
+        game.practice = {game = 3, level = level, side = 2, build=build}
         game:testGame()
         local test = game.run
         assert(test.mode == "test" and test ~= original and game.storage.run == original)
         assert(test:rating() == level and test.clocks.w == 120 and test.side == "b")
-        assert(test:play("e2e4") and not next(test:snapshot()))
+        assert(test.clocks.b==180 and test:has("space") and not game:useGambit(1))
+        assert(game:applyMove("e2e4") and not next(test:snapshot()))
+        assert(game:useGambit(2) and game.aim==2)
+        game:select("a7")
+        assert(game.screen=="promote" and game.forced.square=="a7")
+        assert(game:choosePromotion("b") and test.board:piece("a7")=="b" and test.cash==9)
+        game:submit("c7c5")
+        assert(test.board.again=="c5" and not game:useGambit(1))
+        game:submit("pass")
+        assert(test.board.turn=="w" and #test.gambits==1 and #build.gambits==2)
         game:finish("b", "resign")
         assert(game.result.outcome == "win" and game.result.reward == 0 and test.phase == "done")
         assert(not Run.restore(test:snapshot()) and not test:reroll())
@@ -161,13 +259,13 @@ local function interruption(store)
     for i = 1, 3 do
         local r = store.run
         r:begin(i == 2 and "b" or "w")
-        assert(not r:tick(601) and r.clocks.w == 600)
+        assert(not r:tick(601) and r.clocks.w == Stages.seconds[i])
         assert(r:play("e2e4") and not r:snapshot().moves)
         store = checkpoint(store)
         assert(store.interrupted == "disconnect" and store.prefs.loss == lossesBefore + i)
         store = Storage.open(store.prefix)
         assert(not store.interrupted and store.prefs.loss == lossesBefore + i)
-        if i < 3 then assert(store.run.phase == "ready" and store.run.lives == 3 - i) end
+        if i < 3 then assert(store.run.phase == "shop" and store.run.game==i+1 and store.run.lives == 3-i) end
     end
     assert(not store.run)
     return store
@@ -179,6 +277,8 @@ local function suite(prefix)
     store.prefs.name, store.prefs.volume, store.prefs.vsync = "João", 47, false
     store.prefs.win, store.prefs.theme = 12, 2
     clocks()
+    legacy()
+    store = withCards(store)
     store = tower(store, "offline")
     store = tower(store, "online")
     store = losses(shop(store))

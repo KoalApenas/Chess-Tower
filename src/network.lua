@@ -21,10 +21,10 @@ local function fail(self, message)
     return self
 end
 
-function Network.new(host, port, name, ante, game)
+function Network.new(host, port, name, ante, game, loadout)
     local self = setmetatable({
         state = "connecting", moves = {}, clocks = {w = 0, b = 0},
-        idle = 0, heartbeat = 0,
+        idle = 0, heartbeat = 0, turn="w", controller="w", actions={},
     }, Network)
     host, port = Wire.address(host), tonumber(port)
     if not host or not port or port % 1 ~= 0 or port < 1 or port > 65535 then
@@ -33,7 +33,7 @@ function Network.new(host, port, name, ante, game)
     if not Wire.validName(name) then return fail(self, "Use um nome de 1 a 24 caracteres.") end
     if not Stages.valid(ante, game) then return fail(self, "Ante ou jogo inválido.") end
     self.clocks.w, self.clocks.b = Stages.seconds[game], Stages.seconds[game]
-    self.join = string.format("JOIN 1 %d %d %s", ante, game, name)
+    self.join = string.format("JOIN %d %d %d %s %s", Wire.version, ante, game, Wire.build(loadout), name)
     self.tcp = socket.tcp()
     if not self.tcp then return fail(self, "Não foi possível abrir a conexão.") end
     self.tcp:settimeout(0)
@@ -42,17 +42,21 @@ function Network.new(host, port, name, ante, game)
     return self
 end
 
-local function turn(self)
-    return #self.moves % 2 == 0 and "w" or "b"
+function Network:card(i,square,promo)
+    if not self.wire or self.state~="playing" or self.pending or self.resigning
+        or self.side~=self.controller then return false end
+    self.pending="card"
+    self.wire:queue(string.format("CARD %d %d %s %s",#self.actions+1,i,square or "a1",promo or "-"))
+    return true
 end
 
 function Network:move(uci)
     if not self.wire or self.state ~= "playing" or self.pending or self.resigning
-        or self.side ~= turn(self) or not Wire.validMove(uci) then
+        or self.side ~= self.controller or (uci~="pass" and not Wire.validMove(uci)) then
         return false, "Lance indisponível."
     end
     self.pending = uci
-    self.wire:queue(string.format("MOVE %d %s", #self.moves + 1, uci))
+    self.wire:queue(string.format("MOVE %d %s", #self.actions + 1, uci))
     return true
 end
 
@@ -74,23 +78,33 @@ local function receive(self, line)
         return true
     end
     if self.state == "waiting" then
-        local side, name = line:match("^BEGIN ([wb]) (.+)$")
-        if not side or not Wire.validName(name) then return false end
+        local side, seed, build, name = line:match("^BEGIN ([wb]) (%d+) (%S+) (.+)$")
+        self.loadout,self.seed=Wire.readBuild(build),tonumber(seed)
+        if not self.loadout or not self.seed or self.seed>10000000 or not Wire.validName(name) then return false end
         self.state, self.side, self.opponent = "playing", side, name
         return true
     end
     if self.state ~= "playing" then return false end
     if line == "INVALID" then
+        self.rejected=true
         self.pending = nil
         return true
     end
-    local event, white, black = line:match("^(.-) (%d+) (%d+)$")
-    if not event or #white > 6 or #black > 6 then return false end
+    local event, side, actor, inf, white, black = line:match("^(.-) ([wb])([wb])([01]) (%d+) (%d+)$")
+    if not event or #white > 7 or #black > 7 then return false end
+    self.turn,self.controller,self.infinite=side,actor,inf=="1"
     self.clocks.w, self.clocks.b = tonumber(white) / 1000, tonumber(black) / 1000
     if event == "CLOCK" then return true end
     local uci = event:match("^MOVE (.+)$")
-    if Wire.validMove(uci) then
-        self.moves[#self.moves + 1], self.pending = uci, nil
+    if Wire.validMove(uci) or uci=="pass" then
+        if uci~="pass" then self.moves[#self.moves+1]=uci end
+        self.actions[#self.actions+1],self.pending={move=uci},nil
+        return true
+    end
+    local index,square,promo,coin=event:match("^CARD ([1-5]) ([a-h][1-8]) ([qrbn%-]) ([01])$")
+    if index then
+        self.actions[#self.actions+1]={index=tonumber(index),square=square,promo=promo,coin=tonumber(coin)}
+        self.pending=nil
         return true
     end
     local winner, reason = event:match("^END (%a+) (%a+)$")
@@ -109,8 +123,8 @@ function Network:update(dt)
         self.wire = Wire.new(self.tcp)
         self.wire:queue(self.join)
     end
-    if self.state == "playing" then
-        local side = turn(self)
+    if self.state == "playing" and not self.infinite then
+        local side = self.controller
         self.clocks[side] = math.max(0, self.clocks[side] - dt)
     end
     local alive = self.wire:read(function(line) return receive(self, line) end)
