@@ -18,7 +18,7 @@ O motor recebe a posição em FEN. A contagem de repetições e a decisão final
 
 ## Níveis
 
-No início, o conector lê os limites de `UCI_Elo` anunciados pelo Stockfish. No Stockfish 19 local, o intervalo vai de 1320 a 3190. Dentro dele, o bot usa `UCI_LimitStrength`. Abaixo do piso, usa `Skill Level 0` e às vezes só considera dois candidatos legais sorteados. A frequência dessas distrações cresce quando o nível cai.
+No início, o conector lê os limites de `UCI_Elo` anunciados pelo Stockfish. No Stockfish 19 local, o intervalo vai de 1320 a 3190. Dentro dele, o bot usa `UCI_LimitStrength`. Abaixo do piso, usa `Skill Level 0` e às vezes só considera dois candidatos legais sorteados. A frequência dessas distrações cresce quando o nível cai. O sorteio ocorre uma vez entre os lances iniciais do bot. Todas as respostas legais do rival continuam disponíveis para avaliar os candidatos.
 
 No máximo, a limitação de força fica desligada. O bot ainda tem um orçamento de 1,4 segundo por lance comum. Os números do jogo representam dificuldades aproximadas. A força real varia com hardware e tempo de reflexão. Consulte a [documentação de força do Stockfish](https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html).
 
@@ -26,10 +26,14 @@ No máximo, a limitação de força fica desligada. O bot ainda tem um orçament
 
 `Effects.rules(run)` reúne as marcas e os passivos dos dois lados. O árbitro `src/chess.lua` recebe essa tabela em `legal`, `play`, `moveInfo`, `attacked`, `inCheck` e `result`.
 
+Na v0.2.3, `src/movements.lua` descreve trocas, saltos, movimentos emprestados e permissões de uso único. Gêmeos e Preço do Salto podem usar as mesmas coordenadas que um avanço comum. A análise envia a posição resultante dessas ações ao motor. O árbitro verifica o caminho do rei na Ponte Levadiça, o ataque do bispo sobrevivente em Viúva e os limites de Fumaça. O planejador aplica Toque de Recolher às respostas da cor atingida.
+
+Tira-Teima e Casa de Fuga usam cópias da posição, dos relógios e dos efeitos para calcular respostas legais. Quando o primeiro lance permite continuação, a simulação considera a opção de passar. Nenhuma dessas previsões consome cartas extras ou avança os sorteios da partida.
+
 - `frozen`, `intangible`, `pawnLeap`, `yin`, `yang` e `mistress` são mapas por casa, como `{frozen = {g8 = true}}`. Uma peça congelada permanece defendendo suas casas. Uma peça intangível permite passagem e pode ser capturada se for inimiga.
 - O Gambito do peão e Yin substituem os movimentos e ataques do peão pelos saltos do cavalo até o fim do turno, inclusive no lance extra. O peão pode capturar no salto. Avanços, capturas diagonais e en passant ficam desativados. A peça continua sendo um peão para promoção, recompensas e o coringa Peão tunado.
 - `queenKnight`, `emperor`, `rookMan`, `doublePawn`, `doubleKnight` e `extraPawn` são mapas por cor, como `{doublePawn = {w = true}}`. O campo `cavalier` distingue o salto temporário da dama do efeito permanente. RookMan transforma a peça que tomou a torre antes de calcular o xeque.
-- Um primeiro lance sem xeque pode abrir uma segunda jogada. `board.again` guarda a casa de chegada, `againSame` permite repetir a peça e `againPawn` permite mover qualquer peão. As autorizações se combinam sem conceder um terceiro lance. `board:pass()` encerra o turno e preserva o alvo de en passant do primeiro lance. A forma antiga `{again = "g1"}` continua válida para uma peça específica.
+- Um primeiro lance sem xeque pode abrir uma segunda jogada. `board.again` guarda a casa de chegada, `againSame` permite repetir a peça e `againPawn` permite mover qualquer peão após mover uma peça de outro tipo. As autorizações se combinam sem conceder um terceiro lance. `board:pass()` encerra o turno e preserva o alvo de en passant do primeiro lance. A forma antiga `{again = "g1"}` continua válida para uma peça específica.
 - `board:moveInfo(uci, rules)` informa a casa da captura, inclusive en passant, e o deslocamento da torre no roque. Transformações entre lances usam `board:setPiece(casa, peça)` e `board:refresh()` para reiniciar o histórico de repetição após a alteração.
 
 ## Limites da análise

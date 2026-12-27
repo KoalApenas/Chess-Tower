@@ -178,6 +178,14 @@ local function check(e)
         assert(branch.reverse)
         for _, uci in ipairs(branch.moves) do assert(uci:sub(1, 2) ~= "g8") end
     end
+    -- At level zero the lapse is certain. Keep two candidate root moves
+    -- and every legal response, even though the frozen piece splits the plan.
+    local sent={}
+    local mock=setmetatable({minElo=1320,commands={push=function(_,line) sent[#sent+1]=line end},
+        job={rating=0,branches=plan,index=1,round=1,scores={}}},{__index=Engine})
+    mock:_search()
+    assert(#mock.job.branches==2 and #mock.running.moves>2)
+    assert(sent[#sent]:find(table.concat(mock.running.moves," "),1,true))
     -- Mate em um. A dama pode chegar a g7 sem ser capturada.
     b = Chess.new("7k/8/5KQ1/8/8/8/8/8 w - - 0 1")
     e:position(b, "max")

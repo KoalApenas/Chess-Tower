@@ -117,7 +117,7 @@ function App:back()
     if s=="battle" then return self:pause() end
     if s=="pause" then return self:unpause() end
     if s=="resign" then return self:go("pause") end
-    if s=="promote" then self:resetBoard() return self:go("battle") end
+    if s=="promote" or s=="chooseCard" then self:resetBoard() return self:go("battle") end
     if s=="queue" then self:disconnect() return self:go("online") end
     if s=="home" then return self:go("quit") end
     if s=="shop" and self.run.mode=="test" then

@@ -6,6 +6,8 @@ local audio = require("src.audio")
 local Effects = require("src.effects")
 local Cards = require("src.cards")
 local CardUI = require("src.card_ui")
+local T = require("src.tactics")
+local G = require("src.gambits")
 local Battle = {}
 local button, label, text, icon = UI.button, UI.label, UI.text, Art.icon
 local c = UI.c
@@ -63,9 +65,19 @@ local function pieceState(a,square,x,y,hovered)
         tag("Congelada","Frozen")
     end
     if m.intangible then marks(x+2,y+2,68,"e3aaff",19) tag("Intangível","Intangible") end
-    if m.pawnLeap or m.yin or m.yang or m.mistress then
+    if m.shield then marks(x+4,y+4,64,c.mint,14) tag("Escudo","Shield") end
+    if m.noDouble then tag("Sem avanço duplo","No double step") end
+    if m.smoke then tag("Fumaça","Smoke") end
+    if m.trojanUntil then tag("Cavalo de Troia","Trojan Horse") end
+    if m.baitUntil then tag("Isca","Bait") end
+    if m.maneuver then tag(Cards[m.maneuver].name,Cards[m.maneuver].en) end
+    if m.passport or m.maneuver or m.pawnLeap or m.yin or m.yang or m.mistress then
         icon("bolt",x+59,y+16,1.5,"ffda65")
         tag("Movimento especial","Special move")
+    end
+    if m.smoke or m.noDouble or m.trojanUntil or m.baitUntil then
+        UI.box(x+3,y+4,19,20,c.ink,3)
+        text("!",x+12,y+13,22,c.amber,"center")
     end
     if m.vaccine or m.immunity then
         UI.box(x+4,y+4,14,14,c.ink,2)
@@ -98,8 +110,27 @@ local function pieceState(a,square,x,y,hovered)
     end
 end
 
+local colors={ally="42edc0",enemy="ff526d",watch="ffdc46",pin="df80ff"}
+local function candidate(a,id,square)
+    local key=id=="G30" and a.aimChoice or id
+    local cache=a.aimCache
+    if not cache or cache.id~=key then
+        cache={id=key}
+        a.aimCache=cache
+    end
+    if cache[square]==nil then
+        cache[square]=not not (Effects.canTarget(a.run,id,square,a.aimChoice)
+            and (not G.motion[key] or G.canArm(a.run,key,square,Effects.rules)))
+    end
+    return cache[square]
+end
+
 local function board(a,hint)
     local r = a.run
+    local e=r.effects
+    local me=e.players[r.side]
+    local forecast=me.forecast and me.forecast.turn==e.turn and me.forecast
+    a.tactical=a.tactical or T.inspect(r)
     local palette = themes[a.prefs.theme]
     local last = r.moves[#r.moves] or ""
     local check = r.board:inCheck(Effects.rules(r))
@@ -111,6 +142,7 @@ local function board(a,hint)
     local status
     evaluation(a)
     local over=Battle.square(r,UI.mouseX,UI.mouseY)
+    local area=Effects.targets[aim]=="area" and over and Effects.canTarget(r,aim,over)
     local drag = a.drag and (math.abs(a.drag.x-UI.mouseX)+math.abs(a.drag.y-UI.mouseY))>6
     UI.panel(bx-10,by-10,596,596,"241938","a57160")
     marks(bx-10,by-10,596,c.gold,20)
@@ -136,13 +168,18 @@ local function board(a,hint)
                 UI.rect(x,y,cell,cell,c.mint,.58)
                 marks(x,y,cell,"1e9d7d",18)
             end
-            if aim and Effects.canTarget(r,aim,square) then
+            local lock=e.curfew and e.curfew[square:sub(1,1)]
+            if lock and lock>=e.turn then UI.rect(x+3,y,6,cell,c.pink,.82) end
+            if me.tolls and me.tolls[square] then
+                UI.box(x+44,y+44,25,24,c.ink,4)
+                icon("time",x+56,y+56,1.5,c.gold)
+            end
+            if aim and candidate(a,aim,square) then
                 marks(x,y,cell,over==square and c.white or "30c594",14)
                 if over==square then UI.hot="target" end
             end
-            if aim=="quake" and over and math.abs(square:byte(1)-over:byte(1))<=1
-                and math.abs(square:byte(2)-over:byte(2))<=1 then
-                UI.rect(x,y,cell,cell,c.pink,.55)
+            if area and Effects.inArea(over,square) then
+                UI.rect(x,y,cell,cell,aim=="pandemic" and c.mint or c.pink,.55)
             end
             if square==over and UI.active and mine then
                 UI.rect(x,y,cell,cell,"fff5d7",.18)
@@ -158,6 +195,16 @@ local function board(a,hint)
             if piece and not (drag and square==a.selected) and not (a.motion and a.motion.to==square) then
                 Art.piece(piece,x+36,y+36,cell)
                 status=pieceState(a,square,x,y,square==over and UI.active) or status
+            end
+            local kind=a.tactical[square]
+            if kind then
+                marks(x+3,y+3,66,c.ink,18)
+                marks(x+4,y+4,64,colors[kind],16)
+            end
+            if forecast and forecast.escapes[square] then marks(x+6,y+6,60,"63f7ff",25) end
+            if a.unsafe and a.unsafe[square] then
+                UI.box(x+23,y+23,26,26,c.ink,6)
+                text("X",x+36,y+35,27,c.pink,"center")
             end
         end
         text(bottom:sub(1,1),bx+(j+.5)*cell,by+593,19,c.pale,"center")
@@ -264,10 +311,51 @@ local function history(a,hint,status)
     local state = a.engine.error and a:t("Motor offline","Engine offline") or "Stockfish  "..(a.engine.depth and "d"..a.engine.depth or "…")
     label(state,1205,180,a.engine.error and c.pink or c.muted,"right",161,16)
     UI.rect(728,208,482,2,"403964")
-    local card=a.aim and Cards[r.gambits[a.aim]]
+    local card=a.aim and Cards[a.aimChoice or r.gambits[a.aim]]
     if card then
         text(a:t(card.name,card.en),969,235,30,c.gold,"center",458)
         label(a:t("Escolha o alvo no tabuleiro. Esc cancela.","Pick a target on the board. Esc cancels."),969,272,c.pale,"center",455)
+        return
+    end
+    local me=e.players[r.side]
+    if me.preview==e.turn then
+        local f=me.forecast
+        if f and f.turn==e.turn then
+            text(a:t("Fugas após ","Escapes after ")..f.move.."   "..(#f.list==0 and "0" or table.concat(f.list," ")),969,237,30,"63f7ff","center",460)
+            label(a:t("Agora faça seu lance real.","Now play your actual move."),969,275,c.pale,"center",458)
+        else
+            text(a:t("Casa de Fuga","Escape Square"),969,237,30,c.gold,"center")
+            label(a:t("Simule um lance. Você ainda vai jogar.","Preview a move. You keep the turn."),969,275,c.pale,"center",458)
+        end
+        return
+    end
+    if mine and not a.selected then
+        for sq,m in pairs(e.marks) do
+            local id=m.maneuver
+            if id=="G31" or id=="G32" or id=="G34" then
+                local action=id=="G31" and a:t("Mova o rei até a torre.","Move the king onto the rook.")
+                    or id=="G32" and a:t("Avance um peão vizinho da mesma fileira.","Push a neighboring pawn on the same rank.")
+                    or a:t("Mova a torre sobre o peão. Sem dar xeque.","Move the rook onto your pawn. No check.")
+                text(a:t(Cards[id].name,Cards[id].en).."   /   "..sq,969,237,30,c.gold,"center")
+                label(action,969,275,c.pale,"center",460)
+                return
+            end
+        end
+    end
+    if a.unsafe or me.xray==e.turn or next(a.tactical or {}) then
+        local y=234
+        local function legend(s,color)
+            label(s,969,y,color,"center",460)
+            y=y+28
+        end
+        if a.unsafe then legend(a:t("X   Pode sofrer captura na resposta","X   Can be captured in reply"),c.pink) end
+        if me.xray==e.turn then legend(a:t("Roxo   Peça cravada ao rei","Purple   Pinned to the king"),colors.pin) end
+        for _,untilTurn in pairs(me.watch or {}) do
+            if untilTurn>=e.turn then
+                legend(a:t("Sentinela   Verde aliado  /  Vermelho rival","Sentry   Green ally  /  Red rival"),c.gold)
+                break
+            end
+        end
         return
     end
     if e.hint and mine then
@@ -374,13 +462,33 @@ local function overlay(a)
         label(a:t("Verifique tools/stockfish/stockfish.exe","Check tools/stockfish/stockfish.exe"),640,y+168,c.pale,"center")
         button("home","Menu",361,y+210,239,51,function() a:home() end)
         button("retry",a:t("Tentar de novo","Retry"),620,y+210,292,51,function() a:unpause() end,"gold")
+    elseif a.screen=="chooseCard" then
+        local choice=a.choice
+        local id=a.run.gambits[choice.index]
+        local title=Cards[id]
+        local _,y=UI.dialog(a:t(title.name,title.en),820,264+#choice.options*53)
+        local action=choice.slot and a:t("Receber","Receive") or id=="G30" and a:t("Repetir","Replay")
+            or id=="G19" and a:t("Descartar","Discard") or a:t("Trocar","Exchange")
+        local selected=choice.options[1]
+        for i,option in ipairs(choice.options) do
+            local card=Cards[option.id]
+            local name=action.."   /   "..a:t(card.name,card.en)
+            if button("choice"..i,name,292,y+40+53*i,696,42,function() a:pickGambit(option) end) then selected=option end
+        end
+        local card=Cards[selected.id]
+        local bottom=y+53*#choice.options
+        label(a:t(card.desc,card.descEn),640,bottom+124,c.pale,"center",755,18)
+        button("back",a:t("Cancelar","Cancel"),490,bottom+172,300,49,function() a:back() end)
     elseif a.screen=="promote" then
-        local _,y=UI.dialog(a:t("Promover peão","Promote pawn"),494,239)
+        local _,y=UI.dialog(a:t("Promover peão","Promote pawn"),494,a.allowPawn and 310 or 239)
         for i,p in ipairs({"q","r","b","n"}) do
             local x=434+(i-1)*105
             local hot=UI.hit(p,x,y+105,92,95,function() a:choosePromotion(p) end)
             UI.box(x,y+105,92,95,hot and c.gold or c.edge,6)
             Art.piece(a.run.board.turn=="w" and p:upper() or p,x+46,y+151,91)
+        end
+        if a.allowPawn then
+            button("pawn",a:t("Manter peão","Keep pawn"),434,y+224,407,48,function() a:choosePromotion("") end)
         end
     elseif a.screen=="result" then result(a) end
 end

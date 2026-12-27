@@ -102,6 +102,37 @@ local function candidates(self, rating, moves)
     return moves
 end
 
+-- Special powers can split a root move across several branches. Simulate
+-- low-level lapses once on the bot's choices, never on the rival's replies.
+local function limitRoot(self,job)
+    if not tonumber(job.rating) or tonumber(job.rating)>=self.minElo then return end
+    local moves,seen={},{}
+    local function include(move)
+        if not seen[move] then moves[#moves+1],seen[move]=move,true end
+    end
+    for _,branch in ipairs(job.branches) do
+        if branch.first then include(branch.first)
+        else for _,move in ipairs(branch.moves) do include(move) end end
+    end
+    local allowed=candidates(self,job.rating,moves)
+    if allowed==moves then return end
+    local chosen,branches={},{}
+    for _,move in ipairs(allowed) do chosen[move]=true end
+    for _,branch in ipairs(job.branches) do
+        if not branch.first then
+            local subset={}
+            for _,move in ipairs(branch.moves) do
+                if chosen[move] then subset[#subset+1]=move end
+            end
+            branch.moves=subset
+        end
+        if chosen[branch.first] or not branch.first and #branch.moves>0 then
+            branches[#branches+1]=branch
+        end
+    end
+    job.branches=branches
+end
+
 local function timeLimit(job)
     if not job.rating and #job.branches == 1 then return "infinite" end
     local budget = 300 * math.min(job.round, 10)
@@ -137,6 +168,7 @@ end
 
 function Engine:_search()
     local job = self.job
+    if job.index==1 and job.round==1 then limitRoot(self,job) end
     local branch = job.branches[job.index]
     while branch and branch.terminal do
         record(job, branch.first, branch.terminal)
@@ -159,7 +191,7 @@ function Engine:_search()
     job.searched = true
     self.running, self.currentScore, self.status = branch, nil, "thinking"
     if job.rating then self.deadline = love.timer.getTime() + 10 end
-    local allowed = candidates(self, job.rating, branch.moves)
+    local allowed = branch.moves
     local count = job.needBadHint and not branch.first and #allowed or 1
     if count~=self.multiPV then
         self.commands:push("setoption name MultiPV value "..count)

@@ -119,7 +119,7 @@ local function testServer()
     assert(i.result == "draw" and j.reason == "repetition")
 
     local legacy=assert(socket.connect("127.0.0.1", server.port))
-    assert(legacy:send("JOIN 2 4 2 "..Wire.build().." Legacy\n"))
+    assert(legacy:send("JOIN 4 4 2 "..Wire.build().." Legacy\n"))
     step()
     waitUntil(function() return #server.peers==0 end,step)
     legacy:close()
@@ -141,12 +141,13 @@ end
 
 -- Exercise both actual client reducers against the server. Advance a virtual
 -- clock so the ten minute inactivity limit can be tested without sleeping.
-local function cardMatch()
+local function cardMatch(expansion)
     local server=Server.new(0)
     local time=0
     local function client(name,ids)
         local r=Run.new("online")
         for _,id in ipairs(ids) do assert(r:add(id)) end
+        if expansion and name=="Ana" then r.pocket=30 end
         local a=setmetatable({
             screen="queue",onlineRun=r,elapsed=0,
             prefs={name=name,win=0,draw=0,loss=0,best=0},
@@ -158,7 +159,8 @@ local function cardMatch()
         },{__index=Game})
         return a
     end
-    local a=client("Ana",{"doublePawn","timeBoost","freeze","time4","time4","control","infinity"})
+    local a=client("Ana",expansion and {"C27","C19","C35","G03","G30","G20","G35","G10"}
+        or {"doublePawn","timeBoost","freeze","time4","time4","control","infinity"})
     local b
     local function step()
         server:step(time)
@@ -166,7 +168,7 @@ local function cardMatch()
         if b and b.net then b:networkStep(0) end
     end
     waitUntil(function() return a.net.state=="waiting" end,step)
-    b=client("Bia",{"pawnLeap","fischer"})
+    b=client("Bia",expansion and {"G19","G35","G13"} or {"pawnLeap","fischer"})
     waitUntil(function() return a.screen=="battle" and b.screen=="battle" end,step)
     local function sync(n)
         waitUntil(function() return a.received==n and b.received==n end,step)
@@ -174,6 +176,37 @@ local function cardMatch()
         assert(a.run.clocks.w==b.run.clocks.w and a.run.clocks.b==b.run.clocks.b)
     end
     sync(0)
+    if expansion then
+        assert(a.run.clocks.w==630 and b.net.loadout.gambits[4]=="G35")
+        for _=1,62 do
+            time=time+10
+            a.net.wire:queue("PING")
+            b.net.wire:queue("PING")
+            for _=1,3 do step() end
+        end
+        waitUntil(function() return a.net.cold.w and b.net.cold.w end,step)
+        assert(a.run.clocks.w==50 and b.run.effects.players.w.triggered.C19==1)
+        assert(a.net:card(3,nil,"41"))
+        waitUntil(function() return not a.net.pending end,step)
+        assert(#a.run.gambits==5 and a.received==0)
+        assert(a:useGambit(3,nil,"51")) sync(1)
+        assert(a:useGambit(1,"e2")) sync(2)
+        a:submit("e2d3") sync(3)
+        assert(b:useGambit(1,nil,"2")) sync(4)
+        assert(b:useGambit(1)) sync(5)
+        b:submit("e7e5")
+        assert(not b.net.pending and #b.run.moves==1)
+        b:submit("e7e5") sync(6)
+        assert(a:useGambit(1,"c2","G03")) sync(7)
+        a:submit("c2b3") sync(8)
+        for _,side in ipairs({"w","b"}) do
+            local function deck(app) return table.concat(app.run.effects.players[side].gambits," ") end
+            assert(deck(a)==deck(b) and a.run.effects.drawSeed==b.run.effects.drawSeed)
+        end
+        assert(a.run.effects.players.w.special.G03==2 and b.run.effects.players.w.special.G03==2)
+        a.net:close() b.net:close() server:close()
+        return
+    end
     assert(a.run.clocks.w==660 and a.net.seed==b.net.seed and not b:canGambit())
     assert(a.net:card(1,"e2"))
     waitUntil(function() return not a.net.pending end,step)
@@ -255,6 +288,7 @@ return function()
     assert(Network.new("localhost", 32145, "Y", 5, 1).state == "error")
     testServer()
     cardMatch()
+    cardMatch(true)
     testHost()
     print("OK  TCP, filas, lances, relógios, resultados e hospedagem")
 end

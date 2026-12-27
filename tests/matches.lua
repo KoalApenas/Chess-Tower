@@ -3,6 +3,7 @@
 local Cards = require("src.cards")
 local Chess = require("src.chess")
 local Effects = require("src.effects")
+local Gambits = require("src.gambits")
 local Run = require("src.run")
 local Wire = require("src.net_wire")
 
@@ -86,22 +87,28 @@ local function tryCard(a,b,stats)
     if #hand==0 or a.board.again or a.effects.controller then return false end
     local i=random(#hand)
     local id=hand[i]
-    local square
+    local square,promo
+    if id=="G19" or id=="G20" or id=="G30" then
+        local options=Gambits.options(a,i)
+        if #options==0 then return false end
+        promo=options[random(#options)].key
+        if id=="G20" then promo=Gambits.options(a,i,tonumber(promo))[random(3)].key end
+    end
     if Effects.targets[id] then
         local targets={}
         for _,sq in ipairs(squares) do
-            if Effects.canTarget(a,id,sq) then targets[#targets+1]=sq end
+            if Effects.canTarget(a,id,sq,promo) then targets[#targets+1]=sq end
         end
         if #targets==0 then return false end
         square=targets[random(#targets)]
     end
-    local promo=id=="promote" and ({"q","b","r","n"})[random(4)] or nil
+    if id=="promote" then promo=({"q","b","r","n"})[random(4)] end
     local coin=random(0,1)
     stats.action=id.." "..(square or "")
     local count,turn=#hand,a.board.turn
     local ok,used=Effects.use(a,i,square,promo,coin)
     assert(Effects.use(b,i,square,promo,coin)==ok)
-    assert(#hand==count-(ok and 1 or 0) and turn==a.board.turn)
+    assert(#hand==count-(ok and id~="G19" and 1 or 0) and turn==a.board.turn)
     if ok then
         assert(used==id)
         stats.cards=stats.cards+1

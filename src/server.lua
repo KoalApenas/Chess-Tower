@@ -3,6 +3,7 @@ local Chess = require("src.chess")
 local Stages = require("src.stages")
 local Wire = require("src.net_wire")
 local Effects = require("src.effects")
+local Passives = require("src.passives")
 
 local Server = {}
 Server.__index = Server
@@ -26,8 +27,13 @@ function Server.new(port, bind)
 end
 
 local function broadcast(match, event)
-    local line = string.format("%s %s%s%d %d %d", event,match.board.turn,Effects.controller(match),
+    local function cold(side)
+        local hits=match.effects.players[side].triggered
+        return hits and hits.C19 and 1 or 0
+    end
+    local line = string.format("%s %s%s%d%d%d %d %d", event,match.board.turn,Effects.controller(match),
         match.effects.infinite[Effects.controller(match)] and 1 or 0,
+        cold("w"),cold("b"),
         math.ceil(match.clocks.w * 1000), math.ceil(match.clocks.b * 1000))
     match.w.wire:queue(line)
     match.b.wire:queue(line)
@@ -51,7 +57,7 @@ local function pair(white, black, time)
         w = white, b = black, clocks = {w = seconds, b = seconds},
         board = Chess.new(), ply = 0, last = time, sync = time, lastMove=time,
         moves={},san={},side="w",gambits=white.build.gambits,jokers=white.build.jokers,
-        permanent=white.build.permanent,cash=0,
+        permanent=white.build.permanent,cash=white.build.cash,pocket=white.build.pocket,free=white.build.free,
     }
     white.ticket, black.ticket = nil, nil
     white.match, black.match = match, match
@@ -75,6 +81,7 @@ local function advance(match, time)
         end
     else
         clocks[side] = math.max(0, clocks[side] - (time - match.last))
+        Passives.clock(match,side)
     end
     match.last = time
     if clocks[side] <= 0 then
@@ -118,9 +125,9 @@ local function handle(peer, line, time)
             event="MOVE "..value
             match.lastMove=time
         elseif kind=="CARD" then
-            local index,sq,promo=value:match("^([1-5]) ([a-h][1-8]) ([qrbn%-])$")
+            local index,sq,promo=value:match("^([1-5]) ([a-h][1-8]) ([%w%-]+)$")
             local coin=math.random(0,1)
-            if index and Effects.use(match,tonumber(index),sq,promo,coin) then
+            if index and #promo<=3 and Effects.use(match,tonumber(index),sq,promo,coin) then
                 event="CARD "..value.." "..coin
             end
         end

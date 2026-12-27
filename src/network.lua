@@ -90,9 +90,10 @@ local function receive(self, line)
         self.pending = nil
         return true
     end
-    local event, side, actor, inf, white, black = line:match("^(.-) ([wb])([wb])([01]) (%d+) (%d+)$")
+    local event, side, actor, inf, cw, cb, white, black = line:match("^(.-) ([wb])([wb])([01])([01])([01]) (%d+) (%d+)$")
     if not event or #white > 7 or #black > 7 then return false end
     self.turn,self.controller,self.infinite=side,actor,inf=="1"
+    self.cold={w=cw=="1",b=cb=="1"}
     self.clocks.w, self.clocks.b = tonumber(white) / 1000, tonumber(black) / 1000
     if event == "CLOCK" then return true end
     local uci = event:match("^MOVE (.+)$")
@@ -101,8 +102,8 @@ local function receive(self, line)
         self.actions[#self.actions+1],self.pending={move=uci},nil
         return true
     end
-    local index,square,promo,coin=event:match("^CARD ([1-5]) ([a-h][1-8]) ([qrbn%-]) ([01])$")
-    if index then
+    local index,square,promo,coin=event:match("^CARD ([1-5]) ([a-h][1-8]) ([%w%-]+) ([01])$")
+    if index and #promo<=3 then
         self.actions[#self.actions+1]={index=tonumber(index),square=square,promo=promo,coin=tonumber(coin)}
         self.pending=nil
         return true

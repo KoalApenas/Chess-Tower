@@ -13,8 +13,9 @@ local function catalog()
         end
         assert(table.concat(found,",")==counts)
     end
-    check("gambits","6,10,7,4",{1,2,5,10})
-    check("jokers","7,6,7,6",{4,7,10,20})
+    check("gambits","26,20,12,4",{1,2,5,10})
+    check("jokers","26,16,12,6",{4,7,10,20})
+    assert(not Cards.C06)
     check("tokens","4,0,0,0",{10})
     check("packs","2,2,2,0",{4,6,8})
 end
@@ -226,6 +227,228 @@ local function repeatedDraws()
     assert(duplicatePack and duplicateOffer and soldAgain)
 end
 
+local function protection()
+    local r=Run.new("offline")
+    r.phase,r.cash="shop",100
+    r:visit()
+    r.offers={"time","extraPawn"}
+    assert(not r:reserve(3) and r:reserve(1) and r:reserve(2))
+    assert(r:reroll() and r.offers[2]=="extraPawn" and r.cash==95)
+    assert(r:begin())
+    r=assert(Run.restore(r:snapshot()))
+    r:finish("draw","stalemate")
+    r=restore(r)
+    assert(r.offers[2]=="extraPawn" and r:reserve(2) and not r.reserved)
+    assert(r:reserve(2) and r:buy("offers",2) and not r.reserved)
+    r.offers={"time","monitor"}
+    assert(r:reserve(2))
+    r.pack={id="jokers1",remaining=1,choices={"monitor","goldB"}}
+    assert(not r:reserve(1) and r:take(1) and not r.reserved and r.offers[2]~="monitor")
+    assert(r:add("space"))
+    r.offers[3]="freeze"
+    assert(r:reserve(3) and r:reroll() and r.offers[3]=="freeze")
+    assert(r:reserve(3) and not r.reserved)
+    local old=r:snapshot()
+    local stateBefore=Codec.decode(old.state)
+    stateBefore.dryPacks=nil
+    stateBefore.perks,stateBefore.stamps,stateBefore.pocket=nil,nil,nil
+    old.state=Codec.encode(stateBefore)
+    local legacy=assert(Run.restore(old))
+    assert(legacy.dryPacks==0 and legacy.stamps==0 and legacy.pocket==0 and legacy:discount()==0)
+
+    -- Guarantee applies across both pack families. Even a skipped legendary
+    -- breaks the streak. Restoring a shop or a pack must not reroll the reward.
+    local state=love.math.getRandomState()
+    love.math.setRandomSeed(18612)
+    local streak=0
+    local guaranteed=0
+    for i=1,150 do
+        r.cash=100
+        r:visit()
+        local function inspect(ids)
+            for _,id in ipairs(ids) do
+                assert(id~="antidote" and id~="dose" and id~="vaccine" and id~="immunity" and id~="G09")
+            end
+        end
+        inspect(r.offers)
+        if i%9==0 then r=restore(r) end
+        assert(r:buy("packs",1+i%2))
+        inspect(r.pack.choices)
+        local found=false
+        for _,id in ipairs(r.pack.choices) do if Cards[id].rarity==4 then found=true end end
+        if streak==9 then guaranteed=guaranteed+1 assert(found) end
+        streak=found and 0 or (streak+1)
+        if i%13==0 then r=restore(r) end
+        assert(r.dryPacks==streak and r:skip())
+    end
+    assert(guaranteed>0)
+    for _,mode in ipairs({"online","test"}) do
+        local p=Run.new(mode)
+        p.phase,p.cash="shop",5000
+        local seen={}
+        for i=1,200 do
+            p:visit()
+            assert(p:buy("packs",1))
+            for _,id in ipairs(p.pack.choices) do seen[id]=true end
+            assert(p:skip())
+        end
+        assert(seen.antidote and seen.dose and seen.vaccine and seen.immunity)
+    end
+    love.math.setRandomState(state)
+end
+
+local covered={}
+local function shopJokers()
+    -- Stamp Book counts a token or a pack too, but never twice per visit.
+    local r=visit()
+    r.token="reroll"
+    r.offers={"C18","mistress"}
+    assert(r:buy("offers",1) and r.stamps==1)
+    assert(r:buy("offers",2) and r.stamps==1)
+    assert(r:begin())
+    r:finish("draw","material")
+    assert(r:buy("packs",2) and r.stamps==2 and r:skip())
+    r=restore(r)
+    assert(r.stamps==2 and r:begin())
+    r:finish("draw","material")
+    r.token="reroll"
+    assert(r:buy("token") and r.stamps==0 and r:discount()==2)
+    assert(r:cost("mistress")==3 and r:cost("jokers1")==2 and r:cost("space")==8)
+    r=restore(r)
+    assert(r:reroll() and r:discount()==2)
+    covered.C18=true
+    assert(r:begin())
+    r:finish("draw","material")
+    assert(r:discount()==0)
+
+    -- Night Market must not turn a held joker into a cheap legendary gambit.
+    assert(r:add("C29"))
+    r.offers={"mistress","extraPawn"}
+    assert(not r:barter(2))
+    assert(r:reserve(1) and not r:barter(1) and r:reserve(1))
+    local cash=r.cash
+    assert(r:barter(1) and r.cash==cash)
+    assert(Cards[r.offers[1]].group=="jokers" and Cards[r.offers[1]].rarity==3)
+    assert(r:cost(r.offers[1])==10 and not r:has(r.offers[1]))
+    assert(r:reroll() and not restore(r):barter(1))
+    r:visit()
+    r.offers={"queenKnight","extraPawn"}
+    assert(r:barter(1) and Cards[r.offers[1]].group=="gambits" and Cards[r.offers[1]].rarity==3)
+    covered.C29=true
+
+    -- Café pays half the price actually paid, rounded down. A partial pack
+    -- does not trigger it. Free cards can be discarded but never sold for gold.
+    assert(r:add("C30") and r:add("discount"))
+    r.packs={"gambits3","jokers2"}
+    assert(r:buy("packs",1) and r:refund()==2 and r:take(1))
+    cash=r.cash
+    assert(not r:refund() and r:skip() and r.cash==cash)
+    assert(r:buy("packs",2) and r:refund()==1)
+    r=restore(r)
+    assert(r:skip() and r.cash==cash-2)
+    r.packs[1]="gambits1"
+    assert(r:buy("packs",1) and not r:refund() and r:skip())
+
+    r=visit()
+    assert(r:add("C30") and r:add("discount"))
+    r.perks.front=true
+    r.packs={"gambits1","jokers3"}
+    assert(r:buy("packs",1) and r.pack.paid==1 and not r:refund() and r:skip())
+    assert(not r.perks.coffee and r:buy("packs",2) and r:refund()==1 and r:skip() and r.perks.coffee)
+    covered.C30=true
+
+    -- Foundry consumes the two chosen copies, retains unrelated paid prices
+    -- and cannot be reused by reloading or passing to the next shop.
+    r=visit()
+    for _,id in ipairs({"C34","C30","hammer","virus","freeze","time2","poison"}) do assert(r:add(id)) end
+    assert(not r:forge(1,1) and not r:forge(1,4) and not r:forge(2,3))
+    r.dryPacks=9
+    assert(r:canForge(1) and r:forge(3,1))
+    assert(table.concat(r.gambits,",")=="virus,time2,poison")
+    assert(r.dryPacks==9 and #r.pack.choices==3 and not r:refund())
+    r=restore(r)
+    local function checkReward(tier,count)
+        local seen={}
+        assert(r.pack.reward and #r.pack.choices==count)
+        for _,id in ipairs(r.pack.choices) do
+            assert(not seen[id] and Cards[id].group=="gambits" and Cards[id].rarity==tier)
+            seen[id]=true
+        end
+    end
+    checkReward(2,3)
+    assert(r:take(2) and r:sale("gambits",4)==0 and not r:forge(2,3))
+    assert(r:begin())
+    r:finish("draw","material")
+    assert(not restore(r):forge(2,3))
+    assert(r:begin())
+    r:finish("draw","material")
+    assert(r.ante==2 and not r:forge(2,4) and r:forge(2,3))
+    checkReward(3,3)
+    assert(r:take(1) and r:sale("gambits",3)==0)
+    cash=r.cash
+    assert(r:swap("gambits",3,1) and r:sell("gambits",1) and r.cash==cash)
+    covered.C34=true
+    print("OK  C18 C29 C30 C34 — carimbos, bazar, reembolso e fundição")
+end
+
+local function rewardsFromBoard()
+    local Effects=require("src.effects")
+    local Chess=require("src.chess")
+    local r=Run.new("offline")
+    for _,id in ipairs({"C04","C11","C16","C27","C28","time","time2","time4","hammer","reroll"}) do
+        assert(r:add(id))
+    end
+    assert(r:begin())
+    Effects.init(r,nil,152)
+    for _=1,3 do assert(Effects.use(r,1)) end
+    for move in ("e2e4 d7d5 d2d4 e7e6 g1f3 b8c6 b1c3 g8f6 f1d3"):gmatch("%S+") do
+        assert(Effects.play(r,move),move)
+    end
+    r.cash=80
+    r:finish("draw","repetition")
+    r=restore(r)
+    assert(r:discount()==2 and r:cost("space")==8 and r:cost("freeze")==1)
+    assert(r:cost("gambits2")==4 and r:price()==1 and r.lightPack)
+    assert(r.pocket==30 and r:collect() and r.pack.reward=="C28" and r:skip())
+    assert(not r:collect())
+    assert(r:reroll() and r:discount()==0 and r:price()==4 and r:cost("gambits2")==6)
+    r.packs[1]="gambits2"
+    assert(r:buy("packs",1) and r.pack.light and not r.lightPack)
+    r.pack.choices={"hammer","virus","poison","freeze"}
+    r=restore(r)
+    assert(not r:replaceChoice(2) and r:replaceChoice(1))
+    assert(Cards[r.pack.choices[1]].rarity==1 and r.pack.choices[1]~="hammer" and not r:replaceChoice(1))
+    assert(r:take(1) and r:begin("b"))
+    Effects.init(r,nil,153)
+    assert(r.clocks.b==330 and r.clocks.w==300)
+    r.effects.infinite.b=true
+    r:finish("draw","material")
+    assert(r.pocket==0)
+    print("OK  C04 C11 C16 C27 C28 — bônus da partida e da próxima loja")
+    covered.C04,covered.C11,covered.C16,covered.C27,covered.C28=true,true,true,true,true
+
+    r=Run.new("offline")
+    for _,id in ipairs({"C20","C28","time","time","time2","time4","virus"}) do assert(r:add(id)) end
+    assert(r:begin())
+    r.board=Chess.new("3qk3/8/8/8/8/8/8/3QK3 w - - 0 1")
+    Effects.init(r,nil,154)
+    for _=1,3 do assert(Effects.use(r,1)) end
+    assert(not r.effects.players.w.C28 and Effects.use(r,1))
+    assert(Effects.play(r,"d1d8") and Effects.play(r,"e8d8"))
+    r:finish("draw","material")
+    r=restore(r)
+    assert(r:collect() and #r.pack.choices==2 and r.pack.choices[1]~=r.pack.choices[2])
+    for _,id in ipairs(r.pack.choices) do assert(Cards[id].rarity==2) end
+    assert(r:take(1) and r:sale("gambits",2)==0 and not r:mirror("gambits",2))
+    local copy=restore(r)
+    assert(copy:mirror("jokers",2) and copy.jokers[2]~="C28" and Cards[copy.jokers[2]].rarity==2)
+    local cash=r.cash
+    assert(r:mirror("gambits",1) and r.gambits[1]~="virus" and Cards[r.gambits[1]].rarity==3)
+    assert(r.cash==cash and not restore(r):mirror("gambits",1))
+    covered.C20=true
+    print("OK  C20 — troca das damas e substituição de carta")
+end
+
 local function codec()
     local t = {name="João\n=>a:b",arr={false,"a:b",true},v=1.3e-8, [9]={}}
     local encoded=Codec.encode(t)
@@ -246,6 +469,10 @@ return function()
     salesInPack()
     legacyOffers()
     repeatedDraws()
+    protection()
+    shopJokers()
+    rewardsFromBoard()
     codec()
-    print("OK  53 cartas, 4 tokens, 6 pacotes, preços, probabilidades, compra e venda")
+    print("OK  122 cartas, 4 tokens, 6 pacotes, preços, probabilidades, compra e venda")
+    return covered
 end

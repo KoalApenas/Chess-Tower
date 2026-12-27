@@ -1,6 +1,8 @@
 -- Same deterministic referee for local play, the TCP server and both clients.
 -- A mark travels with a piece. Only permanent immunities follow its home slot.
 local Effects = {}
+local P=require("src.passives")
+local G=require("src.gambits")
 local other = {w="b",b="w"}
 local values = {P=1,N=3,B=3,R=5,Q=9,K=0}
 local seconds = {time=60,time2=120,time4=240}
@@ -9,8 +11,9 @@ local targets = {
     freeze="enemy", intangible="piece", hammer="mortal", antidote="poisoned",
     pawnLeap="pawn", yang="knight", poison="mortal", vaccine="own", midas="own",
     value="mortal", devalue="mortal", yin="pawn", mistress="pawn", quake="area",
-    virus="mortal", immunity="own", promote="pawn",
+    virus="mortal", immunity="own", promote="pawn", pandemic="area",
 }
+G.targets(targets)
 Effects.targets = targets
 local squares = {}
 for file=97,104 do
@@ -26,10 +29,13 @@ local function piece(side,kind)
 end
 
 local function player(data)
-    local flags={}
+    local flags,free={},{}
+    for i=1,#(data.gambits or {}) do
+        free[i]=not not (data.free and data.free[i] or data.paid and data.paid.gambits[i]==0)
+    end
     for _,id in ipairs(data.jokers or {}) do flags[id]=true end
     return {gambits=data.gambits or {},jokers=data.jokers or {},cash=data.cash or 0,
-        permanent=data.permanent or {},flags=flags}
+        permanent=data.permanent or {},flags=flags,pocket=data.pocket or 0,free=free}
 end
 
 local function gain(r,side,amount)
@@ -72,12 +78,20 @@ local function worth(r,p,m)
 end
 
 local function lost(r,p,mark,captured)
+    P.lost(r,p,mark)
     local side=owner(p)
-    local flags=r.effects.players[side].flags
+    local player=r.effects.players[side]
+    local flags=player.flags
     local amount=worth(r,p,mark)
-    if flags.refund then gain(r,side,amount) end
-    if flags.sacrifice and captured and mark and mark.offered==r.effects.turn then
-        gain(r,side,2*amount)
+    -- The two loss rewards share a budget. The larger reward takes precedence.
+    local offered=flags.sacrifice and captured and mark and mark.offered==r.effects.turn
+    if offered or flags.refund then
+        local paid=player.lossPaid or 0
+        local reward=math.min(offered and amount*2 or amount,6,12-paid)
+        if reward>0 then
+            player.lossPaid=paid+reward
+            gain(r,side,reward)
+        end
     end
     return amount
 end
@@ -85,6 +99,7 @@ end
 function Effects.init(r,opponent,seed)
     local players={[r.side]=player(r),[other[r.side]]=player(opponent or {})}
     local e={players=players,marks={},infinite={},turn=#r.moves+1,sides={}}
+    e.drawSeed=seed or 1
     -- Old campaign snapshots predate optional extra moves.
     for i=1,#r.san do e.sides[i]=i%2==1 and "w" or "b" end
     r.effects=e
@@ -114,6 +129,7 @@ function Effects.init(r,opponent,seed)
         end
         if flags.fischer or flags.evilRook then b:refresh() end
     end
+    P.init(r,seed)
 end
 
 function Effects.controller(r)
@@ -146,8 +162,16 @@ function Effects.rules(r)
             if m.yin then enable(rules,"yin",sq) end
             if m.yang then enable(rules,"yang",sq) end
             if m.mistress then enable(rules,"mistress",sq) end
+            if m.maneuver then enable(rules,m.maneuver,sq) end
+            if m.noDouble then enable(rules,"G10",sq) end
+            if m.smoke then enable(rules,"G11",sq) end
         end
     end
+    for file,turn in pairs(e.curfew or {}) do
+        if turn==e.turn then enable(rules,"G28",file)
+        elseif turn==e.turn+1 then enable(rules,"nextCurfew",file) end
+    end
+    P.rules(r,rules)
     if e.hint=="bad" then rules.needBadHint=true end
     return rules
 end
@@ -184,6 +208,7 @@ end
 local function damage(r,sq,amount,cause)
     local m=r.effects.marks[sq]
     if m and r.board:piece(sq):upper()~="K" then
+        if m.shield then m.shield=nil amount=amount-1 end
         m.hp=m.hp-amount
         if m.hp<=0 then kill(r,sq,cause) end
     end
@@ -196,11 +221,29 @@ local function infect(r,sq,side)
     if r.effects.players[side].flags.strongVirus then damage(r,sq,1,"virus") end
 end
 
-function Effects.canTarget(r,id,sq)
+function Effects.inArea(center,square)
+    return math.abs(square:byte(1)-center:byte(1))<=1 and math.abs(square:byte(2)-center:byte(2))<=1
+end
+
+local function areaHit(r,id,center,square)
+    local p=r.board:piece(square)
+    if not p or p:upper()=="K" or not Effects.inArea(center,square) then return false end
+    if id=="quake" then return true end
+    local m=r.effects.marks[square]
+    return owner(p)~=r.board.turn and not m.virus and not m.vaccine
+end
+
+function Effects.canTarget(r,id,sq,choice)
     local target=targets[id]
     if not target then return true end
     if not sq or not sq:match("^[a-h][1-8]$") then return false end
-    if target=="area" then return true end
+    if id:sub(1,1)=="G" then return G.target(r,id,sq,choice,Effects.rules) end
+    if target=="area" then
+        for square in pairs(r.effects.marks) do
+            if areaHit(r,id,sq,square) then return true end
+        end
+        return false
+    end
     local p,m=r.board:piece(sq),r.effects.marks[sq]
     if not p or not m then return false end
     local own=owner(p)==r.board.turn
@@ -215,8 +258,8 @@ function Effects.canTarget(r,id,sq)
     if not own then return false end
     if target=="poisoned" then return m.poison~=nil end
     if id=="promote" then return p:upper()=="P" end
-    if moves[id]=="P" then return p:upper()=="P" and not (m.pawnLeap or m.yin or m.mistress) end
-    if moves[id] then return p:upper()==moves[id] and not m[id] end
+    if moves[id]=="P" then return p:upper()=="P" and not (m.pawnLeap or m.yin or m.mistress or m.maneuver) end
+    if moves[id] then return p:upper()==moves[id] and not m[id] and not m.maneuver end
     if id=="midas" then return not m.gold end
     if id=="vaccine" or id=="immunity" then return p:upper()~="K" and not m[id] end
     return false
@@ -227,7 +270,8 @@ local function use(r,id,sq,promo,coin)
     local side=b.turn
     local me=e.players[side]
     local m=e.marks[sq]
-    if seconds[id] then
+    if id:sub(1,1)=="G" then return G.apply(r,id,sq,promo,damage,Effects.rules)
+    elseif seconds[id] then
         if e.infinite[side] then return false end
         r.clocks[side]=r.clocks[side]+seconds[id]
     elseif id=="infinity" then
@@ -250,29 +294,15 @@ local function use(r,id,sq,promo,coin)
     elseif id=="devalue" then m.value=1
     elseif id=="value" then m.value=9
     elseif id=="hammer" then damage(r,sq,1,"crack")
-    elseif id=="quake" then
-        local hits=0
+    elseif id=="quake" or id=="pandemic" then
         for _,s in ipairs(squares) do
-            local p=b:piece(s)
-            if p and p:upper()~="K" and math.abs(s:byte(1)-sq:byte(1))<=1
-                and math.abs(s:byte(2)-sq:byte(2))<=1 then
-                damage(r,s,2,"crack")
-                hits=hits+1
+            if areaHit(r,id,sq,s) then
+                if id=="quake" then damage(r,s,2,"crack") else infect(r,s,side) end
             end
         end
-        if hits==0 then return false end
     elseif id=="poison" then m.poison=4
     elseif id=="antidote" then m.poison=nil
     elseif id=="virus" then infect(r,sq,side)
-    elseif id=="pandemic" then
-        local hits=0
-        for _,s in ipairs(squares) do
-            if owner(b:piece(s))==other[side] and Effects.canTarget(r,"virus",s) then
-                infect(r,s,side)
-                hits=hits+1
-            end
-        end
-        if hits==0 then return false end
     elseif id=="dose" then
         local cured=false
         for _,mark in pairs(e.marks) do
@@ -300,10 +330,19 @@ function Effects.use(r,i,sq,promo,coin)
     if b.again or e.controller then return false end
     local hand=e.players[b.turn].gambits
     local id=hand[i]
-    if not id or not Effects.canTarget(r,id,sq) then return false end
-    if not use(r,id,sq,promo,coin) then return false end
-    table.remove(hand,i)
-    if r.side==b.turn and r.removeCost then r:removeCost("gambits",i) end
+    if not id or not Effects.canTarget(r,id,sq,promo) then return false end
+    local p=e.players[b.turn]
+    if id=="G19" or id=="G20" then
+        if not G.exchange(r,i,promo) then return false end
+    else
+        if not use(r,id,sq,promo,coin) then return false end
+        G.remove(r,b.turn,i)
+    end
+    if G.motion[id] and id<="G07" then
+        p.replay=p.replay or {}
+        p.replay[id]=true
+    end
+    P.used(r,id,sq)
     return true,id
 end
 
@@ -316,7 +355,11 @@ local function endTurn(r,side)
         local m=e.marks[sq]
         if m then
             local team=owner(b:piece(sq))
-            if team==side then m.frozen=nil end
+            if team==side then
+                m.frozen,m.freezeNext=m.freezeNext,nil
+                m.smoke=nil
+            end
+            m.maneuver=nil
             m.intangible=nil
             m.pawnLeap,m.yin,m.yang,m.mistress=nil,nil,nil,nil
             if m.poison then
@@ -328,10 +371,17 @@ local function endTurn(r,side)
             if m.poison==0 and e.marks[sq]==m then kill(r,sq,"poison") end
         end
     end
+    P.finish(r,side,gain,G.give)
     e.turn=e.turn+1
     local rules=Effects.rules(r)
-    if b:inCheck(rules) then
-        if e.players[side].flags.check then gain(r,side,5) end
+    local check=b:inCheck(rules)
+    P.check(r,side,check,gain,G.give)
+    if check then
+        local player=e.players[side]
+        if player.flags.check and (player.checksPaid or 0)<3 then
+            player.checksPaid=(player.checksPaid or 0)+1
+            gain(r,side,3)
+        end
         return #b:legal(rules)==0 and "#" or "+"
     end
     return ""
@@ -353,6 +403,7 @@ function Effects.play(r,uci)
     local m=e.marks[from]
     local captured=info.capture and b:piece(info.capture)
     local flags=e.players[side].flags
+    local event=P.before(r,uci,info,rules)
     local ok,san=b:play(uci,rules)
     if not ok then return false end
     if captured then
@@ -361,16 +412,28 @@ function Effects.play(r,uci)
         -- En passant attacks the crossed square, not the pawn's destination.
         if info.capture~=to then victim.offered=e.turn end
         local amount=lost(r,captured,victim,true)
-        if flags["gold"..kind] then gain(r,side,values[kind]) end
+        if flags["gold"..kind] then gain(r,side,kind=="Q" and 5 or values[kind]) end
+        if m.yin then gain(r,side,3) end
         if m.gold then gain(r,side,amount*(flags.doubleGold and 2 or 1)) end
         e.marks[info.capture]=nil
     end
-    if #uci==5 and flags.goldPromo then gain(r,side,5) end
-    e.marks[from],e.marks[to]=nil,m
+    if (#uci==5 or info.sacrifice) and flags.goldPromo then gain(r,side,5) end
+    if info.swap then
+        e.marks[from],e.marks[to]=e.marks[to],m
+    elseif info.sacrifice then
+        e.marks[info.sacrifice]=nil
+        m=e.marks[to]
+    else e.marks[from],e.marks[to]=nil,m end
+    if info.twin then
+        e.marks[info.twinTo],e.marks[info.twin]=e.marks[info.twin],nil
+    end
     if info.rookFrom then
         e.marks[info.rookTo],e.marks[info.rookFrom]=e.marks[info.rookFrom],nil
     end
     m.offered=b:attacked(to,other[side],rules) and e.turn+1 or nil
+    G.after(r,side,info,to,damage)
+    P.after(r,event,gain,damage,G.give)
+    if b.again and #b:legal(Effects.rules(r))==0 then b:pass() end
     e.hint=nil
     if b.turn~=side then
         san=san:gsub("[+#]$","")..endTurn(r,side)

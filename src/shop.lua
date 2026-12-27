@@ -1,5 +1,7 @@
 local Cards = require("src.cards")
-local Shop = {}
+local Shop = {legendaryInterval=10}
+-- Stockfish never plays an infection or poison card in the offline campaign.
+local counters={antidote=true,dose=true,vaccine=true,immunity=true}
 
 local function indexOf(list,id)
     for i,value in ipairs(list) do
@@ -15,11 +17,19 @@ end
 function Shop:cost(id)
     local card=Cards[id]
     if not card or not card.price then return nil end
-    return self:has("discount") and math.max(1,math.ceil(card.price/2)) or card.price
+    local price=self:has("discount") and math.ceil(card.price/2) or card.price
+    return math.max(1,price-self:discount())
+end
+
+-- The discount token applies first. A reroll retires the front-line bonus
+-- but the stamp book covers the whole visit. Neither discounts rerolls.
+function Shop:discount()
+    if self.phase~="shop" then return 0 end
+    return (self.perks.front and 2 or 0)+(self.perks.book and 2 or 0)
 end
 
 function Shop:price()
-    return 5+self.rerolls-(self:has("reroll") and 2 or 0)
+    return math.max(1,5+self.rerolls-(self:has("reroll") and 2 or 0)-(self.perks.slow and 2 or 0))
 end
 
 -- Relative boosts use the common pool as their source. Weights are basis
@@ -36,13 +46,35 @@ local function pick(list)
     return list[love.math.random(#list)]
 end
 
-local function deal(r,group,seen,inPack)
+local function available(r,group,id,seen)
+    if group=="jokers" then return not indexOf(seen,id) and not r:has(id) end
+    if r.mode~="offline" then return true end
+    if id=="G09" then
+        return r:has("hammer") or r:has("quake") or r:has("G26") or r:has("virus") or r:has("poison")
+    end
+    return not counters[id]
+end
+
+local function specific(r,group,rarity,seen,count)
+    local pool,choices={},{}
+    for _,id in ipairs(Cards[group]) do
+        if Cards[id].rarity==rarity and not indexOf(seen,id) and available(r,group,id,seen) then
+            pool[#pool+1]=id
+        end
+    end
+    if #pool<count then return end
+    for i=1,count do choices[i]=table.remove(pool,love.math.random(#pool)) end
+    return choices
+end
+
+local function deal(r,group,seen,inPack,guaranteed)
     local pool = {{},{},{},{}}
     for _,id in ipairs(Cards[group]) do
-        if group=="gambits" or (not indexOf(seen,id) and not r:has(id)) then
+        if available(r,group,id,seen) then
             table.insert(pool[Cards[id].rarity],id)
         end
     end
+    if guaranteed and #pool[4]>0 then return pick(pool[4]) end
     -- A player may own an entire rarity tier. Draw only from unlocked slots.
     local weights,total = r:odds(inPack),0
     for rarity,list in ipairs(pool) do
@@ -75,6 +107,9 @@ function Shop:repairJokers()
                     end
                 end
                 slots[i]=replacement or false
+                if slots==self.offers and self.reserved and self.reserved.slot==i then
+                    self.reserved=nil
+                end
             end
         end
     end
@@ -87,10 +122,25 @@ end
 
 local function restock(r)
     r.offers={}
-    for _=1,r:has("space") and 3 or 2 do addOffer(r) end
+    local hold=r.reserved
+    if hold then r.offers[1]=hold.id end
+    for _=#r.offers+1,r:has("space") and 3 or 2 do addOffer(r) end
+    if hold then r.offers[1],r.offers[hold.slot]=r.offers[hold.slot],r.offers[1] end
 end
 
-function Shop:visit()
+function Shop:reserve(i)
+    if self.phase~="shop" or self.pack or not self.offers[i] then return false,"invalid" end
+    if self.reserved and self.reserved.slot==i then
+        self.reserved=nil
+    else
+        self.reserved={slot=i,id=self.offers[i]}
+    end
+    return true
+end
+
+function Shop:visit(player)
+    player=player or {}
+    self.perks={front=player.C04,slow=player.C11,mirror=player.C20,collector=player.C28}
     self.rerolls,self.pack=0,nil
     restock(self)
     self.packs={}
@@ -116,6 +166,7 @@ function Shop:reroll()
     local price=self:price()
     if self.cash<price then return false,"funds" end
     self.cash,self.rerolls=self.cash-price,self.rerolls+1
+    self.perks.front,self.perks.slow=nil,nil
     restock(self)
     return true
 end
@@ -128,14 +179,14 @@ local function canAdd(r,id)
     return true
 end
 
-function Shop:add(id)
+function Shop:add(id,paid)
     local ok,err=canAdd(self,id)
     if not ok then return false,err end
     local group=Cards[id].group
     -- Store the paid price per copy so later discounts, duplicate gambits,
     -- swaps and consumptions cannot change another card's sale value.
     if group~="tokens" then
-        self.paid[group][#self[group]+1]=self:cost(id)
+        self.paid[group][#self[group]+1]=paid or self:cost(id)
     end
     table.insert(self[group],id)
     if group=="jokers" and self.phase=="shop" then self:repairJokers() end
@@ -153,6 +204,8 @@ end
 
 function Shop:remove(group,i)
     if not cardAt(self,group,i) and not (group=="tokens" and self.tokens[i]) then return false,"invalid" end
+    if self[group][i]=="C27" then self.pocket=0 end
+    if self[group][i]=="C18" then self.stamps=0 end
     self:removeCost(group,i)
     table.remove(self[group],i)
     return true
@@ -170,7 +223,8 @@ end
 function Shop:sale(group,i)
     local id=cardAt(self,group,i)
     if not id then return nil end
-    return math.max(1,math.floor((self.paid[group][i] or Cards[id].price)/2))
+    local paid=self.paid[group][i] or Cards[id].price
+    return paid==0 and 0 or math.max(1,math.floor(paid/2))
 end
 
 function Shop:sell(group,i)
@@ -202,17 +256,33 @@ function Shop:buy(group,i)
     local id=offer(self,group,i)
     local card,price=Cards[id],self:cost(id)
     if group=="token" then self.token=nil else self[group][i]=false end
+    if group=="offers" and self.reserved and self.reserved.slot==i then self.reserved=nil end
     if group=="packs" then
-        local choices={}
-        for _=1,card.count do
-            table.insert(choices,deal(self,card.family,choices,true))
+        local choices,legendary={},false
+        -- Only replace the last roll if the rest of the pack missed.
+        for n=1,card.count do
+            local guarantee=n==card.count and not legendary and self.dryPacks>=self.legendaryInterval-1
+            local choice=deal(self,card.family,choices,true,guarantee)
+            choices[n]=choice
+            if Cards[choice].rarity==4 then legendary=true end
         end
-        self.pack={id=id,choices=choices,remaining=card.picks}
+        self.dryPacks=legendary and 0 or self.dryPacks+1
+        self.pack={id=id,choices=choices,remaining=card.picks,paid=price}
+        if card.family=="gambits" and self.lightPack then
+            self.pack.light,self.lightPack=true,nil
+        end
     else
         self:add(id)
         if id=="space" then addOffer(self) end
     end
     self.cash=self.cash-price
+    if not self.perks.bought then
+        self.perks.bought=true
+        if self:has("C18") then
+            self.stamps=(self.stamps+1)%3
+            if self.stamps==0 then self.perks.book=true end
+        end
+    end
     return true
 end
 
@@ -227,14 +297,103 @@ function Shop:take(i)
     local p=self.pack
     local id=p.choices[i]
     p.choices[i],p.remaining=false,p.remaining-1
-    self:add(id)
+    self:add(id,p.reward and 0 or nil)
     if p.remaining==0 then self.pack=nil end
     return true
 end
 
 function Shop:skip()
     if self.phase~="shop" or not self.pack then return false,"invalid" end
+    local refund=self:refund()
+    if refund then
+        self.cash=self.cash+refund
+        self.perks.coffee=true
+    end
     self.pack=nil
+    return true
+end
+
+function Shop:refund()
+    local p=self.pack
+    if p and (p.paid or 0)>=2 and p.remaining==Cards[p.id].picks and self:has("C30") and not self.perks.coffee then
+        return math.floor(p.paid/2)
+    end
+end
+
+function Shop:replaceChoice(i)
+    local p=self.pack
+    local id=p and p.choices[i]
+    if self.phase~="shop" or not id or not p.light or Cards[id].rarity~=1 then return false,"invalid" end
+    local choices=specific(self,"gambits",1,p.choices,1)
+    if not choices then return false,"invalid" end
+    p.choices[i],p.light=choices[1],nil
+    return true
+end
+
+function Shop:mirror(group,i)
+    local id=cardAt(self,group,i)
+    if self.phase~="shop" or self.pack or not self.perks.mirror or not id or self:sale(group,i)==0 then
+        return false,"invalid"
+    end
+    local choices=specific(self,group,Cards[id].rarity,{id},1)
+    if not choices then return false,"invalid" end
+    if id=="C27" then self.pocket=0 end
+    if id=="C18" then self.stamps=0 end
+    self[group][i],self.perks.mirror=choices[1],nil
+    if group=="jokers" then self:repairJokers() end
+    return true
+end
+
+function Shop:canBarter(i)
+    local id=self.offers[i]
+    return self.phase=="shop" and not self.pack and self:has("C29") and not self.perks.barter
+        and not (self.reserved and self.reserved.slot==i) and id and Cards[id].rarity<=3
+end
+
+function Shop:barter(i)
+    if not self:canBarter(i) then return false,"invalid" end
+    local card=Cards[self.offers[i]]
+    local group=card.group=="gambits" and "jokers" or "gambits"
+    local choices=specific(self,group,card.rarity,self.offers,1)
+    if not choices then return false,"invalid" end
+    self.offers[i],self.perks.barter=choices[1],true
+    return true
+end
+
+-- Reward choices reuse the pack picker and its save format, but never
+-- change the legendary counter or trigger purchase and refund effects.
+local function reward(r,source,rarity,count)
+    local choices=specific(r,"gambits",rarity,{},count)
+    if not choices then return false,"invalid" end
+    r.pack={id="gambits1",choices=choices,remaining=1,reward=source}
+    return true
+end
+
+function Shop:collect()
+    if self.phase~="shop" or self.pack or not self.perks.collector then return false,"invalid" end
+    if not reward(self,"C28",2,2) then return false,"invalid" end
+    self.perks.collector=nil
+    return true
+end
+
+function Shop:canForge(i,j)
+    local id=self.gambits[i]
+    if self.phase~="shop" or self.pack or not self:has("C34") or self.lastForgeAnte==self.ante
+        or not id or Cards[id].rarity>2 or self.paid.gambits[i]==0 then return false end
+    if not j then
+        for n=1,#self.gambits do if self:canForge(i,n) then return true end end
+        return false
+    end
+    return i~=j and self.gambits[j] and Cards[id].rarity==Cards[self.gambits[j]].rarity
+        and self.paid.gambits[j]~=0
+end
+
+function Shop:forge(i,j)
+    if not self:canForge(i,j) then return false,"invalid" end
+    if not reward(self,"C34",Cards[self.gambits[i]].rarity+1,3) then return false,"invalid" end
+    self:remove("gambits",math.max(i,j))
+    self:remove("gambits",math.min(i,j))
+    self.lastForgeAnte=self.ante
     return true
 end
 

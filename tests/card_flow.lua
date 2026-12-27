@@ -84,6 +84,21 @@ return function(a,t)
     end
 
     t.resize(880,495)
+    t.click("offers1")
+    t.hover(1,1)
+    tooltip("offers1")
+    onScreen(assert(button("reserve")),"reserve")
+    t.capture("reserve-880")
+    t.click("reserve")
+    assert(r.reserved and r.reserved.id=="poison")
+    t.hover(1,1)
+    t.capture("reserved-880")
+    t.click("offers1")
+    t.click("reserve")
+    assert(not r.reserved)
+    preview("packs1","pack-chance-880")
+    r.dryPacks=r.legendaryInterval-1
+    preview("packs1","guarantee-880")
     preview("jokers5","card-hover-880")
     t.click("gambits5")
     assert(button("sell"))
@@ -125,7 +140,69 @@ return function(a,t)
     assert(a.storage.run==campaign and (not campaign or campaign.cash==balance))
     assert(#a.practice.build.gambits==0 and #a.practice.build.jokers==0)
 
+    -- Special shop actions must remain reachable even while a selected
+    -- card has its own buy/sell action and inspection tooltip.
+    t.click("trialShop")
+    r=a.run
+    for _,id in ipairs({"C29","C34","C30","C18","C20","hammer","freeze","virus"}) do
+        assert(r:add(id))
+    end
+    r.perks.front,r.perks.mirror,r.perks.collector=true,true,true
+    r.pocket,r.lightPack=30,true
+    r.offers,r.packs={"time","mistress"},{"gambits2","jokers2"}
+    t.resize(880,495)
+    selectCard("offers1",nil,"shop-bazaar-880")
+    for _,id in ipairs({"barter","collect","save"}) do
+        onScreen(assert(button(id),id),id)
+    end
+    for _,control in ipairs(a.cardUI.tools) do onScreen(control,control.id) end
+    t.click("barter")
+    assert(require("src.cards")[r.offers[1]].group=="jokers" and not button("barter"))
+    t.click("gambits3")
+    t.click("mirror_gambits")
+    assert(r.gambits[3]~="virus" and not button("mirror_jokers"))
+    t.click("gambits1")
+    t.click("forge")
+    assert(a.cardUI.forge==1)
+    selectCard("gambits2",nil,"shop-fuse-880")
+    t.click("forge")
+    assert(r.pack.reward=="C34")
+    t.capture("forge-choice")
+    selectCard("choice1","take")
+    assert(not r.pack and r:sale("gambits",2)==0 and not button("forge"))
+    t.click("collect")
+    assert(r.pack.reward=="C28")
+    selectCard("choice2","take")
+    assert(not r.pack and r:sale("gambits",3)==0 and not button("collect"))
+    selectCard("packs1","buy")
+    r.pack.choices={"hammer","virus","poison","freeze"}
+    t.frame()
+    selectCard("choice1",nil,"swap-common")
+    t.click("replaceChoice")
+    assert(r.pack.choices[1]~="hammer" and not button("replaceChoice"))
+    local spent,refund=r.cash,assert(r:refund())
+    t.click("skip")
+    assert(r.cash==spent+refund)
+    t.resize(1280,720)
+    t.click("save")
+
     t.click("build")
+    local cards=require("src.cards")
+    for _,group in ipairs({"gambits","jokers"}) do
+        t.click("tab_"..group)
+        local list=cards[group]
+        for i,id in ipairs(list) do
+            if i>1 and i%10==1 then t.click("pageNext") end
+            assert(a.cardUI.slots["catalog_"..id],id.." missing from build editor")
+        end
+        assert(a.cardUI.page==math.ceil(#list/10) and not a.cardUI.slots.catalog_C06)
+        t.capture("build-last-"..group)
+        t.click("catalog_"..list[#list])
+        assert(a.practice.build[group][1]==list[#list])
+        t.click(group.."1")
+        assert(#a.practice.build[group]==0)
+    end
+    print("OK  Loja especial e editor de 62 gambitos e 60 coringas")
     t.click("tab_jokers")
     t.click("catalog_monitor")
     assert(not a.cardUI.slots.catalog_monitor and a.cardUI.slots.jokers1.id=="monitor")

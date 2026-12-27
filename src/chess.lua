@@ -1,6 +1,7 @@
 -- Public squares are algebraic, moves are UCI, pieces use FEN letters.
 -- Internally a square is 10 * rank + file. Gaps keep rays from wrapping at the edges.
 local Chess = {}
+local Mov = require("src.movements")
 Chess.__index = Chess
 Chess.START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 
@@ -28,6 +29,7 @@ local castles = {
     b = { king = 85, rook = "r", short = "k", long = "q" },
 }
 local rights = { [11] = "Q", [15] = "[KQ]", [18] = "K", [81] = "q", [85] = "[kq]", [88] = "k" }
+Mov.setup(name,owner,kind,squares)
 
 local empty = {}
 local function at(map, pos)
@@ -49,15 +51,17 @@ local function persistent(rules)
         local side = opposite[rules.cavalier]
         queenKnight = {[side] = queenKnight and queenKnight[side]}
     end
-    return {queenKnight = queenKnight, emperor = rules.emperor, frozen = rules.frozen,
+    local result = {queenKnight = queenKnight, emperor = rules.emperor, frozen = rules.frozen,
         rookMan = rules.rookMan, extraPawn = rules.extraPawn, doublePawn = rules.doublePawn,
         doubleKnight = rules.doubleKnight}
+    if Mov.active(rules) then Mov.keep(result,rules) end
+    return result
 end
 Chess.persistent = persistent
 
 -- For looking ahead during a bonus move. The live match updates its own
 -- piece marks after play() has accepted the first move.
-function Chess.shiftRules(rules, move)
+function Chess.shiftRules(rules, move, info, side)
     local from, to = move:sub(1,2), move:sub(3,4)
     local updated
     for _,key in ipairs({"pawnLeap","yin","yang","mistress","intangible","frozen"}) do
@@ -73,23 +77,34 @@ function Chess.shiftRules(rules, move)
             end
         end
     end
+    if Mov.active(rules) then
+        if not updated then
+            updated={}
+            for k,v in pairs(rules) do updated[k]=v end
+        end
+        Mov.shift(updated,rules,from,to,info,side)
+    end
     return updated or rules
 end
 
-local function attacked(cells, pos, side, rules)
+local function attacked(cells, pos, side, rules, collect)
     rules = rules or empty
     local start = pos + (side == "w" and -10 or 10)
     for from = start - 1, start + 1, 2 do
         local p = cells[from]
         if owner[p] == side and (movement(p, from, rules) == "P"
-            or kind[p] == "N" and at(rules.yang, from)) then return true end
+            or kind[p] == "N" and at(rules.yang, from)) then
+            if collect then collect[from]=true else return true end
+        end
     end
     for _, offset in ipairs(knight) do
         local from = pos + offset
         local p = cells[from]
         if owner[p] == side then
             local k = movement(p, from, rules)
-            if k == "N" or k == "Q" and rules.queenKnight and rules.queenKnight[side] then return true end
+            if k == "N" or k == "Q" and rules.queenKnight and rules.queenKnight[side] then
+                if collect then collect[from]=true else return true end
+            end
         end
     end
     for i, step in ipairs(rays) do
@@ -101,13 +116,14 @@ local function attacked(cells, pos, side, rules)
                 if k == "Q" or (k == "K" and (target == pos + step or rules.emperor and rules.emperor[side]))
                     or (k == "P" and at(rules.mistress, target))
                     or (i <= 4 and k == "R") or (i > 4 and k == "B") then
-                    return true
+                    if collect then collect[target]=true else return true end
                 end
             end
             if p and not at(rules.intangible, target) then break end
             target = target + step
         end
     end
+    if rules~=empty and Mov.attackCards(rules,side) then return Mov.attacked(cells,pos,side,rules,collect) end
     return false
 end
 
@@ -117,6 +133,15 @@ end
 
 function Chess:attacked(square, bySide, rules)
     return attacked(self.cells, assert(index[square]), bySide, rules)
+end
+
+function Chess:attackers(square, bySide, rules)
+    local found,result={},{}
+    attacked(self.cells, assert(index[square]), bySide, rules, found)
+    for _,p in ipairs(squares) do
+        if found[p] then result[#result+1]=name[p] end
+    end
+    return result
 end
 
 function Chess:inCheck(rules)
@@ -148,13 +173,17 @@ end
 
 -- Use explicit side effects. A two-file king move need not be castling and a
 -- pawn moving diagonally onto an empty square need not be en passant.
-local function moveCells(cells, from, to, extra, dest)
+local function moveCells(cells, from, to, extra, dest, special)
     local p, taken, moved = cells[from], cells[to]
     if extra then
         moved, cells[extra] = cells[extra], nil
         if dest then cells[dest] = moved end
     end
     cells[from], cells[to] = nil, p
+    if special then
+        if Mov.swap(special) then cells[from]=taken end
+        if special=="G34" then cells[to]=owner[p]=="w" and "Q" or "q" end
+    end
     return taken, moved
 end
 
@@ -169,26 +198,73 @@ function Chess:legal(rules, describe)
     local seen = rules ~= empty and {} or nil
     -- Turn-only movement privileges never belong to the defending side.
     local defense = rules ~= empty and persistent(rules) or empty
+    local extended = rules ~= empty and Mov.active(rules)
 
-    local function push(uci, to, extra, dest)
+    local function push(uci, to, extra, dest, special)
         if seen then
             if seen[uci] then return end
             seen[uci] = true
         end
         moves[#moves + 1] = uci
         if describe == uci then
-            info = {
-                capture = cells[to] and name[to] or not dest and name[extra] or nil,
-                rookFrom = dest and name[extra], rookTo = name[dest],
-            }
+            info = {special=special}
+            if not self.again and rules.C21 and rules.C21[side] then
+                info.outposts=Mov.outposts(cells,rules,side)
+            end
+            if rules.C31 and rules.C31[side] and kind[cells[index[uci:sub(1,2)]]]=="P"
+                and math.floor(to/10)==(side=="w" and 6 or 3) then info.succession=true end
+            if special and Mov.swap(special) then info.swap=true
+            elseif special=="G32" then info.twin,info.twinTo=name[extra],name[dest]
+            elseif special=="G34" then info.sacrifice=uci:sub(1,2)
+            elseif dest then info.rookFrom,info.rookTo=name[extra],name[dest]
+            else info.capture=cells[to] and name[to] or name[extra] end
         end
+        return true
     end
 
-    local function add(from, to, extra, dest)
+    local function add(from, to, extra, dest, special)
         local p = cells[from]
-        local taken, moved = moveCells(cells, from, to, extra, dest)
+        if extended then
+            if special~="G34" and (at(rules.G11,from) or special=="G24" and at(rules.G11,to)) then
+                -- A wrapped diagonal travels one file for each rank.
+                if math.abs(math.floor(from/10)-math.floor(to/10))>3
+                    or special~="C32" and math.abs(from%10-to%10)>3 then return end
+            end
+            if kind[p]=="P" and from%10==to%10 then
+                local dir=side=="w" and 1 or -1
+                if (to-from)*dir>0 and Mov.curfew(rules,from) then return end
+                if at(rules.G10,from) and math.floor(from/10)==(side=="w" and 2 or 7) and to==from+20*dir then return end
+            end
+            if not self.again and not special then
+                if at(rules.G33,from) and (kind[p]=="B" or kind[p]=="R") then special="G33"
+                elseif at(rules.G25,from) and kind[p]=="R" and not cells[to]
+                    and math.abs(from%10-to%10)==7 and math.floor(from/10)==math.floor(to/10) then special="G25"
+                elseif at(rules.G35,from) and (kind[p]=="B" or kind[p]=="N") and not cells[to]
+                    and math.floor(to/10)==(side=="w" and 1 or 8) then special="G35" end
+            end
+            if special=="G32" then
+                -- Each advance must be independently legal. A first check
+                -- would hand over the turn before the twin can advance.
+                cells[from],cells[to]=nil,p
+                local illegal=attacked(cells,self.kings[side],enemy,defense)
+                    or attacked(cells,self.kings[enemy],side,defense)
+                cells[from],cells[to]=p,nil
+                if illegal then return end
+            end
+        end
+        local taken, moved = moveCells(cells, from, to, extra, dest, special)
         local king = kind[p] == "K" and to or self.kings[side]
         local safe = not attacked(cells, king, enemy, defense)
+        if safe and special=="G34" and attacked(cells,self.kings[enemy],side,defense) then safe=false end
+        -- Capturing the first original bishop immediately arms its partner.
+        -- A king may not end the capture on that new orthogonal attack.
+        local bishops=rules.bishops
+        if safe and bishops and bishops[name[to]]==enemy then
+            for _,offset in ipairs({1,-1,10,-10}) do
+                if bishops[name[king+offset]]==enemy and kind[cells[king+offset]]=="B"
+                    and owner[cells[king+offset]]==enemy then safe=false break end
+            end
+        end
         cells[from], cells[to] = p, taken
         if extra then cells[extra] = moved end
         if dest then cells[dest] = nil end
@@ -196,9 +272,13 @@ function Chess:legal(rules, describe)
 
         local uci = name[from] .. name[to]
         if kind[p] == "P" and ((side == "w" and to > 80) or (side == "b" and to < 20)) then
-            for _, promo in ipairs(promotions) do push(uci .. promo, to, extra, dest) end
+            for _, promo in ipairs(promotions) do push(uci .. promo, to, extra, dest, special) end
         else
-            push(uci, to, extra, dest)
+            local added=push(uci, to, extra, dest, special)
+            if added and kind[p]=="P" and rules.C31 and rules.C31[side] and math.floor(to/10)==(side=="w" and 6 or 3)
+                and special~="G32" and special~="G26" and special~="G03" and special~="C17" and special~="C33" then
+                for _,promo in ipairs(promotions) do push(uci..promo,to,extra,dest,"C31") end
+            end
         end
     end
 
@@ -224,6 +304,7 @@ function Chess:legal(rules, describe)
         local allowed = not self.again or same and self.againSame or self.againPawn and kind[p] == "P"
         if owner[p] == side and allowed and (same or not frozen[name[from]]) then
             local k = movement(p, from, rules)
+            if extended and (rules.G26 or rules.G32) then Mov.priority(self,rules,from,add) end
             if k == "P" or kind[p] == "N" and at(rules.yang, from) then
                 local step = side == "w" and 10 or -10
                 local nextPos = from + step
@@ -261,6 +342,7 @@ function Chess:legal(rules, describe)
                     end
                 end
             end
+            if extended then Mov.moves(self,rules,from,add,attacked) end
         end
     end
     return moves, info
@@ -393,6 +475,9 @@ end
 local function notation(self, moves, from, to, promo, info)
     local k = kind[self.cells[from]]
     if info.rookFrom then return to > from and "O-O" or "O-O-O" end
+    if info.swap then return k..name[from].."<>"..name[to] end
+    if info.twin then return name[to].."/"..info.twinTo end
+    if info.sacrifice then return name[to].."=Q" end
     local capture = info.capture
     local origin = name[from]
     local prefix = k
@@ -439,38 +524,40 @@ function Chess:play(uci, rules)
     local from, to = index[origin], index[target]
     local san = notation(self, moves, from, to, promo, info)
     local p = self.cells[from]
-    local rookMan = kind[p] ~= "K" and kind[self.cells[to]] == "R"
+    local rookMan = info.capture and kind[p] ~= "K" and kind[self.cells[to]] == "R"
         and rules and rules.rookMan and rules.rookMan[self.turn]
-    local extra = info.rookFrom or info.capture ~= target and info.capture
-    moveCells(self.cells, from, to, index[extra], index[info.rookTo])
+    local extra = info.rookFrom or info.twin or info.capture ~= target and info.capture
+    moveCells(self.cells, from, to, index[extra], index[info.rookTo or info.twinTo],info.special)
     if kind[p] == "K" then self.kings[self.turn] = to end
     if promo ~= "" then self.cells[to] = self.turn == "w" and promo:upper() or promo end
     if rookMan then self.cells[to] = self.turn == "w" and "Q" or "q" end
     if rights[from] then self.castling = self.castling:gsub(rights[from], "") end
     if rights[to] then self.castling = self.castling:gsub(rights[to], "") end
-    self.halfmove = (kind[p] == "P" or info.capture) and 0 or self.halfmove + 1
+    if info.special=="G31" then self.castling=self.castling:gsub(self.turn=="w" and "[KQ]" or "[kq]","") end
+    self.halfmove = (kind[p] == "P" or info.capture or info.sacrifice or info.special=="C22") and 0 or self.halfmove + 1
     local step = self.turn == "w" and 10 or -10
     local home = self.turn == "w" and 2 or 7
-    self.ep = kind[p] == "P" and math.floor(from/10) == home and to == from+2*step
+    self.ep = kind[p] == "P" and not info.special and math.floor(from/10) == home and to == from+2*step
         and not self.cells[from+step] and not info.capture and from+step or nil
 
     -- Only the first move may grant a continuation. Checks always transfer the turn.
-    local nextTurn = persistent(rules)
+    local shifted=rules and Mov.active(rules) and Chess.shiftRules(rules,uci,info,self.turn)
+    local nextTurn = persistent(shifted or rules)
     local check = attacked(self.cells, self.kings[opposite[self.turn]], self.turn, nextTurn)
-    if not check and not self.again and rules then
+    if not check and not self.again and rules and not Mov.ends(info.special) then
         self.againSame = not rookMan and (rules.again == origin
             or kind[p] == "P" and promo == "" and rules.doublePawn and rules.doublePawn[self.turn]
             or kind[p] == "N" and rules.doubleKnight and rules.doubleKnight[self.turn])
-        self.againPawn = rules.extraPawn and rules.extraPawn[self.turn]
+        self.againPawn = kind[p] ~= "P" and rules.extraPawn and rules.extraPawn[self.turn]
         if self.againSame or self.againPawn then
             self.again, self.pendingEp, self.ep = target, self.ep, nil
-            if #self:legal(Chess.shiftRules(rules,uci)) > 0 then return true, san end
+            if #self:legal(shifted or Chess.shiftRules(rules,uci)) > 0 then return true, san, info end
             self.ep = self.pendingEp
         end
     end
     endTurn(self)
     if check then san = san .. (#self:legal(nextTurn) == 0 and "#" or "+") end
-    return true, san
+    return true, san, info
 end
 
 -- A possible mate counts on flag fall, even if it cannot be forced.

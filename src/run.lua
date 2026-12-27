@@ -11,10 +11,11 @@ Run.__index = Run
 function Run.new(mode, game, rating, side)
     assert(mode == "online" or mode == "offline" or mode == "test")
     return setmetatable({
-        ante = 1, game = game or 1, lives = 3, cash = 4, rerolls = 0,
+        ante = 1, game = game or 1, lives = 3, cash = 4, rerolls = 0, dryPacks = 0,
         mode = mode, phase = "ready", level = rating, side = side or "w",
         moves = {}, san = {}, gambits = {}, jokers = {}, tokens = {},
         offers = {}, packs = {}, paid = {gambits={},jokers={}}, permanent = {},
+        perks = {}, stamps = 0, pocket = 0,
     }, Run)
 end
 
@@ -47,6 +48,7 @@ function Run:tick(seconds)
     local side = self.effects and Effects.controller(self) or self.board.turn
     if self.effects and self.effects.infinite and self.effects.infinite[side] then return end
     self.clocks[side] = math.max(0, self.clocks[side] - seconds)
+    if self.effects then require("src.passives").clock(self,side) end
     if self.clocks[side] == 0 then
         local other = side == "w" and "b" or "w"
         local rules = self.effects and Effects.rules(self)
@@ -81,12 +83,18 @@ function Run:finish(result,reason)
         self.game=self.game+1
         if self.game>#Stages.names then self.ante,self.game=self.ante+1,1 end
         self.phase="shop"
-        self:visit()
+        local e=self.effects
+        local me=e and e.players[self.side]
+        self.pocket=self:has("C27") and reason~="disconnect" and not (e and e.infinite and e.infinite[self.side])
+            and math.min(30,math.floor(self.clocks[self.side])) or 0
+        if self:has("C16") and #self.gambits<=2 then self.lightPack=true end
+        self:visit(me)
     end
     return outcome,reward,breakdown
 end
 
-local inventory = {"gambits","jokers","tokens","paid","permanent","tokenAnte","token"}
+local inventory = {"gambits","jokers","tokens","paid","permanent","tokenAnte","token","reserved","dryPacks",
+    "pocket","stamps","lightPack","lastForgeAnte"}
 local boardState = {"seen","repetitions","again","againPawn","againSame","pendingEp"}
 
 function Run:snapshot()
@@ -97,6 +105,7 @@ function Run:snapshot()
     for _,key in ipairs(inventory) do state[key]=self[key] end
     if self.phase=="shop" then
         state.offers,state.packs,state.pack=self.offers,self.packs,self.pack
+        state.perks=self.perks
     elseif self.phase=="match" and self.mode=="offline" then
         data.w, data.b = self.clocks.w, self.clocks.b
         data.moves = table.concat(self.moves, " ")
@@ -134,6 +143,18 @@ local function restore(data)
         if not s or not validList(s.gambits,"gambits",5) or not validList(s.jokers,"jokers",5)
             or not validList(s.tokens,"tokens",4) then return end
         for _,key in ipairs(inventory) do r[key]=s[key] end
+        r.dryPacks=r.dryPacks or 0
+        r.stamps,r.pocket=s.stamps or 0,s.pocket or 0
+        if r.stamps%1~=0 or r.stamps<0 or r.stamps>2
+            or r.pocket%1~=0 or r.pocket<0 or r.pocket>30 then return end
+        if r.dryPacks%1~=0 or r.dryPacks<0 or r.dryPacks>=r.legendaryInterval then return end
+        local hold=r.reserved
+        if hold then
+            local card=Cards[hold.id]
+            if not card or (card.kind~="gambit" and card.kind~="joker")
+                or hold.slot%1~=0 or hold.slot<1 or hold.slot>(r:has("space") and 3 or 2)
+                or (data.phase=="shop" and s.offers[hold.slot]~=hold.id) then return end
+        end
     end
     if data.phase == "match" then
         r:begin()
@@ -166,6 +187,8 @@ local function restore(data)
         if r.phase=="shop" then
             if s.offers then
                 r.offers,r.packs,r.pack=s.offers,s.packs,s.pack
+                r.perks=s.perks or {}
+                if type(r.perks)~="table" then return end
                 r:repairJokers()
             else
                 r:visit()

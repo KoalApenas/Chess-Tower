@@ -1,6 +1,8 @@
-# Chess Tower 0.2.1
+# Chess Tower 0.2.3
 
 Xadrez roguelike em Lua para Windows x64. Sobreviva a 12 partidas, monte um baralho e conquiste a torre com pelo menos uma vida.
+
+A **v0.2.3** traz [34 coringas e 35 gambitos novos](docs/cartas-v0.2.3.md), cada um com sua própria ilustração em pixel art. Abra a [galeria das 69 cartas](docs/cartas-v0.2.3.png) ou consulte o [relatório de balanceamento](docs/balanceamento-v0.2.3.md). Para jogar em rede, use a mesma versão nos dois clientes e no servidor.
 
 ## Jogar
 
@@ -31,6 +33,7 @@ Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de di
 | Encerrar turno com lance extra disponível | Clique em Passar ao lado do relógio |
 | Ver detalhes | Passe o mouse sobre a carta para abrir uma descrição ao lado dela. Também funciona em peças com efeito |
 | Comprar ou vender | Clique na carta e confirme no botão abaixo dela ou arraste entre loja e inventário |
+| Reservar uma avulsa | Selecione a carta e clique em Reservar. Clique em Liberar para devolver a vaga aos sorteios |
 | Escolher no pacote | Clique na carta e em Escolher ou arraste para o inventário. É possível vender com o pacote aberto |
 | Reordenar | Na loja ou no editor, solte uma carta sobre outra do mesmo grupo |
 | Cancelar seleção | Botão direito |
@@ -49,7 +52,7 @@ Comece com três vidas e $4. Toda partida avança uma etapa. Derrotas custam uma
 
 Rapid paga $1, Blitz $2 e Bullet $3. Some $3 por vitória por mate, $2 por vitória no tempo ou $1 por empate. Cada $4 em caixa antes do pagamento rende $1 de juros, até $5.
 
-A loja abre entre partidas. Há 27 gambitos, 26 coringas, 4 tokens e 6 pacotes. Você pode carregar até cinco gambitos e cinco coringas. Um token fica à venda por ante. Reroll começa em $5 a cada visita e sobe $1 por uso. Veja as [regras das cartas e da loja](docs/cards.md).
+A loja abre entre partidas. Há 62 gambitos, 60 coringas, 4 tokens e 6 pacotes. Você pode carregar até cinco gambitos e cinco coringas. Um token fica à venda por ante. Reroll começa em $5 a cada visita e sobe $1 por uso. Veja as [regras das cartas e da loja](docs/cards.md).
 
 ## Salvamento
 
@@ -63,10 +66,10 @@ No PowerShell, a partir da raiz do projeto, prepare os executáveis e rode as su
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
-.\tools\love-11.5-win64\lovec.exe . --test chess run shop effects matches net engine
+.\tools\love-11.5-win64\lovec.exe . --test chess run effects coverage card_art matches net engine
 ```
 
-A verificação de interface usa um perfil temporário separado. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas em `captures`.
+A verificação de interface usa um perfil temporário separado. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas e a galeria das cartas em `captures`.
 
 ```powershell
 New-Item -ItemType Directory -Force captures
@@ -79,7 +82,7 @@ Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1
 ```
 
-Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.1` ao comando para gerar a pasta `dist\Chess Tower v0.2.1` em paralelo.
+Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.3` ao comando para gerar a pasta `dist\Chess Tower v0.2.3` em paralelo.
 
 ## Nitidez da interface
 
@@ -89,8 +92,8 @@ O jogo usa coordenadas de 1280 × 720 para posicionar os elementos. `src/viewpor
 
 - `src/chess.lua` aplica as regras e gera a notação dos lances. `src/stages.lua`, `src/run.lua` e `src/storage.lua` controlam progressão e salvamento.
 - `src/game.lua` coordena os modos. `src/app.lua`, `src/menu.lua`, `src/options.lua` e `src/battle.lua` ligam a interface aos controles.
-- `src/cards.lua` contém preços, raridades e textos em português e inglês. `src/shop.lua` controla a loja. `src/effects.lua` resolve os efeitos em todos os modos.
-- `src/card_art.lua`, `src/card_fx.lua` e `src/card_ui.lua` desenham as cartas, a inclinação, o brilho e a queima.
+- `src/cards.lua` e `src/expansion.lua` contêm preços, raridades e textos em português e inglês. `src/shop.lua` controla a loja. `src/effects.lua`, `src/gambits.lua`, `src/passives.lua` e `src/movements.lua` resolvem os efeitos em todos os modos. `src/tactics.lua` calcula as previsões do tabuleiro.
+- `src/card_art.lua` desenha as cartas em uma grade de 60 × 80 pixels. As ilustrações da expansão ficam em `src/art_gambits_common.lua`, `src/art_jokers_common.lua`, `src/art_uncommon.lua` e `src/art_rare.lua`. Os efeitos de inclinação, brilho e queima ficam em `src/card_fx.lua` e `src/card_ui.lua`.
 - `src/engine*.lua` adapta o protocolo UCI e avalia as restrições de movimento das cartas. `src/server.lua` valida as partidas online.
 - As peças, o logo e os ícones são desenhados em Lua em `src/art.lua`. Os efeitos são sintetizados em `src/audio.lua`. O cenário `assets/tower.png` foi criado com ImageGen integrado. O [prompt original](docs/art-prompt.txt) acompanha o projeto.
 - Jersey 10 e Chakra Petch usam a SIL Open Font License. As licenças estão em `assets/fonts` e no pacote portátil.

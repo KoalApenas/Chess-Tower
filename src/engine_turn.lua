@@ -1,6 +1,7 @@
 -- Cada ramo termina em uma posição que o Stockfish entende como xadrez comum.
 -- O motor só recebe lances já aprovados pelo árbitro Lua.
 local Chess = require("src.chess")
+local Mov = require("src.movements")
 local value = {P=100, N=320, B=330, R=500, Q=900, K=0}
 local function material(b, side)
     local score = 0
@@ -29,6 +30,12 @@ local function split(b, rules, legal)
         end
     end
     for _,move in ipairs(legal) do
+        -- Twins can share e2e3 with a normal advance, and the paid jump
+        -- can share e2e4. Their resulting boards or en passant rights differ.
+        if allowed[move] and (rules.G26 or rules.G32) and b:piece(move:sub(1,2)):upper()=="P" then
+            local info=b:moveInfo(move,rules)
+            if info and (info.twin or info.special=="G26") then allowed[move]=nil end
+        end
         if rules.rookMan and rules.rookMan[b.turn] then
             local target = b:piece(move:sub(3,4))
             if target and target:upper()=="R" and b:piece(move:sub(1,2)):upper()~="K" then
@@ -43,7 +50,7 @@ end
 
 local function continuation(b, rules, move)
     local from, piece = move:sub(1,2), b:piece(move:sub(1,2))
-    return not b.again and (rules.again==from or rules.extraPawn and rules.extraPawn[b.turn]
+    return not b.again and (rules.again==from or piece:upper()~="P" and rules.extraPawn and rules.extraPawn[b.turn]
         or piece:upper()=="N" and rules.doubleKnight and rules.doubleKnight[b.turn]
         or piece:upper()=="P" and rules.doublePawn and rules.doublePawn[b.turn])
 end
@@ -61,9 +68,10 @@ local function threat(b, rules, legal, allowed, checkpoint)
     for _,move in ipairs(legal) do
         if not allowed[move] or continuation(b,rules,move) then
             local after = b:clone()
-            assert(after:play(move,rules))
+            local ok,reason,info=after:play(move,rules)
+            assert(ok,reason)
             if after.again then
-                local shifted = Chess.shiftRules(rules, move)
+                local shifted = Chess.shiftRules(rules,move,info,b.turn)
                 for _,step in ipairs(after:legal(shifted)) do
                     local final=after:clone()
                     assert(final:play(step,shifted))
@@ -93,30 +101,41 @@ local function plan(board, rules, checkpoint)
         return branch
     end
     local defend, opponent = false, Chess.persistent(rules)
-    for _,key in ipairs({"queenKnight","emperor","doublePawn","doubleKnight","extraPawn","rookMan"}) do
+    for _,key in ipairs({"queenKnight","emperor","doublePawn","doubleKnight","extraPawn","rookMan",
+                          "C08","C17","C21","C22","C31","C32"}) do
         if opponent[key] and opponent[key][enemy] then defend=true end
     end
-    local frozenReply = false
-    for square,on in pairs(rules.frozen or {}) do
-        local p = board:piece(square)
-        if on and p and (p:upper()==p)==(enemy=="w") then frozenReply=true end
+    local restricted = rules.nextCurfew~=nil
+    for _,side in pairs(rules.bishops or {}) do
+        if side==enemy then defend=true end
+    end
+    for _,key in ipairs({"frozen","G10","G11","G28","C03","C05","C23","C33"}) do
+        for square,on in pairs(rules[key] or {}) do
+            local p = board:piece(square)
+            if on and (key=="G28" and #square==1 or p and (p:upper()==p)==(enemy=="w")) then
+                if key:sub(1,1)=="C" then defend=true else restricted=true end
+            end
+        end
     end
 
-    local function reply(b, first)
-        local legal=b:legal(opponent)
-        if #legal==0 then return add(b,{},first,b:inCheck(opponent) and 100000 or 0) end
-        local normal, _, allowed = split(b,opponent,legal)
+    local function reply(b, first, afterRules)
+        local response=afterRules and Chess.persistent(afterRules) or opponent
+        -- The locked files apply to exactly one side's upcoming turn.
+        response.G28=rules.nextCurfew
+        local legal=b:legal(response)
+        if #legal==0 then return add(b,{},first,b:inCheck(response) and 100000 or 0) end
+        local normal, _, allowed = split(b,response,legal)
         local ordinary=add(b,normal,first)
         -- An incompatible FEN has no ordinary branch. Examine all replies
         -- locally; a capture can bring the material back into UCI's range.
-        local danger=(defend or not ordinary) and threat(b,opponent,legal,allowed,checkpoint)
+        local danger=(defend or not ordinary) and threat(b,response,legal,allowed,checkpoint)
         if danger then
-            local replies=danger:legal(opponent)
-            local standard=split(danger,opponent,replies)
+            local replies=danger:legal(response)
+            local standard=split(danger,response,replies)
             local terminal
-            if #replies==0 then terminal=danger:inCheck(opponent) and -100000 or 0
+            if #replies==0 then terminal=danger:inCheck(response) and -100000 or 0
             elseif #standard==0 then
-                terminal=material(danger,board.turn) - (danger:inCheck(opponent) and 40 or 0)
+                terminal=material(danger,board.turn) - (danger:inCheck(response) and 40 or 0)
             end
             local guard=add(danger,standard,first,terminal)
             -- Both branches describe responses to the same action. The
@@ -128,8 +147,8 @@ local function plan(board, rules, checkpoint)
     end
 
     -- A normal queen or king move may still give a non-orthodox check.
-    local constrain = defend or frozenReply or opponent.queenKnight and opponent.queenKnight[board.turn]
-        or opponent.emperor and opponent.emperor[board.turn]
+    local constrain = defend or restricted or opponent.queenKnight and opponent.queenKnight[board.turn]
+        or opponent.emperor and opponent.emperor[board.turn] or Mov.attackCards(opponent,board.turn)
     local legal=board:legal(rules)
     local normal, _, allowed=split(board,rules,legal)
     if not constrain then add(board,normal) end
@@ -142,21 +161,23 @@ local function plan(board, rules, checkpoint)
         local needsChild=constrain or not allowed[move]
         if needsChild or continuation(board,rules,move) then
             local after=board:clone()
-            assert(after:play(move,rules))
+            local ok,reason,info=after:play(move,rules)
+            assert(ok,reason)
+            local nextRules=Chess.shiftRules(rules,move,info,board.turn)
             if after.again then
-                local nextRules=Chess.shiftRules(rules,move)
                 local second=after:legal(nextRules)
                 local regular, special=split(after,nextRules,second)
                 add(after,regular,move)
                 for _,step in ipairs(special) do
                     local final=after:clone()
-                    assert(final:play(step,nextRules))
-                    reply(final,move)
+                    local accepted,why,stepInfo=final:play(step,nextRules)
+                    assert(accepted,why)
+                    reply(final,move,Chess.shiftRules(nextRules,step,stepInfo,board.turn))
                     if checkpoint then checkpoint() end
                 end
                 assert(after:pass())
             end
-            if needsChild then reply(after,move) end
+            if needsChild then reply(after,move,nextRules) end
             if checkpoint then checkpoint() end
         end
     end

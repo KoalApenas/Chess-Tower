@@ -209,7 +209,17 @@ local function color(s)
     return unpack(rgb[s])
 end
 
-local function create(c)
+-- Expansion subjects are individual pixel masks. The additional ramp is
+-- = midtone, @ shadow, % glint. Badges share the original silhouettes.
+for _,file in ipairs({"art_gambits_common","art_jokers_common","art_uncommon","art_rare"}) do
+    for id,motif in pairs(require("src."..file)) do
+        assert(Cards[id] and not motifs[id],"Unregistered or duplicate illustration "..id)
+        motifs[id]=motif
+    end
+end
+
+function Art.pixels(id)
+    local c=assert(Cards[id],"Missing card "..tostring(id))
     local token,pack=c.kind=="token",c.kind=="pack"
     local W,H=60,token and 60 or 80
     local data=love.image.newImageData(W,H)
@@ -249,11 +259,13 @@ local function create(c)
         local g=c.family=="gambits"
         motif={g and "tide" or "rose",g and "bolt" or "jester",g and "gold" or "pearl"}
     end
-    local sky=colors[motif[1]]
+    assert(motif,"Missing illustration "..c.id)
+    local sky=assert(colors[motif[1]],c.id)
     local trim=Art.rarity[c.rarity]
-    local function stamp(what,cx,cy,scale,palette)
-        local mask=shapes[what=="down" and "up" or what]
-        local pal=colors[palette]
+    local function stamp(what,cx,cy,scale,palette,secondary)
+        local mask=type(what)=="table" and what or assert(shapes[what=="down" and "up" or what],c.id)
+        local pal=assert(colors[palette],c.id)
+        local accent=assert(colors[secondary or "gold"],c.id)
         local ox,oy=cx-math.floor(#mask[1]*scale/2),cy-math.floor(#mask*scale/2)
         for pass=1,2 do
             for j=1,#mask do
@@ -269,6 +281,9 @@ local function create(c)
                             local fill=pal[1+math.floor(step*3.7)]
                             if ch=="+" then fill=pal[1]
                             elseif ch=="-" then fill=ink
+                            elseif ch=="=" then fill=accent[3]
+                            elseif ch=="@" then fill=accent[4]
+                            elseif ch=="%" then fill=accent[1]
                             elseif ch=="*" then
                                 fill=(palette=="gold" or palette=="pearl") and "ed4880" or "ffc357"
                                 if what=="swirl" then fill=palette=="pearl" and ink or "ffe2c1" end
@@ -349,9 +364,8 @@ local function create(c)
             end
             for i=1,c.size do gem(30+(i-(c.size+1)/2)*10,14,3,"fff3a8") end
         end
-        local hasBadge=motif[4]~=nil
-        stamp(motif[2],hasBadge and 27 or 30,hasBadge and 36 or 39,2,motif[3])
-        if hasBadge then
+        stamp(motif[2],motif[4] and 27 or 30,motif[4] and 36 or 39,2,motif[3],motif[6])
+        if motif[4] then
             disk(42,52,10,ink)
             disk(42,52,9,sky[3])
             disk(42,52,8,sky[5])
@@ -369,13 +383,17 @@ local function create(c)
         end
         rect(7,1,19,1,"fffce2")
     end
-    local image=love.graphics.newImage(data)
-    image:setFilter("nearest","nearest")
-    return image
+    return data
 end
 
 function Art.image(id)
-    cache[id]=cache[id] or create(assert(Cards[id],"Missing card "..tostring(id)))
+    if not cache[id] then
+        local pixels=Art.pixels(id)
+        local image=love.graphics.newImage(pixels)
+        pixels:release()
+        image:setFilter("nearest","nearest")
+        cache[id]=image
+    end
     return cache[id]
 end
 return Art

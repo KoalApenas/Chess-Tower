@@ -96,7 +96,7 @@ local function home(a)
     end)
     UI.rect(196,666,2,21,c.edge)
     icon(a.prefs.volume==0 and "mute" or "sound",235,676,2,sound and c.gold or c.pale)
-    label("v0.2.1",1245,677,"e5d6ed","right",nil,16)
+    label("v0.2.3",1245,677,"e5d6ed","right",nil,16)
     if preview and r then campaign(a,r) end
 end
 

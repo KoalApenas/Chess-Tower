@@ -236,6 +236,9 @@ end
 local function continuations()
     local rules = {doubleKnight={w=true}, extraPawn={w=true}}
     local b = Chess.new()
+    play(b,"e2e4","e4",rules)
+    assert(b.turn=="b" and not b.again and b.ep)
+    b=Chess.new()
     play(b,"g1f3","Nf3",rules)
     assert(b.again=="f3" and b.againSame and b.againPawn)
     assert(not b:play("b1c3",rules))

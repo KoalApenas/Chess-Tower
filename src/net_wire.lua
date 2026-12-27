@@ -1,11 +1,11 @@
 local utf8 = require("utf8")
 local Cards = require("src.cards")
 
--- Peers replay the same moves locally. Pawn captures differ from protocol 2.
-local Wire = {version=3}
+-- Both peers must enforce the same extra-move and payout rules.
+local Wire = {version=5}
 
 -- A fixed, bounded alphabet keeps a full build and UTF-8 name in one frame.
-local letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+local letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 local codes={}
 for _,group in ipairs({"gambits","jokers"}) do
     for i,id in ipairs(Cards[group]) do codes[id]=letters:sub(i,i) end
@@ -16,7 +16,11 @@ function Wire.build(data)
     local parts={}
     for i,group in ipairs({"gambits","jokers"}) do
         local list={}
-        for _,id in ipairs(data[group] or {}) do list[#list+1]=assert(codes[id]) end
+        for _,id in ipairs(data[group] or {}) do
+            local code=assert(codes[id])
+            assert(#code==1,"Build alphabet exhausted")
+            list[#list+1]=code
+        end
         parts[i]=table.concat(list)
     end
     local flags={}
@@ -26,14 +30,22 @@ function Wire.build(data)
         flags[#flags+1]=(m.vaccine and 1 or 0)+(m.immunity and 2 or 0)
     end
     parts[3]=table.concat(flags)
+    parts[4]=tostring(math.floor(data.cash or 0))
+    parts[5]=tostring(math.floor(data.pocket or 0))
+    local free={}
+    for i=1,#(data.gambits or {}) do
+        free[i]=(data.free and data.free[i] or data.paid and data.paid.gambits[i]==0) and "1" or "0"
+    end
+    parts[6]=table.concat(free)
     return table.concat(parts,".")
 end
 
 function Wire.readBuild(encoded)
     if not encoded then return end
-    local g,j,flags=encoded:match("^(%a*)%.(%a*)%.([0-3]+)$")
-    if not g or #g>5 or #j>5 or #flags~=16 then return end
-    local data={gambits={},jokers={},permanent={}}
+    local g,j,flags,cash,pocket,free=encoded:match("^(%w*)%.(%w*)%.([0-3]+)%.(%d+)%.(%d+)%.([01]*)$")
+    if not g or #g>5 or #j>5 or #flags~=16 or #cash>9 or #pocket>2 or tonumber(pocket)>30 or #free~=#g then return end
+    local data={gambits={},jokers={},permanent={},cash=tonumber(cash),pocket=tonumber(pocket),free={}}
+    for i=1,#free do data.free[i]=free:sub(i,i)=="1" end
     local seen={}
     for group,items in pairs({gambits=g,jokers=j}) do
         for letter in items:gmatch(".") do

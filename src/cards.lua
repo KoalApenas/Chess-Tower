@@ -62,8 +62,8 @@ gambit("value",2,"Valorizar","Appreciate",
     "Defina o valor de uma peça em $9 nesta partida.",
     "Set a piece's value to $9 for this match.")
 gambit("yin",3,"Yin","Yin",
-    "Neste turno, um peão seu só se move e captura como cavalo.",
-    "This turn, one of your pawns moves and captures only as a knight.")
+    "Neste turno, um peão seu só se move em L. Ganhe $3 por captura com ele.",
+    "This turn, one pawn moves only as a knight. Earn $3 per capture with it.")
 gambit("mistress",3,"Amante secreta","Secret lover",
     "Neste turno, mova um peão seu como uma dama.",
     "Move one of your pawns like a queen this turn.")
@@ -90,12 +90,12 @@ gambit("infinity",4,"Distorção no espaço-tempo","Space-time warp",
     "Tempo infinito nesta partida. Em rede, 10 minutos sem mover resultam em derrota.",
     "Unlimited time this match. Online, 10 minutes without moving means defeat.")
 gambit("pandemic",4,"Pandemia","Pandemic",
-    "Infecte todas as peças rivais vulneráveis ao vírus.",
-    "Infect all vulnerable enemy pieces.")
+    "Infecte as peças rivais vulneráveis ao vírus em uma área de 3 × 3 casas.",
+    "Infect vulnerable enemy pieces in a 3 × 3 area.")
 
 local joker = category("joker")
 joker("goldQ",1,"Rainha de ouro","Golden queen",
-    "Ganhe $9 por dama capturada.", "Earn $9 for every queen you capture.")
+    "Ganhe $5 por dama capturada.", "Earn $5 for every queen you capture.")
 joker("goldR",1,"Torres de ouro","Golden rooks",
     "Ganhe $5 por torre capturada.", "Earn $5 for every rook you capture.")
 joker("goldB",1,"Bispos de ouro","Golden bishops",
@@ -122,10 +122,11 @@ joker("goldPoison",2,"Veneno dourado","Golden poison",
 joker("sadist",2,"Sádico","Sadist",
     "Ganhe $7 sempre que perder uma vida.", "Earn $7 every time you lose a life.")
 joker("sacrifice",2,"Oferenda","Offering",
-    "Ao sacrificar uma peça, ganhe o dobro do valor dela.",
-    "Earn twice the value of each piece you sacrifice.")
+    "Receba o dobro por sacrifício, até $6 por peça. Substitui Sacrifício necessário e divide com ele o limite de $12 por partida.",
+    "Earn double for sacrifices, up to $6 per piece. Replaces Necessary sacrifice on that loss and shares its $12 match cap.")
 joker("check",3,"Check valioso","Valuable check",
-    "Ganhe $5 ao dar xeque.", "Earn $5 when you give check.")
+    "Ganhe $3 por cada um dos 3 primeiros xeques da partida.",
+    "Earn $3 for each of your first 3 checks per match.")
 joker("rookMan",3,"RookMan","RookMan",
     "A peça que capturar uma torre vira dama, exceto o rei.",
     "A piece that captures a rook becomes a queen, except the king.")
@@ -136,7 +137,8 @@ joker("queenKnight",3,"Cavaleira","Horsewoman",
     "Sua dama também pode se mover como cavalo.",
     "Your queen can also move like a knight.")
 joker("refund",3,"Sacrifício necessário","Necessary sacrifice",
-    "Ao perder uma peça, receba o valor dela.", "Earn the value of any piece you lose.")
+    "Receba o valor de cada peça perdida, até $6. Limite de $12 por partida com Oferenda, que tem prioridade.",
+    "Earn the value of each piece lost, up to $6. Shares a $12 match cap with Offering, which takes priority.")
 joker("goldVirus",3,"Vírus dourado","Golden virus",
     "Quando o vírus matar uma peça, receba o valor dela.",
     "When a virus kills a piece, earn its value.")
@@ -150,8 +152,8 @@ joker("doubleKnight",4,"Cavalo tunado","Turbo knight",
     "Pode mover o mesmo cavalo duas vezes no turno.",
     "You can move the same knight twice in a turn.")
 joker("extraPawn",4,"Turno adicional","Extra turn",
-    "Após mover uma peça, pode mover um peão.",
-    "After moving any piece, you may move a pawn.")
+    "Após mover uma peça que não seja peão, pode mover um peão.",
+    "After moving a non-pawn piece, you may move a pawn.")
 joker("emperor",4,"Imperador","Emperor",
     "Seu rei também pode se mover como dama.", "Your king can also move like a queen.")
 joker("zombie",4,"Vírus zombie","Zombie virus",
@@ -187,4 +189,5 @@ for _,group in ipairs({"gambits","jokers"}) do
     end
 end
 
+require("src.expansion")(gambit,joker)
 return Cards

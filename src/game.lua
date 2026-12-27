@@ -4,6 +4,8 @@ local Host = require("src.host")
 local Run = require("src.run")
 local Effects = require("src.effects")
 local Cards = require("src.cards")
+local G = require("src.gambits")
+local T = require("src.tactics")
 local audio = require("src.audio")
 
 local Game = {}
@@ -27,7 +29,9 @@ function Game:home()
 end
 
 function Game:resetBoard()
-    self.aim,self.forced=nil,nil
+    self.aim,self.forced,self.aimChoice,self.choice=nil,nil,nil,nil
+    self.allowPawn,self.optional,self.unsafe,self.tactical=nil,{},nil,nil
+    self.aimCache=nil
     self.selected, self.targets, self.drag, self.promotion, self.motion = nil, {}, nil, nil, nil
     self.scroll = 0
 end
@@ -240,11 +244,24 @@ function Game:applyGambit(i,square,promo,coin)
         if self.burnCard then self:burnCard(id,i) end
     else
         local card=Cards[id]
-        local target=Effects.targets[id] and "  /  "..square or ""
+        local target=Effects.targets[id] and square and "  /  "..square or ""
         self:message(self:t("Oponente usou ","Opponent used ")..self:t(card.name,card.en)..target)
     end
     audio.play("select")
     return self:afterAction()
+end
+
+function Game:pickGambit(option)
+    local c=self.choice
+    if not c or self.screen~="chooseCard" then return end
+    if self.run.gambits[c.index]=="G20" and not c.slot then
+        c.slot=tonumber(option.key)
+        c.options=G.options(self.run,c.index,c.slot)
+        return self:go("chooseCard")
+    end
+    self.choice=nil
+    self:go("battle")
+    return self:useGambit(c.index,c.square,option.key)
 end
 
 function Game:useGambit(i,square,promo)
@@ -252,13 +269,24 @@ function Game:useGambit(i,square,promo)
     local r=self.run
     local id=r.gambits[i]
     if not id then return false end
+    if not promo and (id=="G19" or id=="G20" or id=="G30") then
+        local options=G.options(r,i)
+        if #options==0 then
+            self:message(self:t("Nenhum gambito disponível para essa ação.","No eligible gambit for this action."))
+            return false
+        end
+        self:resetBoard()
+        self.choice={index=i,options=options,square=id=="G30" and square or nil}
+        self:go("chooseCard")
+        return true
+    end
     if Effects.targets[id] and not square then
         local prev=self.aim
         self:resetBoard()
-        if prev~=i then self.aim=i end
+        if prev~=i then self.aim,self.aimChoice=i,promo end
         return true
     end
-    if not Effects.canTarget(r,id,square) then
+    if not Effects.canTarget(r,id,square,promo) then
         self:message(self:t("Escolha um alvo válido.","Select a valid target."))
         return false
     end
@@ -290,8 +318,19 @@ end
 function Game:submit(move)
     if self.screen~="promote" and not self:canAct() then return end
     if not self:chargeClock() then return end
-    self.selected,self.targets,self.drag,self.promotion = nil,{},nil,nil
+    self:resetBoard()
     if self.screen=="promote" then self:go("battle") end
+    local e=self.run.effects
+    local me=e.players[self.run.side]
+    if me.preview==e.turn and not (me.forecast and me.forecast.turn==e.turn) then
+        local result=T.preview(self.run,move)
+        if result then
+            result.turn=e.turn
+            me.forecast=result
+            if self.run.mode=="offline" then self:save() end
+        end
+        return
+    end
     if self.net then self.net:move(move) else self:applyMove(move) end
 end
 
@@ -300,6 +339,8 @@ function Game:target(square)
     if not uci then return false end
     if #uci==5 then
         self.promotion = uci:sub(1,4)
+        self.allowPawn=self.optional[square]
+        self.drag=nil
         self:go("promote")
     else
         self:submit(uci)
@@ -311,19 +352,23 @@ function Game:select(square)
     local r = self.run
     if not self:canAct() then return end
     if self.aim then
-        if square then self:useGambit(self.aim,square) else self:resetBoard() end
+        if square then self:useGambit(self.aim,square,self.aimChoice) else self:resetBoard() end
         return
     end
     if self:target(square) then return end
     local old = self.selected
-    self.selected, self.targets = nil, {}
+    self.selected,self.targets,self.optional,self.unsafe=nil,{},{},nil
     if old==square then return end
     for _,move in ipairs(r.board:legal(Effects.rules(r))) do
         if move:sub(1,2)==square then
             self.selected = square
-            self.targets[move:sub(3,4)] = move
+            local to=move:sub(3,4)
+            local prev=self.targets[to]
+            if prev and #prev~=#move then self.optional[to]=true end
+            if not prev or #move==5 then self.targets[to]=move end
         end
     end
+    if self.selected then self.unsafe=T.danger(r,self.targets) end
 end
 
 function Game:networkStep(dt)
@@ -349,6 +394,13 @@ function Game:networkStep(dt)
         end
     end
     r.clocks.w,r.clocks.b=n.clocks.w,n.clocks.b
+    for side,used in pairs(n.cold or {}) do
+        if used then
+            local p=r.effects.players[side]
+            p.triggered=p.triggered or {}
+            p.triggered.C19=1
+        end
+    end
     if n.state=="ended" then
         self:finish(n.result,n.reason)
     elseif n.state=="error" then
@@ -361,7 +413,7 @@ function Game:update(dt)
     if self.host then self.host:update() end
     if self.net then self:networkStep(dt) end
     local r = self.run
-    local active = self.screen=="battle" or self.screen=="promote"
+    local active = self.screen=="battle" or self.screen=="promote" or self.screen=="chooseCard"
     local move
     if self.engine then move=self.engine:update(dt) end
     if r and active and r.mode~="online" then
