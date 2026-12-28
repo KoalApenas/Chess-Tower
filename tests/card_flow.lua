@@ -22,8 +22,15 @@ return function(a,t)
         assert(tip and tip.key==key,"Missing tooltip for "..key)
         onScreen(tip,"Tooltip "..key)
         local card=a.cardUI.slots[key]
-        assert(tip.x+tip.w<=card.x-card.w/2 or tip.x>=card.x+card.w/2,
+        assert(tip.x+tip.w<=card.x-card.w/2 or tip.x>=card.x+card.w/2
+            or tip.y+tip.h<=card.y-card.h/2 or tip.y>=card.y+card.h/2,
             "Tooltip covers "..key)
+        for _,alt in pairs(a.cardUI.slots) do
+            if alt.group==card.group then
+                assert(tip.x+tip.w<=alt.x-alt.w/2 or tip.x>=alt.x+alt.w/2
+                    or tip.y+tip.h<=alt.y-alt.h/2 or tip.y>=alt.y+alt.h/2,"Covered option "..alt.key)
+            end
+        end
     end
 
     local function preview(key,shot)

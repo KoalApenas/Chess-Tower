@@ -9,7 +9,7 @@ O jogo inclui 67 gambitos e 65 coringas. O [catálogo da v0.2.3](cartas-v0.2.3.m
 | Código | Carta | Efeito |
 | --- | --- | --- |
 | C1 | Bateria Imperial | As torres também podem capturar e dar xeque através de exatamente uma peça. Depois do tiro, a torre não se move no seu próximo turno. Intangível não permite atravessar um segundo obstáculo. |
-| C2 | A Falange | Um peão com outro aliado do mesmo tipo ao lado pode avançar ou capturar em qualquer uma das três casas à frente. Na chegada à última fileira só valem movimentos normais. |
+| C2 | A Falange | Um peão com outro aliado do mesmo tipo ao lado pode avançar ou capturar em qualquer uma das três casas à frente. Na chegada à última fileira só valem movimentos normais. Um avanço diagonal sem captura mostra também a origem, como a2→b3. |
 | C3 | Gráfica Clandestina | O primeiro gambito pago incomum ou raro usado ganha uma cópia gratuita no início do seu próximo turno, se houver vaga. Ela expira no fim da partida. |
 | C4 | Fênix | Após a captura da dama original, a casa inicial dela recebe uma marca. No começo do seu segundo turno após a captura, a dama retorna se a casa estiver vazia, fora de ataque e você ainda não tiver outra dama. Uma tentativa por partida. Não pode dar xeque na volta. |
 | C5 | Tríplice Coroa | Fazer roque rende $8 no Rapid, um gambito raro grátis no Blitz se houver vaga ou 90 s no Bullet. |
@@ -63,7 +63,7 @@ Passe o mouse sobre uma carta para ver nome, tipo, raridade e descrição ao lad
 
 Com um pacote aberto, os gambitos e coringas ficam à direita. Se o grupo estiver cheio, clique em uma carta desse grupo e em **Vender**. Depois, selecione a carta do pacote e clique em **Escolher**. Também é possível arrastar a carta do inventário para o lado do pacote para vender ou fazer o caminho inverso para escolher. A venda preserva as opções e o número de escolhas restantes.
 
-Enquanto você tiver um coringa, ele fica fora dos sorteios da loja e dos pacotes. Se você tirar de um pacote um coringa que está na vitrine, a loja troca só a oferta correspondente, priorizando a mesma raridade. Após a venda, o coringa pode voltar a aparecer. Gambitos podem se repetir até na mesma oferta ou no mesmo pacote.
+Enquanto você tiver um coringa, ele fica fora dos sorteios da loja e dos pacotes. Se você tirar de um pacote um coringa que está na vitrine, a loja troca só a oferta correspondente, priorizando a mesma raridade. Após a venda, o coringa pode voltar a aparecer. A loja permite gambitos iguais nas avulsas, na mão e em pacotes diferentes. Em cada pacote, o sorteio preserva a raridade e evita gambitos já revelados sempre que ainda houver outra opção elegível nessa raridade.
 
 Selecione uma avulsa e clique em **Reservar** para mantê-la na mesma vaga durante os rerolls e as visitas seguintes. A reserva é gratuita e ocupa uma das vagas da vitrine. Comprar a carta, clicar em **Liberar** ou reservar outra encerra a reserva. Obter o mesmo coringa em um pacote também libera a vaga.
 
@@ -87,7 +87,8 @@ Cada turno termina quando um lado entrega a vez. O relógio dos efeitos avança 
 | Efeito | Regra nesta versão |
 | --- | --- |
 | Veneno | A peça cai na quarta passagem de turno. Antídoto limpa o estado. |
-| Vírus | Cada passagem de turno tira 1 dos 3 pontos de vida. Dose temporária cura todas as infecções e preserva o dano já sofrido. |
+| Vírus | Cada passagem de turno tira 1 dos 3 pontos de vida. Dose temporária cura todas as infecções e preserva o dano já sofrido. A peça pode ser infectada novamente. |
+| Vírus zombie | O dano viral fatal deixa a peça rival com 1 de vida e uma marca Z. O dono recebe um turno completo de resposta. A marca acompanha a peça, mesmo se ela mudar de casa. A captura elimina a marca. Dose temporária ou Vacina curam, Remendo adia. Na vez seguinte do defensor, cada conversão só ocorre se ele tiver um lance legal. |
 | Pandemia | Escolha o centro de uma área de 3 × 3 casas. Somente peças rivais vulneráveis dentro da área são infectadas. Um uso sem alvo válido preserva a carta. |
 | Terremoto e Pandemia | A proteção dura duas rodadas contra o mesmo jogador e acompanha a peça. Uma cópia de Terremoto da Gráfica precisa de três rodadas para repetir dano de Terremoto. As demais peças elegíveis na área continuam vulneráveis. |
 | Terremoto e Martelada | No mesmo turno, a dupla deixa ao menos 1 de vida em qualquer ordem. Não se gasta a Martelada ao mirar uma peça protegida com 1 de vida. Outras fontes de dano continuam valendo. |

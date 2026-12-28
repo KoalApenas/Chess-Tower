@@ -28,6 +28,7 @@ function Run:begin(side)
     self.side = side or self.side
     self.phase, self.board, self.moves, self.san = "match", Chess.new(), {}, {}
     self.effects,self.mail,self.resale=nil,{},nil
+    self.thinking=nil
     local seconds = Stages.seconds[self.game]
     self.clocks = {w = seconds, b = seconds}
     return true
@@ -47,6 +48,14 @@ function Run:tick(seconds)
     if self.phase ~= "match" or self.mode == "online" then return end
     local side = self.effects and Effects.controller(self) or self.board.turn
     if self.effects and self.effects.infinite and self.effects.infinite[side] then return end
+    -- Measure time actually spent on the local clock, before card refunds.
+    -- Use full turns so a double move cannot move the game into a later band.
+    if self.effects and side==self.side and seconds>0 then
+        local e=self.effects
+        local band=e.turn<=20 and 1 or e.turn<=60 and 2 or 3
+        self.thinking=self.thinking or {0,0,0}
+        self.thinking[band]=self.thinking[band]+math.min(self.clocks[side],seconds)
+    end
     self.clocks[side] = math.max(0, self.clocks[side] - seconds)
     if self.effects then require("src.passives").clock(self,side) end
     if self.clocks[side] == 0 then
@@ -114,6 +123,7 @@ function Run:snapshot()
         -- those changes, while the remaining fields restore a pending turn.
         if self.effects or self.board.again then
             state.fen,state.san,state.effects=self.board:fen(),self.san,self.effects
+            state.thinking=self.thinking
             for _,key in ipairs(boardState) do state[key]=self.board[key] end
         end
     end
@@ -225,6 +235,7 @@ local function restore(data)
             r.board=Chess.new(s.fen)
             for _,key in ipairs(boardState) do r.board[key]=s[key] end
             r.san,r.effects=s.san,s.effects
+            r.thinking=s.thinking
             for uci in data.moves:gmatch("%S+") do table.insert(r.moves,uci) end
             local me=r.effects and r.effects.players and r.effects.players[r.side]
             if me then

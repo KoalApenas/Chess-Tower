@@ -100,19 +100,35 @@ local function pieceState(a,square,x,y,hovered,quakeRisk)
         local col=m.virus and "ff6382" or m.zombie and c.mint or c.amber
         UI.box(x+16,y+59,40,11,c.ink,2)
         for k=1,3 do UI.rect(x+9+k*10,y+62,8,5,k<=m.hp and col or c.edge) end
-        if m.virus then tag("Vírus","Virus") end
+        if m.virus and not m.pending then
+            if m.shield then tag("Vírus · escudo absorve o próximo dano","Virus · shield absorbs next hit")
+            else tag("Vírus · −1 no fim do turno","Virus · −1 at turn end") end
+        end
         if m.hp<3 then tag("Vida "..m.hp.."/3","HP "..m.hp.."/3") end
     end
     if m.poison then
         UI.box(x+49,y+3,20,22,c.ink,4)
         text(m.poison,x+59,y+14,23,"bbfa6d","center")
-        tag("Veneno "..m.poison,"Poison "..m.poison)
+        tag("Veneno · cai em "..m.poison.." turno(s)","Poison · falls in "..m.poison.." turn(s)")
     end
     if m.value then
         UI.box(x+2,y+38,26,20,c.ink,3)
         text("$"..m.value,x+15,y+48,21,c.gold,"center",24)
     end
-    if quakeRisk then
+    if m.pending then
+        marks(x+2,y+2,68,"ff6393",18)
+        UI.box(x+49,y+43,21,22,c.ink,3)
+        text("Z",x+59,y+54,24,"ff8bb2","center")
+        if hovered then
+            local soon=m.pending-a.run.effects.turn<=2
+            return {square=square.."   /   "..a:t("Conversão pendente","Conversion pending"),
+                first=soon and a:t("1 de vida · Pode mudar de lado na próxima vez do dono.",
+                    "1 HP · May switch sides on its owner's next turn.")
+                    or a:t("1 de vida · O dono ainda terá um turno para reagir.",
+                    "1 HP · The owner still has a turn to respond."),
+                second=a:t("Dose ou Vacina curam. Remendo adia.","Dose or Vaccine cures it. Patch delays it.")}
+        end
+    elseif quakeRisk then
         -- Keep the HP bar, poison counters and corner status icons readable.
         UI.box(x+52,y+46,18,21,c.ink,3)
         text("!",x+61,y+56,23,"ff8568","center")
@@ -386,7 +402,7 @@ local function rows(r)
         local side=(r.effects.sides or {})[i] or (i%2==1 and "w" or "b")
         if not prev or (prev=="b" and side=="w") then out[#out+1]={} end
         local row=out[#out]
-        row[side]=row[side] and row[side].."  "..san or san
+        row[side]=row[side] and row[side].." → "..san or san
         prev=side
     end
     return out,prev
@@ -517,7 +533,9 @@ local function history(a,hint,status)
             for i,side in ipairs({"w","b"}) do
                 local san=pairs[pair][side]
                 if san then
-                    text(san,815+185*(i-1),yy,28,pair==#pairs and last==side and c.gold or c.pale,nil,178)
+                    local arrow=san:find("→",1,true)~=nil
+                    text(san,815+185*(i-1),yy,arrow and 19 or 28,
+                        pair==#pairs and last==side and c.gold or c.pale,nil,178,arrow)
                 end
             end
         end
@@ -557,7 +575,9 @@ local function result(a)
     local done=r.phase=="won" or r.phase=="lost"
     local titles={won=a:t("Torre conquistada!","Tower conquered!"),lost=a:t("Fim da campanha","Run over"),
         win=a:t("Vitória","Victory"),loss=a:t("Derrota","Defeat"),draw=a:t("Empate","Draw")}
-    local _,y=UI.dialog(titles[r.phase] or titles[d.outcome],560,384)
+    local thinking=r.thinking
+    local extra=thinking and 43 or 0
+    local _,y=UI.dialog(titles[r.phase] or titles[d.outcome],560,384+extra)
     local timeDraw=d.reason=="time" and d.outcome=="draw"
     if timeDraw then
         messages.time=r.clocks.w==0 and a:t("Tempo das brancas esgotado","White ran out of time")
@@ -586,6 +606,13 @@ local function result(a)
             audio.play("shop")
         end)
     end
+    if thinking then
+        local function spent(t) return t==0 and "–" or ("%.1f s"):format(t) end
+        label(a:t("Seu tempo","Your time").."    1–10   "..spent(thinking[1])
+            .."    /    11–30   "..spent(thinking[2]).."    /    31+   "..spent(thinking[3]),
+            640,y+292,c.mint,"center",505,17)
+    end
+    y=y+extra
     button("home",a:t("Menu","Menu"),401,y+286,157,56,function() a:home() end)
     local action=done and a:t("Novo jogo","New game") or r.phase=="shop" and a:t("Ir à loja","Visit shop") or a:t("Jogar de novo","Play again")
     button("next",action,578,y+286,302,56,function()

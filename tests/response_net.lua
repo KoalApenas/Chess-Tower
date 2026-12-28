@@ -1,4 +1,4 @@
--- Mirror three playtest positions. Compare the actual authority and both
+-- Mirror five playtest positions. Compare the actual authority and both
 -- clients after every accepted card and move, including a bonus knight turn.
 local Run,Game=require("src.run"),require("src.game")
 local Server,Network=require("src.server"),require("src.network")
@@ -22,7 +22,9 @@ local function trial(kind,flip)
     local t,ply=0,0
     local deck,other="press quake",""
     if kind=="promote" then deck="mistress"
-    elseif kind=="virus" then deck,other="strongVirus zombie quake hammer virus","doubleKnight promote" end
+    elseif kind=="virus" then deck,other="strongVirus zombie quake hammer virus","doubleKnight promote"
+    elseif kind=="area" then deck,other="strongVirus zombie pandemic",""
+    elseif kind=="cure" then deck,other="strongVirus zombie quake virus","dose" end
     local a=player(server.port,"A",flip and other or deck)
     local b
     local function wait(done)
@@ -53,9 +55,15 @@ local function trial(kind,flip)
         for _,client in ipairs({a,b}) do
             local r=client.run
             assert(ref.board:fen()==r.board:fen() and ref.effects.turn==r.effects.turn)
+            assert(ref.clocks.w==r.clocks.w and ref.clocks.b==r.clocks.b)
+            local winner,why=E.result(r)
+            local expected,reason=E.result(ref)
+            assert(winner==expected and why==reason)
             local visible=Danger.scan(r)
             for sq,m in pairs(ref.effects.marks) do
-                assert(r.effects.marks[sq].hp==m.hp and visible[sq]==risk[sq])
+                local mark=r.effects.marks[sq]
+                assert(mark.hp==m.hp and visible[sq]==risk[sq])
+                assert(mark.pending==m.pending and mark.virus==m.virus and mark.zombie==m.zombie)
             end
         end
     end
@@ -70,12 +78,26 @@ local function trial(kind,flip)
             assert(r.effects.marks[square("d8")].hp==1)
         end
         act(2,"c7")
+        assert(ref.effects.marks[square("c7")].pending)
+        assert(not ref.board:moveInfo(square("c7c8"),E.rules(ref)))
+        act("a2a3") act("b7b6") act("g1f3")
         assert(ref.board:piece(square("c7"))==(flip and "q" or "Q"))
-        act("c7c8")
         assert(not E.result(ref) and ref.board:piece(square("d8")))
     else
         if flip then act("h7h6") end
-        if kind=="promote" then
+        if kind=="area" then
+            act(1,"d8") act("d2d4") act("d7d5")
+            assert(ref.effects.marks[square("d8")].pending)
+            act("b1d2") act("g8f6") act("e2e3")
+            assert(ref.effects.marks[square("c8")].zombie)
+            assert(not E.result(ref) and #ref.board:legal(E.rules(ref))>0)
+        elseif kind=="cure" then
+            act(1,"c7") act(1,"d8")
+            assert(ref.effects.marks[square("d8")].pending)
+            act("d2d4") act(1,"d8") act("g8f6") act("b1d2")
+            assert(not ref.effects.marks[square("d8")].virus and not ref.effects.marks[square("d8")].pending)
+            assert(not ref.effects.marks[square("d8")].zombie)
+        elseif kind=="promote" then
             act(1,"a2") act("a2a7") act("c7c6") act("a7b8q")
             assert(ref.board:piece(square("b8"))==(flip and "q" or "Q"))
         else
@@ -97,8 +119,8 @@ local function trial(kind,flip)
     server:close()
 end
 return function()
-    for _,kind in ipairs({"quake","virus","promote"}) do
+    for _,kind in ipairs({"quake","virus","promote","area","cure"}) do
         for _,flip in ipairs({false,true}) do trial(kind,flip) end
     end
-    print("OK  Terremoto, conversão com vírus e promoção nas duas cores, com dois clientes e árbitro TCP")
+    print("OK  Terremoto, conversão, cura, Pandemia e promoção nas duas cores com dois clientes TCP e árbitro")
 end

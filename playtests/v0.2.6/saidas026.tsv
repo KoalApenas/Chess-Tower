@@ -1,0 +1,41 @@
+attacker	defense	choice	candidate	mate	escapes	outcome	reason	plies	fen	SAN
+b	a2a3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBqKBNR b KQkq - 0 1	a3 Qxc1#
+b	a2a4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBqKBNR b KQkq a3 0 1	a4 Qxc1#
+b	b1a3	d1c1	1	0	a1c1	win	mate	106	rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BqKBNR b KQkq - 0 1	Na3 Qxc1+ Rxc1 e6 c4 b6 Nb5 Ba6 f3 Bc5 e4 Kf8 b4 Bxb5 e5 Bxb4 a3 Bxd2+ Kd1 Bh6 Be2 Bc6 Bd3 a6 Kc2 Ke8 Rf1 f6 g4 d6 exf6 e5 g5 gxf6 g6 hxg6 h3 Ke7 Ne2 f5 Nc3 Ke8 Kb2 b5 Rfg1 g5 Bxf5 bxc4 Bg4 Kf8 Re1 Qf6 Rhg1 d5 Bh5 Nd7 Ref1 Nc5 Ne4 c3+ Ka1 Qe7 Ka2 d4 Bg6 Qe6+ Ka1 Nb3+ Kb1 Qxg6 Rf2 Bd5 Rh1 Rb8 Re1 Na5+ Ka1 Nc4 Rc1 Rb3 Nxc3 Rxa3+ Na2 Rb3 Rff1 Ne7 Rb1 Rb6 Rfc1 Nb2 Rxc7 Bxa2 Rg1 d3 Rg4 d2 Rf4+ gxf4 Rc8+ Nxc8 Kxa2 Qe6+ Kb1 d1=R+ Kc2 Qc4#
+b	b1c3	d1c1	1	0	a1c1,c3d1	win	mate	64	rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BqKBNR b KQkq - 0 1	Nc3 Qxc1+ Rxc1 d6 Ne4 e5 Ng3 Be6 Ra1 b6 d4 b5 Nf3 Qd7 Nh4 d5 a3 b4 dxe5 f5 Rc1 d4 axb4 a5 Kd2 d3 cxd3 Qd8 Re1 Bb3 e3 g6 bxa5 Ra6 Nf3 f4 Nd4 Bd5 e4 Bb7 Nge2 f3 Ne6 Qc8 N2f4 fxg2 Rc1 gxh1=Q Rxc7 Rxe6 Ke2 Qxc7 Nxg6 Qc2+ Ke3 Bc5+ Kf4 Qxf2+ Kg5 Qg3+ Kf5 Nh6+ Kxe6 Qxg6#
+b	b2b3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBqKBNR b KQkq - 0 1	b3 Qxc1#
+b	b2b4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBqKBNR b KQkq b3 0 1	b4 Qxc1#
+b	c2c3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBqKBNR b KQkq - 0 1	c3 Qxc1#
+b	c2c4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBqKBNR b KQkq c3 0 1	c4 Qxc1#
+b	d2d3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBqKBNR b KQkq - 0 1	d3 Qxc1#
+b	d2d4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBqKBNR b KQkq d3 0 1	d4 Qxc1#
+b	e2e3	d1c1	1	0	e1e2	win	mate	34	rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBqKBNR b KQkq - 0 1	e3 Qxc1+ Ke2 Qxc2 Na3 Qxb2 Rd1 Qxa3 e4 Qxa2 Kf3 Qb2 Re1 Qxd2 Rb1 d5 Bb5+ c6 Bxc6+ Nxc6 g3 Bg4+ Kg2 dxe4 Ne2 Bxe2 Rhd1 Bf3+ Kf1 Qe2+ Kg1 Qexd1+ Rxd1 Qxd1#
+b	e2e4	d1c1	1	0	e1e2	win	mate	98	rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBqKBNR b KQkq e3 0 1	e4 Qxc1+ Ke2 Qxc2 Na3 Qxb2 Rd1 Qxa3 Rb1 Qa6+ d3 Qxa2+ Ke3 Qxb1 Be2 Qa1 Bf3 Qb1 g3 Qa1 h3 Qb1 Rh2 Qxg1 Rh1 Nc6 Rxg1 e6 Ke2 e5 g4 d5 exd5 Nd4+ Ke1 c6 d6 h5 Be4 Bxd6 Kf1 Ke7 Bg6 h4 Bf5 Bxf5 f3 Bh7 Kg2 b5 Rb1 Nf6 Ra1 Bxd3 Rd1 Nd5 Rxd3 Nf4+ Kh1 Nxh3 Kh2 a6 f4 Ng1 Kxg1 a5 Re3 b4 fxe5 Bc7 Re1 Bb6 g5 b3 Kh2 c5 Rf1 b2 Rb1 c4 Rxb2 Qd5 Rxb6 Qxe5+ Kh1 Qd5+ Kg1 Qxg5+ Kf2 Qd2+ Kf1 Qd3+ Kf2 Qe2+ Kg1 Nf3+ Kh1 Qf1#
+b	f2f3	d1c1	1	0	e1f2	draw	repetition	19	rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBqKBNR b KQkq - 0 1	f3 Qxc1+ Kf2 Qxc2 Na3 Qxb2 Rd1 Qxa3 d3 Qxa2 Kg3 Qb2 Re1 Qa2 Rd1 Qb2 Re1 Qa2 Rd1
+b	f2f4	d1c1	1	0	e1f2	win	mate	48	rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBqKBNR b KQkq f3 0 1	f4 Qxc1+ Kf2 Qxc2 Na3 Qxb2 Rd1 Qxa3 Rb1 Qc5+ d4 Qxd4+ e3 Qd2+ Kf3 e5 fxe5 Qxg2+ Kxg2 a6 Ne2 d6 Kg1 g6 Ng3 Qg5 Be2 dxe5 Kg2 Bh3+ Kf2 Bc5 Ke1 Bxe3 Bf3 Nd7 Bxb7 Rb8 Rb4 Bd2+ Kd1 Bxb4 Kc2 Qd2+ Kb1 Bc3 Rd1 Qxd1#
+b	g1f3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBqKB1R b KQkq - 0 1	Nf3 Qxc1#
+b	g1h3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBqKB1R b KQkq - 0 1	Nh3 Qxc1#
+b	g2g3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBqKBNR b KQkq - 0 1	g3 Qxc1#
+b	g2g4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBqKBNR b KQkq g3 0 1	g4 Qxc1#
+b	h2h3	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBqKBNR b KQkq - 0 1	h3 Qxc1#
+b	h2h4	d1c1	1	1	-	win	mate	2	rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBqKBNR b KQkq h3 0 1	h4 Qxc1#
+w	a7a5	d8c8	1	1	-	win	mate	3	rnbQkbnr/1ppppppp/8/p7/3P4/8/PPP1PPPP/RNBQKBNR w KQkq a6 0 2	d4 a5 Qxc8#
+w	a7a6	d8c8	1	1	-	win	mate	3	rnbQkbnr/1ppppppp/p7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 a6 Qxc8#
+w	b7b5	d8c8	1	1	-	win	mate	3	rnbQkbnr/p1pppppp/8/1p6/3P4/8/PPP1PPPP/RNBQKBNR w KQkq b6 0 2	d4 b5 Qxc8#
+w	b7b6	d8c8	1	1	-	win	mate	3	rnbQkbnr/p1pppppp/1p6/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 b6 Qxc8#
+w	b8a6	d8c8	1	0	a8c8	win	mate	113	r1bQkbnr/pppppppp/n7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Na6 Qxc8+ Rxc8 Qd3 f6 e4 c6 Be3 e6 Qd1 h5 Bd3 Nb4 Bf1 f5 exf5 e5 a3 Nd5 f6 Ndxf6 c3 Ra8 d5 Nxd5 Bd2 Bc5 b3 Nh6 Bc4 Bxf2+ Ke2 e4 Kf1 O-O Bxd5+ cxd5 Nf3 Ng4 a4 Be3 Be1 Rf5 Nd2 Bc5 Qc1 a5 b4 axb4 Ke2 exf3+ Nxf3 Rxf3 gxf3 b3 Bd2 Re8+ Kf1 Kh8 Bf4 Be3 Bxe3 Nxh2+ Rxh2 Re6 Rh3 d6 Rh4 Kg8 Rb1 Re8 Bf4 g5 Rxh5 gxf4 Rg5+ Kf7 Qxf4+ Ke6 Rg6+ Kd7 Qxd6+ Kc8 Rb2 Rd8 Qb6 Rh8 Qd6 Rh1+ Ke2 Rh2+ Kf1 Rh8 Kf2 Rd8 Qf6 Re8 Rxb3 d4 Qb6 Re2+ Kf1 Rg2 Kxg2 Kd7 Rd6+ Ke7 Qd8+ Kf7 Rf6+ Kg7 Rxb7#
+w	b8c6	d8c8	1	0	c6d8,a8c8	win	mate	79	r1bQkbnr/pppppppp/2n5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nc6 Qxc8+ Rxc8 Qd2 Nb8 a4 e6 h3 a5 Nc3 Bb4 e3 c6 g3 d6 f3 f5 Rh2 b6 Bd3 Bxc3 Qxc3 Rc7 g4 f4 g5 Ke7 d5 Kd8 g6 h6 Be4 Nf6 Qd3 fxe3 c4 cxd5 Bxe3 Ke7 Rd2 Rxc4 Qa3 Nxe4 Re2 Nf6 b3 Rc6 Kd1 Rhc8 Bd4 Ne8 f4 Rc1+ Rxc1 Rxc1+ Qxc1 e5 fxe5 Kd7 e6+ Ke7 b4 axb4 Qc8 Nf6 Qb7+ Nbd7 Bxb6 Ne4 exd7 Ke6 d8=Q Kf5 Qxd5+ Kxg6 Qxe4+ Kf7 Qee8#
+w	c7c5	d8c8	1	1	-	win	mate	3	rnbQkbnr/pp1ppppp/8/2p5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq c6 0 2	d4 c5 Qxc8#
+w	c7c6	d8c8	1	1	-	win	mate	3	rnbQkbnr/pp1ppppp/2p5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 c6 Qxc8#
+w	d7d5	d8c8	1	1	-	win	mate	3	rnbQkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq d6 0 2	d4 d5 Qxc8#
+w	d7d6	d8c8	1	1	-	win	mate	3	rnbQkbnr/ppp1pppp/3p4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 d6 Qxc8#
+w	e7e5	d8c8	1	0	e8e7	win	mate	17	rnbQkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 2	d4 e5 Qxc8+ Ke7 dxe5 Ke6 e4 Bb4+ Ke2 Kxe5 Qd5+ Kf6 Qxc7 b5 Qcd6+ Bxd6 Qxd6#
+w	e7e6	d8c8	1	0	e8e7	win	mate	73	rnbQkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 e6 Qxc8+ Ke7 Qxc7 Na6 Qxb7 Rd8 Qxa6 e5 Qdd3 Ke8 dxe5 Bb4+ Kd1 d6 Bg5 f6 Be3 fxe5 Qab5+ Rd7 Qxd7+ Kxd7 c3 a6 Qxa6 Nf6 cxb4 h6 Nd2 Ke7 Bxh6 gxh6 e3 Rd8 f3 Nd7 Rb1 Rb8 Bb5 Rb6 Qa3 Rc6 Bxc6 Nf6 f4 Kf8 Qa7 exf4 exf4 Ne8 Ngf3 Nf6 Ra1 Nd7 a4 d5 Bxd7 h5 b3 h4 Qb8+ Ke7 Re1+ Kf7 Qe8+ Kg7 Re7+ Kh6 f5 d4 Qg6#
+w	f7f5	d8c8	1	0	e8f7	win	mate	27	rnbQkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq f6 0 2	d4 f5 Qxc8+ Kf7 Qxc7 Na6 Qxb7 Rd8 Qxa6 f4 Bxf4 d6 Qxa7 Kg6 Nd2 d5 e4 h6 c4 dxe4 Nxe4 Kh7 Nf3 e5 Neg5+ Kg6 Qf7#
+w	f7f6	d8c8	1	0	e8f7	draw	repetition	25	rnbQkbnr/ppppp1pp/5p2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 f6 Qxc8+ Kf7 Qxc7 Na6 Qxb7 Rd8 Qxa6 f5 Qxa7 f4 Bxf4 Kf6 Nd2 Kg6 Rb1 Kf6 Ra1 Kg6 Rb1 Kf6 Ra1 Kg6 Rb1
+w	g7g5	d8c8	1	1	-	win	mate	3	rnbQkbnr/pppppp1p/8/6p1/3P4/8/PPP1PPPP/RNBQKBNR w KQkq g6 0 2	d4 g5 Qxc8#
+w	g7g6	d8c8	1	1	-	win	mate	3	rnbQkbnr/pppppp1p/6p1/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 g6 Qxc8#
+w	g8f6	d8c8	1	1	-	win	mate	3	rnbQkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nf6 Qxc8#
+w	g8h6	d8c8	1	1	-	win	mate	3	rnbQkb1r/pppppppp/7n/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nh6 Qxc8#
+w	h7h5	d8c8	1	1	-	win	mate	3	rnbQkbnr/ppppppp1/8/7p/3P4/8/PPP1PPPP/RNBQKBNR w KQkq h6 0 2	d4 h5 Qxc8#
+w	h7h6	d8c8	1	1	-	win	mate	3	rnbQkbnr/ppppppp1/7p/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 h6 Qxc8#

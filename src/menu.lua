@@ -96,12 +96,12 @@ local function home(a)
     end)
     UI.rect(196,666,2,21,c.edge)
     icon(a.prefs.volume==0 and "mute" or "sound",235,676,2,sound and c.gold or c.pale)
-    label("v0.2.6",1245,677,"e5d6ed","right",nil,16)
+    label("v0.2.7",1245,677,"e5d6ed","right",nil,16)
     if preview and r then campaign(a,r) end
 end
 
 local function modes(a)
-    local x,y=UI.dialog(a:t("Novo jogo","New game"),588,502)
+    local x,y=UI.dialog(a:t("Novo jogo","New game"),588,570)
     local choices={
         {"online","Multiplayer",a:t("Encontre alguém no mesmo ante e jogo","Match with someone at your stage"),"globe"},
         {"offline","Offline",a:t("4 antes de 3 partidas contra o Stockfish","4 antes of 3 games against Stockfish"),"tower"},
@@ -116,7 +116,11 @@ local function modes(a)
         label(entry[3],x+123,top+62,c.pale,nil,376,16)
         icon("next",x+526,top+45,2,hot and c.gold or c.edge)
     end
-    button("back",a:t("Voltar","Back"),x+165,y+426,258,48,function() a:back() end)
+    label(a:t("Cada ante tem 3 partidas. Você começa com 3 vidas.",
+        "Each ante has 3 games. You start with 3 lives."),640,y+430,c.gold,"center",530,18)
+    label(a:t("Cada derrota custa 1 vida. Sem vidas, a campanha termina.",
+        "Each loss costs 1 life. At zero, your run ends."),640,y+457,c.pale,"center",536,17)
+    button("back",a:t("Voltar","Back"),x+165,y+493,258,48,function() a:back() end)
 end
 
 local function confirm(a,quit)

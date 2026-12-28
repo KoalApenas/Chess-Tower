@@ -6,6 +6,7 @@ local G=require("src.gambits")
 local Book=require("src.grimoire")
 local closing={compass=true,council=true,ultimatum=true}
 local Actions=require("src.legend_actions")
+local Infection=require("src.infection")
 local Cards=require("src.cards")
 local other = {w="b",b="w"}
 local values = {P=1,N=3,B=3,R=5,Q=9,K=0}
@@ -202,23 +203,22 @@ local function kill(r,sq,cause)
             if e.players[side].flags.goldVirus then gain(r,side,amount) end
         end
         if e.players[enemy].flags.zombie then
-            local zombie=piece(enemy,p)
-            if zombie=="P" and sq:sub(2)=="8" or zombie=="p" and sq:sub(2)=="1" then
-                zombie=piece(enemy,"Q")
-            end
-            b:setPiece(sq,zombie)
+            b:setPiece(sq,Infection.converted(p,sq))
             e.marks[sq]={hp=3,zombie=true}
         end
     end
     b:refresh()
 end
 
-local function damage(r,sq,amount,cause)
+local function damage(r,sq,amount,cause,acting)
     local m=r.effects.marks[sq]
     if m and r.board:piece(sq):upper()~="K" then
         if m.shield then m.shield=nil amount=amount-1 end
         m.hp=m.hp-amount
-        if m.hp<=0 then kill(r,sq,cause) end
+        if m.hp<=0 then
+            if cause=="virus" and Infection.warn(r,sq,acting or r.board.turn) then return end
+            kill(r,sq,cause)
+        end
     end
 end
 
@@ -364,12 +364,12 @@ local function use(r,id,sq,promo,coin,index)
     elseif id=="dose" then
         local cured=false
         for _,mark in pairs(e.marks) do
-            if mark.virus then mark.virus=nil cured=true end
+            if mark.virus then mark.virus,mark.pending=nil,nil cured=true end
         end
         if not cured then return false end
     elseif id=="immunity" or id=="vaccine" then
         m[id]=true
-        if id=="immunity" then m.poison=nil else m.virus=nil end
+        if id=="immunity" then m.poison=nil else m.virus,m.pending=nil,nil end
         if m.home then
             me.permanent[m.home]=me.permanent[m.home] or {}
             me.permanent[m.home][id]=true
@@ -429,6 +429,7 @@ local function endTurn(r,side)
         if e.wormhole.left==0 then e.wormhole=nil end
     end
     e.cavalier,e.hint=nil,nil
+    local due={}
     for _,sq in ipairs(squares) do
         local m=e.marks[sq]
         if m then
@@ -445,7 +446,11 @@ local function endTurn(r,side)
                 if e.players[enemy].flags.goldPoison then gain(r,enemy,2) end
                 m.poison=m.poison-1
             end
-            if m.virus then damage(r,sq,1,"virus") end
+            if m.virus then
+                if m.hp>1 or m.shield then m.pending=nil end
+                if not m.pending then damage(r,sq,1,"virus",side) end
+                if m.pending and team==b.turn then due[#due+1]=sq end
+            end
             if m.ultimatum==e.turn and e.marks[sq]==m then
                 m.ultimatum=nil
                 damage(r,sq,3,"ultimatum")
@@ -456,6 +461,7 @@ local function endTurn(r,side)
     P.finish(r,side,gain,G.give)
     e.turn=e.turn+1
     P.start(r,G.give,Effects.rules)
+    Infection.resolve(r,due,Effects.rules,kill)
     local rules=Effects.rules(r)
     local check=b:inCheck(rules)
     P.check(r,side,check,gain,G.give)

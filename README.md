@@ -1,16 +1,24 @@
-# Chess Tower 0.2.6
+# Chess Tower 0.2.7
 
 Xadrez roguelike em Lua para Windows x64. Sobreviva a 12 partidas, monte um baralho e conquiste a torre com pelo menos uma vida.
 
-**[Baixar Chess Tower v0.2.6 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.6/Chess-Tower-v0.2.6-win64.zip)** · [Mudanças e testes](docs/balanceamento-v0.2.6.md) · [Guia da loja](docs/cards.md#tokens-e-evoluções)
+**[Baixar Chess Tower v0.2.7 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.7/Chess-Tower-v0.2.7-win64.zip)** · [Mudanças e testes](docs/balanceamento-v0.2.7.md) · [Guia da loja](docs/cards.md#tokens-e-evoluções)
+
+## Vírus zombie e Pandemia
+
+Um **Z** marca a peça que pode mudar de lado. O dono conserva a peça com 1 de vida por um turno completo para reagir. Dose temporária e Vacina cancelam a conversão. Remendo dá mais tempo. A conversão só acontece no início de uma vez do defensor, se ainda houver um lance legal.
+
+![Dama marcada após Terremoto e Vírus](docs/conversao-v0.2.7.png)
+
+Gambitos do mesmo pacote são diferentes enquanto houver outra opção da raridade sorteada. Você ainda pode acumular cópias na mão. As descrições agora ocupam o outro painel do inventário para manter as escolhas visíveis.
 
 ## Resposta ao Terremoto e revenda de pacotes
 
-Uma exclamação indica as peças que podem cair com a repetição de um Terremoto. Passe o mouse para ver o risco. O bot agora procura rotas de fuga, e a cópia da Gráfica Clandestina precisa esperar três rodadas para atingir de novo a mesma peça. Terremoto e Martelada usados juntos no mesmo turno deixam pelo menos 1 de vida.
+Uma exclamação indica as peças que podem cair com a repetição de um Terremoto. Passe o mouse para ver o risco. O bot procura rotas de fuga, e a cópia da Gráfica Clandestina precisa esperar três rodadas para atingir de novo a mesma peça. Terremoto e Martelada usados juntos no mesmo turno deixam pelo menos 1 de vida.
 
 Na loja, compare a revenda de cada escolha com o reembolso por pular. A revenda imediata das cartas do mesmo pacote tem como limite o preço pago pelo pacote. Após uma partida, volta a valer o preço individual.
 
-![Duas escolhas com um limite compartilhado](docs/pacote-v0.2.6.png)
+![Duas escolhas com um limite compartilhado](docs/pacote-v0.2.7.png)
 
 ## Tokens e evoluções
 
@@ -18,7 +26,7 @@ Recompre gambitos com **Correio Real**, encontre opções extras no **Fundo Fals
 
 ![Os oito tokens e suas evoluções](docs/tokens-v0.2.5.png)
 
-Veja também as galerias das [dez lendárias da v0.2.4](docs/cartas-v0.2.4.png) e das [69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.6 nos dois clientes e no servidor.
+Veja também as galerias das [dez lendárias da v0.2.4](docs/cartas-v0.2.4.png) e das [69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.7 nos dois clientes e no servidor.
 
 ## Jogar
 
@@ -38,7 +46,7 @@ No projeto, abra **Jogar.cmd**. Na primeira execução, o script baixa [LÖVE 11
 | 3 | 1000 | 1400 | 1800 |
 | 4 | 1800 | 2200 | 2800 |
 
-Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de dificuldade. Abaixo de 1320, o jogo simula erros graduais. No Máximo, a limitação de força fica desligada. A [integração do Stockfish](docs/engine.md) analisa a posição durante a partida. Monitoramento em tempo real libera a barra de avaliação. Cheat e Cara ou coroa liberam sugestões.
+Cada lado tem seu próprio relógio, sem incremento. No modo offline e no treino, o resultado mostra quanto tempo você gastou nas rodadas 1–10, 11–30 e 31 em diante. Uma rodada engloba uma vez de cada cor, incluindo os movimentos extras. Os níveis são alvos de dificuldade. Abaixo de 1320, o jogo simula erros graduais. No Máximo, a limitação de força fica desligada. A [integração do Stockfish](docs/engine.md) analisa a posição durante a partida. Monitoramento em tempo real libera a barra de avaliação. Cheat e Cara ou coroa liberam sugestões.
 
 ## Controles
 
@@ -47,7 +55,7 @@ Cada lado tem seu próprio relógio, sem incremento. Os níveis são alvos de di
 | Mover peça | Clique na peça e no destino ou arraste |
 | Usar gambito | Antes de mover, clique na carta e no alvo ou arraste até a casa. Cartas sem alvo funcionam com um clique |
 | Encerrar turno com lance extra disponível | Clique em Passar ao lado do relógio |
-| Ver detalhes | Passe o mouse sobre a carta para abrir uma descrição ao lado dela. Também funciona em peças com efeito |
+| Ver detalhes | Passe o mouse sobre a carta para ler a descrição no painel da direita. Também funciona em peças com efeito |
 | Comprar ou vender | Clique na carta e confirme no botão abaixo dela ou arraste entre loja e inventário |
 | Reservar uma avulsa | Selecione a carta e clique em Reservar. Clique em Liberar para devolver a vaga aos sorteios |
 | Escolher no pacote | Clique na carta e em Escolher ou arraste para o inventário. É possível vender com o pacote aberto |
@@ -72,7 +80,7 @@ A loja abre entre partidas. Há 67 gambitos, 65 coringas, 16 tokens e 6 pacotes.
 
 ## Salvamento
 
-O jogo alterna duas cópias locais em `%APPDATA%\LOVE\ChessTower`. O modo offline grava lances, efeitos, posição, repetições e a segunda jogada pendente. A loja preserva compras, ofertas e pacotes abertos. O jogo lê campanhas da versão 0.1.1. A partida online continua durante a pausa. Sair de uma partida online em andamento conta como derrota. Cancelar a busca antes do pareamento preserva a campanha.
+O jogo alterna duas cópias locais em `%APPDATA%\LOVE\ChessTower`. O modo offline grava lances, efeitos, posição, repetições, conversões pendentes, tempo gasto por fase e a segunda jogada pendente. A loja preserva compras, ofertas e pacotes abertos. O jogo lê campanhas da versão 0.1.1. A partida online continua durante a pausa. Sair de uma partida online em andamento conta como derrota. Cancelar a busca antes do pareamento preserva a campanha.
 
 Use `--profile Nome` para separar os arquivos de jogadores no mesmo computador. Use letras sem acentos e números para o identificador. O nome exibido pode ter acentos.
 
@@ -82,10 +90,10 @@ No PowerShell, a partir da raiz do projeto, prepare os executáveis e rode as su
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
-.\lab\run.ps1 -Name regras -Suite calibration,chess,run,coverage,card_art,matches,net,engine,danger,impact,response_net,resale,tokens
+.\lab\run.ps1 -Name regras -Suite calibration,chess,run,coverage,card_art,matches,net,engine,danger,impact,response_net,resale,tokens,infection
 ```
 
-O [laboratório privado](https://github.com/KoalApenas/Chess-Tower/tree/v0.2.6/lab) roda sem som em uma área de trabalho separada. A verificação de interface usa um perfil temporário. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas e as galerias das cartas em `build/lab/tela/captures`.
+O [laboratório privado](https://github.com/KoalApenas/Chess-Tower/tree/v0.2.7/lab) roda sem som em uma área de trabalho separada. A verificação de interface usa um perfil temporário. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas e as galerias das cartas em `build/lab/tela/captures`.
 
 ```powershell
 .\lab\run.ps1 -Name tela -Visual
@@ -97,7 +105,7 @@ Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1
 ```
 
-Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.6` ao comando para gerar a pasta `dist\Chess Tower v0.2.6` em paralelo.
+Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.7` ao comando para gerar a pasta `dist\Chess Tower v0.2.7` em paralelo.
 
 ## Nitidez da interface
 

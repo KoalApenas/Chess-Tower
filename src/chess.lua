@@ -588,7 +588,11 @@ local function notation(self, moves, from, to, promo, info)
     local origin = name[from]
     local prefix = k
     if k == "P" then
-        prefix = capture and origin:sub(1, 1) or ""
+        if info.special=="phalanx" and not capture then
+            prefix = origin.."→"
+        else
+            prefix = capture and origin:sub(1, 1) or ""
+        end
     else
         local ambiguous, sameFile, sameRank = false, false, false
         for _, move in ipairs(moves) do

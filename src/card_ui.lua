@@ -382,10 +382,19 @@ local function details(a,b,card)
     local function add(s,tint)
         lines[#lines+1]={s,tint or c.mint}
     end
-    if damageCards[b.id] then
+    if b.id=="virus" or b.id=="pandemic" or b.id=="strongVirus" or b.id=="zombie" then
+        add(a:t("Vírus   ·   3 de vida inicial, −1 por turno.","Virus   ·   3 starting HP, −1 each turn."),c.amber)
+        add(a:t("Dose temporária cura. Vacina também protege.","Temporary dose cures. Vaccine also protects."))
+    elseif b.id=="poison" or b.id=="antidote" or b.id=="immunity" then
+        add(a:t("Veneno   ·   Antídoto interrompe a contagem.","Poison   ·   Antidote stops the countdown."))
+        add(a:t("Contra vírus, use Dose temporária ou Vacina.","Use Temporary dose or Vaccine against viruses."),c.amber)
+    elseif b.id=="vaccine" or b.id=="dose" then
+        add(a:t("A cura cancela a conversão por Vírus zombie.","Curing cancels a pending Zombie virus conversion."))
+        add(a:t("Contra veneno, use Antídoto.","Use Antidote against poison."),c.amber)
+    elseif damageCards[b.id] then
         add(a:t("Cada peça começa com 3 de vida.","Pieces start with 3 HP."),c.amber)
         add(a:t("Ao chegar a 0, ela cai.","At 0 HP, the piece falls."),c.amber)
-    elseif b.id=="goldR" then
+    elseif b.id=="goldR" or b.id=="rookMan" then
         if a.screen=="battle" then
             local rook=r.side=="w" and "r" or "R"
             local n=0
@@ -401,7 +410,7 @@ local function details(a,b,card)
             add(a:t("Com EvilRookMan, restam 0.","With EvilRookMan, 0 remain."),c.amber)
         end
     elseif b.id=="evilRook" and a.screen~="battle" then
-        add(a:t("Torres de ouro   ·   0 alvos iniciais","Golden rooks   ·   0 starting targets"),c.pink)
+        add(a:t("RookMan e Torres de ouro   ·   0 alvos iniciais","RookMan and Golden rooks   ·   0 starting targets"),c.pink)
         add(a:t("A remoção não conta como captura.","Removing a rook is not a capture."),c.amber)
     elseif b.id=="doubleGold" then
         local n=0
@@ -449,30 +458,27 @@ local function details(a,b,card)
     return lines
 end
 
--- Anchor to the card slot, so the panel stays steady while the illustration
--- tilts. Mirror the whole tip near the right edge, never over the selected card.
+-- Reuse the other inventory row as a reading panel. Leave the offer,
+-- its alternatives, the matching inventory and the exchange controls visible.
 local function tooltip(a,b)
     local card=Cards[b.id]
-    local w=322
+    local battle=a.screen=="battle"
+    local family=card.family or card.group
+    local x,y,w,h=704,family=="gambits" and 419 or 120,530,279
+    if battle then y,h=22,296 end
+    -- A pinned description must yield to mouse input over the covered row.
+    if not a.cardUI.hot and not UI.keys and UI.contains(x,y,w,h) then return end
     local lines,line={},""
     for word in description(a,b,card):gmatch("%S+") do
         local joined=line=="" and word or line.." "..word
-        if line~="" and UI.measure(joined,18,nil,true)>w-36 then
+        if line~="" and UI.measure(joined,20,nil,true)>w-56 then
             lines[#lines+1],line=line,word
         else line=joined end
     end
     lines[#lines+1]=line
     local extra=details(a,b,card)
-    local body=math.max(157,103+#lines*23)
-    local h=body+(#extra>0 and 17+#extra*23 or 0)
-    local gap=math.max(b.w/2+18,(b.captionWidth or 0)/2+10)
-    if b.group=="offers" and a.cardUI.selection==b.key then gap=116 end
-    local right=b.x+gap+w<=1266
-    local x=right and b.x+gap or b.x-gap-w
-    local bottom=704
-    if b.group=="token" or b.group=="packs" or b.group=="mail" then bottom=565 end
-    if a.screen=="battle" and x<660 then bottom=648 end -- Keep the active clock visible.
-    local y=math.min(bottom-h,math.max(10,b.y-b.h/2-23))
+    local step=math.min(27,math.floor((h-104)/(#lines+#extra)))
+    local body=h-(#extra>0 and 20+#extra*step or 0)
     local mid=x+w/2
     local rank,tint=rarity(a,b.id)
     if card.kind=="token" then
@@ -482,23 +488,18 @@ local function tooltip(a,b)
     if b.group=="offers" or b.group=="mail" then rank=rank.."  /  $"..a.cardUI.run:offerPrice(b.group,b.i) end
     a.cardUI.tooltip={key=b.key,x=x,y=y,w=w,h=h}
     UI.panel(x,y,w,h,"16132e",tint)
-    for i=0,3 do
-        local dx=right and x-2-i*2 or x+w-1+i*2
-        local dy=math.min(y+h-18,math.max(y+18,b.y-6))
-        UI.rect(dx,dy-8+i*2,3,16-4*i,tint)
-    end
-    text(name(a,b.id),mid,y+25,32,c.white,"center",w-28)
-    label(kind(a,b.id).."  /  "..rank,mid,y+53,tint,"center",w-26,16)
+    text(name(a,b.id),mid,y+25,38,c.white,"center",w-48)
+    label(kind(a,b.id).."  /  "..rank,mid,y+55,tint,"center",w-48,18)
     UI.rect(x+19,y+72,w-38,2,"40395b")
     UI.rect(mid-7,y+71,14,4,tint)
     local cy=y+73+(body-73)/2-1
     for i,v in ipairs(lines) do
-        label(v,mid,cy+(i-(#lines+1)/2)*23,c.pale,"center",w-34,18)
+        label(v,mid,cy+(i-(#lines+1)/2)*step,c.pale,"center",w-50,math.min(20,step-1))
     end
     if #extra>0 then
         UI.rect(x+19,y+body-2,w-38,2,"40395b")
         for i,row in ipairs(extra) do
-            label(row[1],mid,y+body-4+i*23,row[2],"center",w-34,17)
+            label(row[1],mid,y+body-4+i*step,row[2],"center",w-50,math.min(19,step-1))
         end
     end
 end

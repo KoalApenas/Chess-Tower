@@ -32,7 +32,8 @@ gambit("hammer",1,"Martelada","Hammer blow",
     "Cause 1 de dano, exceto em reis. Junto com Terremoto no mesmo turno, deixa pelo menos 1 de vida.",
     "Deal 1 damage, except to kings. Combining this with Earthquake in one turn leaves at least 1 HP.")
 gambit("antidote",1,"Antídoto","Antidote",
-    "Remova o veneno de uma peça sua.", "Cure one of your poisoned pieces.")
+    "Remova o veneno atual de uma peça sua. Ela pode ser envenenada de novo.",
+    "Clear the current poison on one of your pieces. It can be poisoned again.")
 gambit("pawnLeap",2,"Gambito do peão","Pawn gambit",
     "Neste turno, um peão seu só se move e captura como cavalo.",
     "This turn, one of your pawns moves and captures only as a knight.")
@@ -47,11 +48,11 @@ gambit("yang",2,"Yang","Yang",
     "Neste turno, um cavalo seu pode andar e capturar como peão.",
     "This turn, one of your knights can move and capture like a pawn.")
 gambit("poison",2,"Veneno","Poison",
-    "Envenene uma peça. Ela cai em 4 turnos. Reis são imunes.",
-    "Poison a piece. It falls after 4 turns. Kings are immune.")
+    "Envenene uma peça. Ela cai em 4 turnos, mesmo com vida cheia. Reis são imunes.",
+    "Poison a piece. It falls in 4 turns, even at full HP. Kings are immune.")
 gambit("vaccine",2,"Vacina","Vaccine",
-    "Dê imunidade ao vírus a uma peça sua até o fim da campanha.",
-    "Make one of your pieces immune to viruses for the rest of the run.")
+    "Cure o vírus de uma peça sua e dê imunidade ao vírus até o fim da campanha.",
+    "Cure a virus on one of your pieces and grant virus immunity for the rest of the run.")
 gambit("midas",2,"Toque de Midas","Midas touch",
     "Doure uma peça sua. Ela rende o valor de cada peça que capturar nesta partida.",
     "Turn one of your pieces gold. It earns the value of each piece it takes this match.")
@@ -73,14 +74,14 @@ gambit("quake",3,"Terremoto","Earthquake",
     "Cause 2 de dano em 3 × 3, inclusive a aliados. Reis são imunes. Repetir com Terremoto ou Pandemia exige 2 rodadas, ou 3 com a cópia da Gráfica.",
     "Deal 2 damage in a 3 × 3 area, including allies. Kings are immune. Wait 2 rounds to hit again with Earthquake or Pandemic, or 3 with a Press copy.")
 gambit("virus",3,"Vírus","Virus",
-    "Infecte uma peça. Ela perde 1 de vida por turno. Reis são imunes.",
-    "Infect a piece. It loses 1 HP per turn. Kings are immune.")
+    "Infecte uma peça. Ela perde 1 de vida no fim de cada turno. Reis são imunes.",
+    "Infect a piece. It loses 1 HP at the end of every turn. Kings are immune.")
 gambit("immunity",3,"Antídoto poderoso","Potent antidote",
-    "Dê imunidade ao veneno a uma peça sua até o fim da campanha.",
-    "Make one of your pieces immune to poison for the rest of the run.")
+    "Cure o veneno de uma peça sua e dê imunidade ao veneno até o fim da campanha.",
+    "Cure poison on one of your pieces and grant poison immunity for the rest of the run.")
 gambit("dose",3,"Dose temporária","Temporary dose",
-    "Cure o vírus em todas as peças, sem dar imunidade.",
-    "Cure every infected piece without granting immunity.")
+    "Cure o vírus de todas as peças. Elas podem ser infectadas de novo imediatamente.",
+    "Cure the virus on every piece. They can be infected again immediately.")
 gambit("promote",4,"Promoção forçada","Forced promotion",
     "Promova um peão seu. Escolha dama, torre, bispo ou cavalo.",
     "Promote your pawn to a queen, rook, bishop or knight.")
@@ -158,8 +159,8 @@ joker("extraPawn",4,"Turno adicional","Extra turn",
 joker("emperor",4,"Imperador","Emperor",
     "Seu rei também pode se mover como dama.", "Your king can also move like a queen.")
 joker("zombie",4,"Vírus zombie","Zombie virus",
-    "Peças rivais mortas pelo vírus passam para o seu lado.",
-    "Enemy pieces killed by a virus join your side.")
+    "O dano fatal do vírus marca a peça rival com 1 de vida. O rival tem um turno para reagir antes de ela mudar de lado.",
+    "Lethal virus damage marks an enemy piece at 1 HP. The opponent gets a full turn to respond before it switches sides.")
 joker("valuable",4,"Peças valiosas","Valuable pieces",
     "Todas as suas peças passam a valer $9.", "All of your pieces are worth $9.")
 

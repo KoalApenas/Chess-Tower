@@ -225,7 +225,7 @@ local function repeatedDraws()
         end
     end
     love.math.setRandomState(state)
-    assert(duplicatePack and duplicateOffer and soldAgain)
+    assert(not duplicatePack and duplicateOffer and soldAgain)
 end
 
 local function protection()
@@ -471,6 +471,7 @@ return function()
     salesInPack()
     legacyOffers()
     repeatedDraws()
+    require("tests.pack_variety")()
     protection()
     shopJokers()
     rewardsFromBoard()

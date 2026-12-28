@@ -77,7 +77,16 @@ local function drawToken(r)
     end
 end
 
-local function pick(list)
+local function pick(list,seen)
+    -- Keep the rolled rarity and the number of random draws. Only repeat
+    -- a gambit if this pack has already shown every eligible card in it.
+    if seen and #seen>0 then
+        local fresh={}
+        for _,id in ipairs(list) do
+            if not indexOf(seen,id) then fresh[#fresh+1]=id end
+        end
+        if #fresh>0 then list=fresh end
+    end
     return list[love.math.random(#list)]
 end
 
@@ -118,7 +127,8 @@ local function deal(r,group,seen,inPack,guaranteed)
             table.insert(pool[Cards[id].rarity],id)
         end
     end
-    if guaranteed and #pool[4]>0 then return pick(pool[4]) end
+    local avoid=inPack and group=="gambits" and seen
+    if guaranteed and #pool[4]>0 then return pick(pool[4],avoid) end
     -- A player may own an entire rarity tier. Draw only from unlocked slots.
     local weights,total = r:odds(inPack),0
     for rarity,list in ipairs(pool) do
@@ -128,7 +138,7 @@ local function deal(r,group,seen,inPack,guaranteed)
     for rarity,list in ipairs(pool) do
         if #list>0 then
             roll=roll-weights[rarity]
-            if roll<=0 then return pick(list) end
+            if roll<=0 then return pick(list,avoid) end
         end
     end
 end
@@ -421,6 +431,9 @@ function Shop:take(i)
     local p=self.pack
     local id=p.choices[i]
     p.choices[i],p.remaining=false,p.remaining-1
+    -- A large pack can still exchange a common after the first pick,
+    -- even if that pick has already been sold and the game reloaded.
+    if p.light and p.remaining>0 then p.firstPick=id end
     self:add(id,choiceCost(self,id))
     -- Each purchase gets one shared balance. The picker keeps its index
     -- even if the first card is sold before the second one is chosen.
@@ -459,7 +472,11 @@ function Shop:replaceChoice(i)
     local p=self.pack
     local id=p and p.choices[i]
     if self.phase~="shop" or not id or not p.light or Cards[id].rarity~=1 then return false,"invalid" end
-    local choices=specific(self,"gambits",1,p.choices,1)
+    local seen={p.firstPick}
+    for _,choice in ipairs(p.choices) do
+        if choice then seen[#seen+1]=choice end
+    end
+    local choices=specific(self,"gambits",1,seen,1)
     if not choices then return false,"invalid" end
     p.choices[i],p.light=choices[1],nil
     return true

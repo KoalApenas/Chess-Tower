@@ -2,7 +2,7 @@ local utf8 = require("utf8")
 local Cards = require("src.cards")
 
 -- Both peers must enforce the same extra-move and payout rules.
-local Wire = {version=7}
+local Wire = {version=8}
 
 -- A fixed, bounded alphabet keeps a full build and UTF-8 name in one frame.
 local letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_~!@#$%^&*"

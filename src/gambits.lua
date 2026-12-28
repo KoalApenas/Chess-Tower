@@ -225,6 +225,7 @@ function G.apply(r,id,sq,choice,damage,rules)
         if not G.canArm(r,id,sq,rules) then return false end
         m.maneuver=id
     elseif id=="G09" then
+        m.pending=nil
         if m.hp<3 then m.hp=m.hp+1 else m.shield=true end
     elseif id=="G10" then m.noDouble=true
     elseif id=="G11" then m.smoke=true

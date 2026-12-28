@@ -1,0 +1,395 @@
+[iniciante026]
+ESCOLHA	e2e4
+ESCOLHA	d2d4
+ESCOLHA	e4d5
+ESCOLHA	f1b5
+ESCOLHA	d1h5
+ESCOLHA	b5d7
+ESCOLHA	h5f3
+ESCOLHA	auto
+CLOCK 103.00s / 1.032s = 99.77x
+FIM	1	win	mate	saldo	9	ganhos	5	vidas	3
+SAN	e4 f6 d4 d5 exd5 a5 Bb5+ Bd7 Qh5+ g6 Bxd7+ Qxd7 Qf3 h5 Nc3 Ra7 Nge2 Qd8 O-O h4 Nb5 c6 Nxa7 Nd7 dxc6 Kf7 cxd7 a4 Qxb7 Qb6 Qxb6 Bg7 d8=Q g5 Be3 Bf8 d5 Rh6 f4 h3 fxg5 Rg6 gxf6 Rg3 hxg3 h2+ Kxh2 e5 dxe6+ Kg6 Qxf8 Kh5 Qxg8 a3 Rf5#
+ESCOLHA	offers 1
+ESCOLHA	packs 2
+ESCOLHA	take 2
+ESCOLHA	next
+ESCOLHA	d2d4
+ESCOLHA	e2e4
+ESCOLHA	g1f3
+ESCOLHA	f1d3
+ESCOLHA	auto 4
+ESCOLHA	d6e7
+ESCOLHA	e7d8
+ESCOLHA	d8a5
+ESCOLHA	auto
+CLOCK 98.00s / 0.982s = 99.79x
+FIM	2	win	mate	saldo	13	ganhos	6	vidas	3
+SAN	d4 b5 e4 b4 Nf3 Bb7 Bd3 a6 Bf4 c5 dxc5 e6 Bd6 Be7 O-O Nc6 Bxe7 b3 Bxd8 Na5 Bxa5 Nf6 e5 Nd5 cxb3 g5 Nxg5 d6 exd6 f6 Nxe6 Bc6 Nc7+ Kf8 Nxa8 Nc7 Nxc7 Be4 Bxe4 h5 Nxa6 h4 d7 Kf7 d8=Q Rxd8 Qxd8 Kg7 Nc3 f5 Bxf5 Kh6 Qxh4+ Kg7 Qh7+ Kf8 c6 Ke8 c7 Kf8 c8=Q#
+ESCOLHA	offers 2
+ESCOLHA	packs 2
+ESCOLHA	take 1
+ESCOLHA	next
+ESCOLHA	e2e4
+ESCOLHA	e4e5
+ESCOLHA	d2d4
+ESCOLHA	d4d5
+ESCOLHA	auto 5
+ESCOLHA	f4h6
+ESCOLHA	d3e3
+ESCOLHA	auto
+CLOCK 77.00s / 2.025s = 38.03x
+FIM	3	win	mate	saldo	17	ganhos	8	vidas	3
+SAN	e4 e5 Nh6 d4 d5 g6 Nc3 Bg7 Nf3 O-O Bf4 Nf5 Bd3 Na6 O-O Bh6 Bxh6 Nxh6 Be3 Qe8 Bxh6 d6 Bxf8 dxe5 Bh6 f5 Nxe5 Bd7 Nxd7 Qxd7 a4 a5 Nc5 b4 bxc5 Qb5 Nxb5 Rb8 Nxc7 a6 d6 dxe7 f4 e8=Q+ Rxe8 Nxe8 Kf7 Qd7+ Kg8 Qg7#
+ESCOLHA	token
+ESCOLHA	offers 1
+ESCOLHA	packs 1
+ESCOLHA	take 4
+ESCOLHA	next
+ESCOLHA	use 1 d8
+ESCOLHA	e2e4
+ESCOLHA	e4e5
+ESCOLHA	d2d4
+ESCOLHA	d4d5
+ESCOLHA	e5e6
+ESCOLHA	e6f7
+ESCOLHA	d1h5
+ESCOLHA	h5f3
+ESCOLHA	auto 5
+ESCOLHA	e2d4
+ESCOLHA	d4e6
+ESCOLHA	e6d8
+ESCOLHA	auto
+CLOCK 165.00s / 4.798s = 34.39x
+FIM	4	win	mate	saldo	17	ganhos	6	vidas	3
+SAN	e4 e5 Nc6 d4 d5 Nb8 e6 exf7+ Kxf7 Qh5+ g6 Qf3+ Nf6 Be3 Ke8 Bd3 d6 Ne2 a6 O-O Bg7 Nbc3 Nbd7 Nd4 Ne5 Ne6 Nxf3+ gxf3 f4 Bd7 Nxd8 Rxd8 Rae1 Ng8 a4 a5 Kf7 h4 h5 Rc8 hxg6+ hxg6 Re2 Bxc3 bxc3 c4 Bf5 Bd4 Rh3 Bxf5 gxf5 Re3 Rh4 Rf3 Kg6 c5 cxd6 Rg4+ Rg3 Rxg3+ fxg3 g4 cxd6 gxf5+ Kxf5 Bd3+ Kg4 f5 f6 e5 dxe6 e7 Nxe7 fxe7 e8=Q Kh3 Qxc8+ Kh4 Qxb7 Kg4 Qxa6 Kh3 Qxd6 Kh4 Kg2 Kg4 Rf4+ Kg5 Kg3 Kh5 Rf5#
+ESCOLHA	offers 1
+ESCOLHA	packs 1
+ESCOLHA	take 4
+ESCOLHA	next
+ESCOLHA	e2e4
+ESCOLHA	e4e5
+ESCOLHA	auto
+CLOCK 64.00s / 4.518s = 14.17x
+FIM	5	win	mate	saldo	10	ganhos	6	vidas	3
+SAN	e4 e5 Nc6 Nf3 a6 Nc3 e6 d4 d5 exd5 Nxd5 Nge7 Bf4 Nxd5 Qxd5 d6 O-O-O Be6 Qe4 f5 exf6 fxg7 Kf7 gxh8=Q+ Ke8 Qxe6+ Ne7 Qhf7#
+ESCOLHA	packs 1
+ESCOLHA	take 2
+ESCOLHA	take 4
+ESCOLHA	next
+ESCOLHA	use 2 g1
+ESCOLHA	g1f4
+ESCOLHA	auto
+CLOCK 112.00s / 11.735s = 9.54x
+FIM	6	loss	mate	saldo	9	ganhos	4	vidas	2
+SAN	Nf4 a5 Nc3 e5 Nd3 b6 Nxe5 d6 Nc4 d5 Ne3 d4 Ne4 Bb7 d3 dxe3 Bxe3 a4 Bg5 Be7 Bxe7 Nxe7 Bg1 f5 Ng5 h6 Nf3 Nbc6 d4 d5 Nxd5 c4 cxd5 Nb8 e4 exf5 O-O d6 dxc7 Re8+ Kf1 Qxd1+ Rxd1 Ba6+ Rd3 Bxd3#
+ESCOLHA	fim
+LAB OK
+[perito026]
+GAME interest #01 elo=100 win mate plies=31 clocks=552/555 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME interest #02 elo=300 win mate plies=29 clocks=255/258 start=5 gain=0 payout=6 interest=1 end=11 lives=3
+GAME interest #03 elo=500 win mate plies=47 clocks=48/51 start=11 gain=10 payout=11 interest=5 end=32 lives=3
+GAME interest #04 elo=500 win mate plies=11 clocks=582/585 start=22 gain=0 payout=9 interest=5 end=31 lives=3
+GAME interest #05 elo=750 win mate plies=49 clocks=225/228 start=23 gain=5 payout=10 interest=5 end=38 lives=3
+GAME interest #06 elo=1000 win mate plies=59 clocks=41/33 start=30 gain=5 payout=11 interest=5 end=46 lives=3
+GAME interest #07 elo=1000 win mate plies=37 clocks=541/546 start=27 gain=0 payout=9 interest=5 end=36 lives=3
+GAME interest #08 elo=1400 win mate plies=39 clocks=239/243 start=23 gain=5 payout=10 interest=5 end=38 lives=3
+GAME interest #09 elo=1800 loss time plies=78 clocks=0/3 start=25 gain=10 payout=8 interest=5 end=43 lives=2
+GAME interest #10 elo=1800 win mate plies=55 clocks=514/519 start=24 gain=13 payout=9 interest=5 end=46 lives=2
+GAME interest #11 elo=2200 win mate plies=63 clocks=201/207 start=25 gain=16 payout=10 interest=5 end=51 lives=2
+GAME interest #12 elo=2800 win mate plies=63 clocks=23/27 start=26 gain=9 payout=11 interest=5 end=46 lives=2
+END interest won wins=11 draws=0 losses=1 interest=52 cash=46
+GAME tempo #01 elo=100 win mate plies=49 clocks=525/528 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #02 elo=300 win mate plies=33 clocks=249/252 start=1 gain=0 payout=5 interest=0 end=6 lives=3
+GAME tempo #03 elo=500 win mate plies=65 clocks=21/24 start=2 gain=0 payout=6 interest=0 end=8 lives=3
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+GAME tempo #04 elo=500 win mate plies=35 clocks=545/549 start=0 gain=0 payout=4 interest=0 end=4 lives=3
+GAME tempo #05 elo=750 win mate plies=49 clocks=225/228 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+GAME tempo #06 elo=1000 win mate plies=37 clocks=65/66 start=0 gain=0 payout=6 interest=0 end=6 lives=3
+GAME tempo #07 elo=1000 win mate plies=73 clocks=489/492 start=2 gain=0 payout=4 interest=0 end=6 lives=3
+GAME tempo #08 elo=1400 draw repetition plies=76 clocks=185/186 start=0 gain=0 payout=3 interest=0 end=3 lives=3
+GAME tempo #09 elo=1800 loss time plies=78 clocks=0/3 start=3 gain=0 payout=3 interest=0 end=6 lives=2
+GAME tempo #10 elo=1800 win mate plies=69 clocks=495/498 start=2 gain=0 payout=4 interest=0 end=6 lives=2
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+GAME tempo #11 elo=2200 win mate plies=115 clocks=125/129 start=2 gain=0 payout=5 interest=0 end=7 lives=2
+GAME tempo #12 elo=2800 win time plies=79 clocks=239/0 start=1 gain=0 payout=5 interest=0 end=6 lives=2
+END tempo won wins=10 draws=1 losses=1 interest=2 cash=6
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:39->39:31 fen=r3kbnr/p3pppp/8/q1p5/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4
+GAME press #01 elo=1800 win mate plies=51 clocks=520/525 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+ REBUY quake $5
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:39->39:31 fen=r3kbnr/p3pppp/8/q1p5/4P3/5N2/PPPPBPPP/RNBQK2R w KQkq - 0 4
+GAME press #02 elo=2200 win mate plies=57 clocks=211/216 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+END press shop wins=2 draws=0 losses=0 interest=2 cash=10
+CLOCK 4307.00s / 43.087s = 99.96x
+LAB OK
+[perito4k026]
+GAME interest #01 elo=100 win mate plies=65 clocks=501/504 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME interest #02 elo=300 win mate plies=15 clocks=276/279 start=9 gain=0 payout=7 interest=2 end=16 lives=3
+GAME interest #03 elo=500 win mate plies=15 clocks=96/99 start=16 gain=0 payout=10 interest=4 end=26 lives=3
+GAME interest #04 elo=500 win mate plies=41 clocks=537/540 start=22 gain=1 payout=9 interest=5 end=32 lives=3
+GAME interest #05 elo=750 win mate plies=39 clocks=240/243 start=14 gain=3 payout=9 interest=4 end=26 lives=3
+GAME interest #06 elo=1000 win mate plies=33 clocks=69/72 start=20 gain=6 payout=11 interest=5 end=37 lives=3
+GAME interest #07 elo=1000 win mate plies=55 clocks=556/519 start=23 gain=11 payout=9 interest=5 end=43 lives=3
+GAME interest #08 elo=1400 draw repetition plies=71 clocks=192/195 start=29 gain=9 payout=8 interest=5 end=46 lives=3
+GAME interest #09 elo=1800 loss time plies=78 clocks=0/3 start=28 gain=21 payout=8 interest=5 end=57 lives=2
+GAME interest #10 elo=1800 win mate plies=71 clocks=492/495 start=29 gain=21 payout=9 interest=5 end=59 lives=2
+GAME interest #11 elo=2200 win mate plies=51 clocks=222/225 start=35 gain=16 payout=10 interest=5 end=61 lives=2
+GAME interest #12 elo=2800 win mate plies=43 clocks=52/57 start=33 gain=9 payout=11 interest=5 end=53 lives=2
+END interest won wins=10 draws=1 losses=1 interest=51 cash=53
+GAME tempo #01 elo=100 win mate plies=41 clocks=537/540 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #02 elo=300 win mate plies=47 clocks=227/231 start=1 gain=0 payout=5 interest=0 end=6 lives=3
+GAME tempo #03 elo=500 win mate plies=43 clocks=54/57 start=2 gain=0 payout=6 interest=0 end=8 lives=3
+GAME tempo #04 elo=500 win mate plies=55 clocks=515/519 start=4 gain=4 payout=6 interest=2 end=14 lives=3
+GAME tempo #05 elo=750 win mate plies=53 clocks=218/222 start=2 gain=0 payout=5 interest=0 end=7 lives=3
+GAME tempo #06 elo=1000 win mate plies=71 clocks=131/15 start=3 gain=0 payout=6 interest=0 end=9 lives=3
+GAME tempo #07 elo=1000 win mate plies=57 clocks=513/516 start=1 gain=0 payout=4 interest=0 end=5 lives=3
+GAME tempo #08 elo=1400 win mate plies=61 clocks=207/210 start=1 gain=5 payout=6 interest=1 end=12 lives=3
+GAME tempo #09 elo=1800 win mate plies=7 clocks=105/111 start=0 gain=0 payout=6 interest=0 end=6 lives=3
+GAME tempo #10 elo=1800 win mate plies=21 clocks=566/570 start=2 gain=0 payout=4 interest=0 end=6 lives=3
+GAME tempo #11 elo=2200 win mate plies=57 clocks=212/216 start=2 gain=8 payout=7 interest=2 end=17 lives=3
+GAME tempo #12 elo=2800 win mate plies=63 clocks=24/27 start=9 gain=5 payout=9 interest=3 end=23 lives=3
+END tempo won wins=12 draws=0 losses=0 interest=9 cash=23
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:39->39:31 fen=r3kbnr/p3pppp/8/q1p5/4P3/5N2/PPPPBPPP/RNBQK2R w KQkq - 0 4
+GAME press #01 elo=1800 win mate plies=59 clocks=508/513 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+ REBUY quake $5
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:39->39:31 fen=r3kbnr/p3pppp/8/q1p5/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4
+GAME press #02 elo=2200 win mate plies=39 clocks=238/243 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+END press shop wins=2 draws=0 losses=0 interest=2 cash=10
+CLOCK 3771.00s / 229.100s = 16.46x
+LAB OK
+[colecao026]
+SAN	e4 g6 Bc4 a5 Qh5 gxh5 Bxf7+ Kxf7 g4 Bg7 gxh5 Nc6 h4 Nb4 e5 Rb8 h6 Nd5 hxg7 Qe8 gxh8=Q Nb6 Qxg8+ Qxg8 e6+ Ke8 exd7+ Nxd7 d3 Qg2 Bg5 b6 Bxe7 Qxh1 Bd8 Qc6 Bxc7 Qh1 Bxb8 Nxb8 f4 Qxg1+ Ke2 Bf5 Nd2 Ke7 Rxg1 Bc8 Rg7+ Kd8 Rxh7 Be6 Rc7 Bh3 Re7 Bf1+ Nxf1 Kxe7 c4 Nd7 f5 Kf7 h5 Nf8 h6 Ng6 fxg6+ Ke6 Ne3 a4 Nf5 Kxf5 h7 a3 h8=Q Kg4 bxa3 Kf4 d4 b5 cxb5 Kf5 d5 Kg4 Qg7 Kh4 Qh7+ Kg5 Qg7 Kf5 Qe5+ Kxe5 g7 Ke4 g8=Q Kf5 Qg5+ Kxg5 b6 Kf6 d6 Kf7 b7 Kg8 b8=Q+ Kg7 Qf8+ Kxf8 d7 Kf7 d8=Q Kg7 Qe7+ Kg6 Qg7+ Kh5 Qg6+ Kxg6 a4 Kf6 Kf2 Ke5 a5 Kd6 a6 Ke7 a7 Ke8 a8=Q+ Kf7 Qe8+ Kxe8 a4 Ke7 a5 Kd8 a6 Kd7 a7 Kc7 a8=Q Kb6 Qa6+ Kc7 Qb7+ Kd8 Qc8+ Kxc8
+END	73500	pacotes	1	100	draw	material	148	3	4	0	3	1	7	378	452
+SAN	e4 c5 Bc4 a5 Qh5 Qb6 Qxf7+ Kd8 Qxg8 Qh6 Qxh8 Qg5 Qxf8+ Kc7 Qxc8+ Kxc8 Nc3 h5 Nb5 Qxg2 Nd6+ exd6 Be6 a4 Bxd7+ Kd8 Bxa4 Nc6 Bxc6 c4 Bxb7 Qg4 Bxa8 Qg2 e5 h4 Bxg2 c3 exd6 h3 bxc3 g6 Bxh3 g5 Bc8 g4 Bxg4 Ke8 Be6 Kd8 Bd7 Kxd7 d4 Kd8 d7 Kxd7 d5 Kc8 Bd2 Kb8 a4 Kc8 d6 Kd8 c4 Ke8 d7+ Kxd7 Rd1 Kc8 c5 Kd7 c4 Kc8 c6 Kb8 c7+ Kc8 Bb4 Kxc7 Rd8 Kb7 Rb8+ Ka7 Ba5 Ka6 Bb6
+END	73500	pacotes	2	300	draw	stalemate	87	3	1	0	3	0	4	228	214
+SAN	e4 c6 Bc4 d5 Qh5 dxc4 Qxf7+ Kxf7 f4 Bh3 Nxh3 Ke8 e5 c5 e6 g6 Ng5 Qc8 Nxh7 Nh6 Nxf8 Kxf8 g3 Qxe6+ Kf1 Rh7 f5 Qe4 fxg6 Qf3+ Ke1 Nd7 gxh7 Qe4+ Kf2 b5 h8=Q+ Ng8 Qxg8+ Kxg8 h4 Rd8 g4 Rf8+ Kg1 Rf1+ Kxf1 e6 Rh3 Qxc2 g5 Qxc1+ Kg2 Qd1 g6 Nf6 Rf3 Qg1+ Kxg1 Kg7 Rxf6 Kxf6 g7 Kxg7 d4 c3 Nxc3 cxd4 Nxb5 a6 Nxd4 Kh6 Nxe6 Kh7 h5 Kh8 h6 a5 h7 a4 Ng5 Kg7 h8=Q+ Kxh8 Ne6 Kh7 Ng7 a3 bxa3 Kg8 Nf5 Kf8 Ng7 Kxg7 Rf1 Kh8 Rf6 Kh7 Rg6 Kxg6 a4 Kg7 a5 Kf7 a4 Kf8 a6 Kf7 a5 Kf8 a7 Kg7 a8=Q Kf7 Qe8+ Kg7 Qd7+ Kf8
+END	73500	pacotes	3	500	draw	time	118	3	0	5	5	1	10	0	2
+SAN	e4 e6 Bc4 f6 Qh5+ g6 Qxg6+ hxg6 Bxe6 Bc5 Bxg8 d6 Be6 Bxe6 e5 d5 exf6 Qxf6 g4 Bd6 Ne2 Bxg4 Nd4 b6 Nc6 Qe6+ Ne5 Bxe5 b4 Bf4+ Kf1 Bh6 f3 Qf6 d3 Qxf3+ Ke1 Qe2#
+END	73500	pacotes	4	500	loss	mate	38	2	0	0	1	0	1	603	562
+SAN	e4 g6 Bc4 b6 Qh5 Nh6 Qxh6 Bxh6 Bxf7+ Kxf7 f4 Qf8 f5 c5 fxg6+ Kg8 gxh7+ Kg7 Nf3 e5 Nxe5 Qf7 Nxf7 Kxf7 d4 Bb7 Bxh6 Bxe4 dxc5 Na6 cxb6 Bxg2 bxa7 Rae8+ Be3 Bxh1 a8=Q Bxa8 h4 Rxe3+ Kd1 Rhe8 h8=Q Rd3+ cxd3 Nc7 Qxe8+ Kxe8 h5 Kf7 h6 Bh1 h7 Nb5 h8=Q Bf3+ Ke1 Nd4 Qxd4 Bg4 Qxg4 Ke7 Qxd7+ Kf6 Qe7+ Kf5 Qe6+ Kxe6 Nd2 Ke5 d4+ Kd5 Ne4 Kc6 d5+ Kb6 a4 Ka7 b4 Ka6 a5 Kb7 a6+ Ka7 Ra5 Kb6 b5 Kxa5 a7 Kxb5 a8=Q Kb4 Nd6 Kb3 Qa4+ Kxa4 Nb7 Kb4 Nc5 Kxc5 d6 Kxd6
+END	73500	pacotes	5	750	draw	material	102	2	1	5	4	1	10	207	198
+USE	0	hammer	d8	-
+USE	0	time	-	-
+USE	0	time	-	-
+SAN	e4 e6 Bc4 Nf6 Qh5 Nxh5 Bxe6 dxe6 d4 Qd7 d5 exd5 exd5 h6 Bxh6 c5 Bxg7 Bxg7 Nc3 Bxc3+ bxc3 Qe7+ Ne2 Bg4 d6 Qxe2#
+END	73500	pacotes	6	1000	loss	mate	26	1	0	0	3	0	3	252	94
+SAN	e4 b6 Bc4 f6 Bxg8 Rxg8 e5 a5 exf6 d5 fxe7 Qxe7+ Ne2 Bb7 g4 Nc6 f4 O-O-O c3 g6 b4 Qg7 bxa5 g5 axb6 d4 bxc7 Qxc7 cxd4 gxf4 Nxf4 Re8+ Ne2 Qe7 Ba3 Qf6 Bxf8 Qh4+ Kf1 Rexf8+ Nf4 Rxf4+ Qf3 Qd8 Qxf4 Ba6+ d3 Rf8 Qxf8 Qxf8+ Ke2 Qe8+ Kd2 Kb7 Rc1 Ne7 Rc7+ Kxc7 h3 Qb8 Nc3 Qb2+ Ke3 Qh2 a4 Qxh3+ Kd2 Qxd3+ Kc1 Qxc3+ Kb1 Qb4+ Ka2 Bc4#
+END	73500	pacotes	7	1000	loss	mate	74	0	3	0	1	0	4	549	526
+FINAL	73500	pacotes	0	4	3	lost	4
+SAN	e4 Nc6 Bc4 Ne5 Qh5 d5 Qxe5 dxe4 Bxf7+ Kxf7 Qxe7+ Bxe7 Nf3 a6 Ng5+ Bxg5 c4 Bf6 c5 Qxd2+ Nxd2 Bh4 Nxe4 h6 Bxh6 Kg6 Bxg7 Kxg7 g3 a5 gxh4 Nf6 Nxf6 Rxh4 Ng8 Kxg8 h3 Kf8 c6 b6 f3 Ra4 f4 Kg8 h4 b5 h5 Bg4 h6 Bc8 h7+ Kh8 Rh6 Rb4 Rf6 a4 Rf8+ Kxh7 Rxc8 Rxc8 f5 Kh8 f6 Rb8 f7 Rf8 Rd1 a3 bxa3 Rb2 Rd5 Rc8 f8=Q+ Rxf8 Rxb5 Rxa2 Rg5 Ra8 Rg7 Rg8 Rxg8+ Kxg8 a4 Kf8 a5 Rh2 a6 Kf7 a7 Rb2 a8=Q Ke6 Qe8+ Kf5 Qe4+ Kxe4 Kd1 Rb1+ Kd2 Rb8 Ke2 Rd8 Kf2 Rd2+ Kf1 Rd3 Ke1 Rc3 Kf2 Ke5 Kg1 Rf3 Kh1 Rb3 Kg1 Rb2 Kf1 Kf6 Kg1 Rb3 Kf2 Ke7 Kg1 Kf8 Kf2 Rb6 Kf3 Rb5 Kg4 Kg8 Kf4 Kf7 Kg4 Kg7 Kg3 Kf6 Kf3 Ke7 Ke4 Ra5 Ke3 Kf8 Kd4 Rg5 Kc3 Rc5+ Kd3 Kg7 Kd4 Kf8 Kxc5 Kf7 Kb5 Ke8 Ka5 Ke7 Ka6 Kd6 Ka5 Kd5 Kb4 Kxc6 Kc3 Kd5 Kd3 Kc5 Kd2 Kb6 Ke3 Kc6 Kd4 Kb6 Kc4 Kc6 Kb3 Kd6 Kb4 Ke6 Kc3 Ke5 Kd2 Kf4 Ke1 Ke3 Kd1 Kf2 Kc1 Kf3 Kd1 c5 Kc2 Kf2 Kc3 Kg1 Kd2 Kf2 Kd1 Kf1 Kd2 Kg2 Kc2 Kf1 Kd1 Kg2 Kd2 Kf2 Kd1 Kf1 Kc1 Kg2 Kd1 Kf2 Kc1 Ke3 Kc2 Kd4 Kb2 Kd3 Kb3 Kd2 Kc4 Kc2 Kxc5
+END	73500	poupar	1	100	draw	material	223	3	4	0	3	1	7	264	378
+SAN	e4 Na6 Bxa6 b5 Bxc8 Qxc8 b4 f6 e5 e6 exf6 Nh6 fxg7 Ng4 gxh8=Q Nh6 Qxf8+ Kxf8 f3 Qe8 f4 a6 g3 Nf7 g4 c5 bxc5 Nh8 f5 exf5+ Qe2 b4 Qxe8+ Rxe8+ Ne2 Kf7 gxf5 Ng6 fxg6+ Ke7 gxh7 Rg8 hxg8=Q d6 cxd6+ Kxd6 d4 Kd7 Qd8+ Kxd8 d5 Kc8 d6 Kb8 Nbc3 bxc3 Nxc3 Ka8 d7 Kb7 d8=Q a5 Qxa5 Kc8 Qd8+ Kxd8 Nd5 Kd7 Nf6+ Kd8 Ng8 Kc7 c3 Kd6 Be3 Kc7 Ba7 Kb7 Bb6 Kxb6 Nf6 Ka7 Nd7 Ka6 Nb6 Kb7 Nc8 Ka6 Na7 Kxa7 a3 Ka8 Ra2 Ka7 a4 Kb7 a5 Ka7 Ra4 Kb7 a6+ Ka7 Ra5 Ka8 Rd5 Kb8 Rb5+ Kc7 Rb7+ Kc6 Rb5 Kc7 Rb7+ Kc8 Rc7+ Kxc7 a7 Kb6 a8=Q Kb5 Qa5+ Kxa5 c4 Ka6 c5 Ka5 c6 Kb4 Rf1 Kc5 c7 Kb5 c8=Q Ka5 Qc5+ Ka4 Qb4+ Kxb4 Rf3 Ka4 Ra3+ Kxa3 h3 Kb3 Ke2 Kc3 h4 Kb3 Kd3 Ka2 Kd2 Kb3 h5 Ka3 Kc2 Ka4 h6 Ka5 Kb3 Kb5 Kb2 Kb6 h7 Kc7 h8=Q Kd6 Qf6+ Kd7 Qe7+ Kxe7
+END	73500	poupar	2	300	draw	material	170	3	7	0	4	1	11	45	130
+SAN	e4 f5 Bc4 fxe4 Bxg8 Rxg8 Nc3 e5 Nxe4 d5 Nc5 Nc6 Nxb7 Bxb7 Qe2 Qe7 Qxe5 Qxe5+ Ne2 Bc5 f3 Qe7 d4 Bb6 Bf4 O-O-O Bxc7 Qxc7 Nc3 Ne7 Nxd5 Rxd5 c3 Qd8 c4 a6 cxd5 Ba5+ b4 Qf8 bxa5 Qf4 d6 Ng6 d7+ Kc7 d8=Q+ Rxd8 Rc1+ Kb8 Rc8+ Kxc8 d5 Kd7 d6 Qe3+ Kd1 Kc6 d7 Qe1+ Rxe1 Rg8 d8=Q Rxd8+ Kc1 Kc7 Re8 Rd6 Rd8 Rd4 Rxd4 Nf8 Rd7+ Nxd7 h4 Bc8 a4 g6
+END	73500	poupar	3	500	loss	time	78	2	1	0	3	0	4	0	42
+SAN	e4 Na6 Bxa6 d5 Qh5 Qd6 Qxf7+ Kxf7 Bxb7 Nf6 Bxa8 Qe6 Bxd5 Nxd5 e5 c6 f4 Qh6 Ne2 Nb6 e6+ Kxe6 f5+ Kd6 Nd4 g6 Nxc6 Nd7 Nxa7 Kc7 Nxc8 g5 Nxe7 Bxe7 b4 Qh4+ g3 Qe4+ Kd1 Qf3+ Ke1 Qb7 c3 Qxh1+ Ke2 Qxh2+ Ke1 Qxg3+ Kd1 Bxb4 cxb4 Qf3+ Kc2 Rb8 Nc3 Ra8 Nd5+ Qxd5 f6 Qc6+ Kd3 h6 f7 Nb6 f8=Q Rb8 Qxb8+ Kxb8 Bb2 Qf3+ Kd4 Qd5+ Ke3 Nc4+ Kf2 Qc5+ bxc5 Ka7 a3 Ka6 a4 Nxd2 c6 Ne4+ Ke1 Nc3 Bxc3 g4 Ra3 Kb6 Bf6 Ka5 Rb3 g3 Rxg3 Ka6 a5 h5 Ra3 h4 Bxh4 Ka7 c7 Kb7 c8=Q+ Kxc8 Be7 Kd7 Bf6 Kc8 Bd8 Kxd8 Rd3+ Kc8 Rd8+ Kxd8 a6 Kc8 a7 Kb7 a8=Q+ Kxa8
+END	73500	poupar	4	500	draw	material	122	2	4	0	3	1	7	417	478
+SAN	e4 c5 Bc4 e6 Qh5 Nh6 Qxf7+ Kxf7 Bxe6+ Ke7 Bxd7 Nxd7 f4 Nb6 f5 Nd5 exd5 Qe8 d6+ Kd7+ Ne2 Qd8 Nd4 Bxd6 d3 Qg8 Bxh6 Qe8+ Ne6 gxh6 d4 b6 dxc5 Bxc5 Nc3 Kc6 a4 Bd7 Nd5 h5 Nxb6 Rf8 Nxa8 Qf7 Nxf8 Bd4 Nxd7 Qe7+ Ne5+ Bxe5 Nc7 Bf4+ Ne6 Qd6 Nxf4 Qe5+ Ne2 h4 f6 Qf4 Nxf4 h3 gxh3 Kd7 Ne6 Ke8 Nd8 Kxd8 b4 Kd7 f7 Ke7 f8=Q+ Ke6 Qe7+ Kxe7 a5 h5 c4 Ke6 a6 Ke7 b5 Ke8 Ra5 Kf7 c5 Kf6 c6 Kg6 Rg1+ Kh7 Rg8 Kxg8 h4 Kf8 c7 Kg8 c8=Q+ Kf7 Qe8+ Kf6 Qxh5 Ke7 Qe8+ Kd6 Qd7+ Kc5 Qxa7+ Kd5 Qc5+ Kxc5 Ra1 Kb6 Ra3 Kc5 b6 Kc6 a7 Kb5 a8=Q Kc5 Qd5+ Kb4 Qa5+ Kc4 Re3 Kd4 Rc3 Ke4 Re3+ Kxe3 Qa3+ Kd4 Qb4+ Ke5 Qe4+ Kxe4 h3 Ke3 h5 Kd3 b7 Ke4 b8=Q Kf5 h4 Ke4 Qd6 Ke3 Qd4+ Kf3 Qf2+ Kg4 Qg3+ Kf5 Qf4+ Kxf4 h6 Kg4 h5 Kf3 h7 Kg2 h8=Q Kh1 Qf6 Kg2 Qh4 Kf3 Qh2 Kg4 Qf4+ Kxf4 Kf2 Ke5 h6 Kf6 h7 Kg7 h8=Q+ Kxh8
+END	73500	poupar	5	750	draw	material	182	2	7	0	4	1	11	27	118
+SAN	e4 e5 Bc4 Nf6 Qh5 Qe7 Qxf7+ Qxf7 Bxf7+ Kxf7 c4 Kg8 g3 Be7 f4 Nc6 fxe5 Ng4 h4 Ngxe5 Nh3 Ng4 Nf4 b5 cxb5 Nd4 e5 Bb7 Ng6 Nc2+ Ke2 hxg6 d4 Re8 Bh6 Rf8 Bxg7 Nxd4+ Kd3 Rf3+ Kxd4 Rh7 Bf6 Nxf6 exf6 Bxf6+ Kc5 Rh5+ Kc4 Rh8 h5 d5+ Kc5 Be7+ Kd4 c6 hxg6 Rxh1 bxc6 Bxc6 g7 Rf6 g4 Bb4 g5 Rd6 g6 Rxg6 Nc3 Rh4+ Ne4 Bb7 a4 Rxe4+ Kd3 Rxg7 Rg1 Rxg1
+END	73500	poupar	6	1000	loss	time	78	1	1	0	3	0	4	0	42
+SAN	e4 c5 Bc4 f6 Bxg8 e6 Bxe6 dxe6 Nf3 b6 Ne5 fxe5 f4 Qh4+ g3 Kd7 gxh4 Bd6 fxe5 Nc6 exd6 Kd8 e5 g6 d4 b5 dxc5 Nxe5 c6 b4 c7+ Kd7 Qd3 Nxd3+ cxd3 a5 Bd2 Ra6 Bxb4 Rf8 Bxa5 Rxa5 Nd2 Rd5 Rd1 Kxd6 d4 Rxd4 Nc4+ Kd5 Rxd4+ Kxd4 Nd2 Ba6 c8=Q h6 Qxf8 Kd5 Qxh6 e5 Qxg6 Bb7 Ne4 Kd4 Nc5 Bxh1 Qd3+ Kxc5 b3 Bd5 Qxd5+ Kb4 Qxe5 Ka3 b4 Kxb4 Qb5+ Kxb5 a3 Ka5 a4 Kxa4 Kd2 Kb4 h5 Kc4 h6 Kb3 Kd3 Ka3 h3 Kb3 h4 Ka2 Kd2 Kb3 h5 Ka3 Kc3 Ka2 Kd2 Kb2 Kd1 Ka1 Ke1 Kb1 Kd1 Ka1 Kc1 Ka2 Kd2 Ka1 Kc1 Ka2 Kd2
+END	73500	poupar	7	1000	draw	repetition	115	1	1	9	4	2	14	426	486
+SAN	e4 e5 Bc4 Be7 Qh5 d6 Qxf7+ Kd7 Qxe7+ Nxe7 Bf7 c5 Be8+ Qxe8 Nc3 Nec6 Nb5 b6 Nxd6 Qf8 Nxc8 g6 Nxa7 Rxa7 f3 Ke8 b4 Nd4 bxc5 Nxc2+ Ke2 Nd4+ Ke3 Qxc5 f4 Nf5+ Kd3 Qd4+ Ke2 Qc4+ d3 Ng3+ hxg3 Rxa2+ Rxa2 Qxa2+ Bd2 b5 Rxh7 Rf8 fxe5 Nd7 Rxd7 Kxd7 d4 Qc4+ Ke3 Qb3+ Bc3 Qxc3+ Ke2 Qb2+ Kd3 Qb1+ Ke2 Qf1+ Ke3 Qf2+ Kd3 Qxg3+ Nf3 Rxf3+ gxf3 Qh3 e6+ Ke8 e5 Qf1+ Ke4 Qe2+ Kd5 Qc4+ Ke4 Qc3 e7 g5 e6 Qc8 d5 Qc2+ Ke5 Qh2+ Kf6 Qb2+ Kxg5 Qg2+ Kf6 Qb2+ Kg6 Qc2+ Kg5 Qd2+ f4 Qe2 f5 Qc4 d6 Qe2 d7+ Kxe7 d8=Q+ Kxd8 f6 Qe5+ Kh6 Ke8 e7 Qxf6+ Kh5 Qe5+ Kg6 Qg3+ Kf5 Qd3+ Kf6 Qf1+ Ke6 Qe2+ Kf6 Qxe7+ Kg6 Qa7 Kf5 Qe7 Kg6 Qa3 Kf5 Qc5+ Kg4 Qf8 Kg5 b4 Kg6 Qf7+ Kg5 Qe7+ Kg6 Qe4+ Kh6 Qe3+ Kh5 Qe5+ Kg6 Qe6+ Kg7 Qe5+ Kh7 Qe4+ Kg8 Qg4+ Kh7 Qh3+ Kg7 Qg4+ Kh8 Qh3+ Kg8 Qg4+ Kh8 b3 Kh7 Qf5+ Kh8 b2 Kg8 Qf8+ Kh7 b1=Q#
+END	73500	poupar	8	1400	loss	mate	178	0	0	21	7	5	28	33	122
+FINAL	73500	poupar	0	5	3	lost	28
+SAN	e4 c6 Bc4 g6 Qh5 Nf6 Bxf7+ Kxf7 Qxg6+ hxg6 g3 Rh4 gxh4 Nxe4 f3 Ng3 hxg3 c5 d4 Qb6 dxc5 Qe6+ Be3 Qc6 Bf4 Bg7 Bxb8 a5 Bd6 Qb6 cxb6 Kf8 Bxe7+ Ke8 Bd6 Kd8 c4 Bf6 c5 g5 hxg5 Bg7 Bf8 Bh6 Rxh6 d5 Rd6+ Ke8 Rxd5 Ra7 bxa7 a4 a8=Q b5 Qxc8+ Kf7 Rd7+ Kg8 Rg7+ Kh8 Rh7+ Kg8 Rg7+ Kh8 g6 a3 bxa3 b4 axb4
+END	73600	pacotes	1	100	draw	stalemate	69	3	4	0	3	1	7	495	532
+SAN	e4 Na6 Bxa6 h6 Qh5 g6 Qxg6 fxg6 Bxb7 e6 Bxa8 Ba6 Bb7 Bxb7 d4 a5 Bxh6 Bxh6 f4 d5 exd5 Qh4+ g3 Qd8 dxe6 Be4 e7 Qd7 d5 c5 f5 Bd2+ Nxd2 Bxd5 fxg6 Kxe7 Ne4 Ke8 Nxc5 Qc6 Ne4 Kd8 Nc5 Qa6 Nxa6 Bf7 gxf7 Nf6 f8=Q+ Rxf8 Nb8 Ke7 Nd7 Ne8 Nxf8 Nc7 Nd7 Ne6 Nf6 Nc7 Nd7 a4 Nb6 Ke8 Nxa4 Nd5 Nb6 Ne7 Nc8 Kd8 Nxe7 Ke8 Nc8 Kf7 Nd6+ Ke7 Ne4 Kf7 Nf6 Kg7 g4 Kxf6 g5+ Kf5 Nf3 Ke4 Ne5 Kxe5 h3 Ke4 h4 Ke3 c3 Ke4 c4 Kf4 g6 Ke3 b4 Kd4 c5 Kc4 c6 Kb5 a3 Kb6 Ra2 Ka6 Ra1 Kb6 a4 Ka7 Ra2 Ka8 c7 Kb7 c8=Q+ Kxc8 h5 Kd8 g7 Kc8 g8=Q+ Kb7 Qe8 Kc7 Qd8+ Kb7 Qa8+ Kxa8 Ra3 Ka7 b5 Kb7 a5 Kb8 b6 Kb7 Ra4 Kb8 b7 Kxb7 a6+ Kb8 a7+ Kb7 a8=Q+ Kc7 Qc6+ Kxc6 Ra6+ Kc5 Rd6 Kb5 Ra6 Kc5 Re6 Kb4 Ra6 Kc4 Rd6 Kb4 Rd4+ Kb5 Rc4 Ka5 Rc6 Kb5 Rc4 Kb6 Rb4+ Kc5 Rb6 Kd5 Rd6+ Ke5 Rc6 Kf5 h6 Ke5 Rf6 Ke4 Re6+ Kd5 Rd6+ Kc5 Rd5+ Kb4 Rb5+ Kc4 Rb2 Kd3 Rd2+ Kc3 Rd1 Kb2 Rb1+ Kc3
+END	73600	pacotes	2	300	draw	time	198	3	1	0	3	0	4	0	102
+SAN	e4 Nf6 Bc4 h5 Qxh5 Rxh5 Bxf7+ Kxf7 f4 d6 g4 d5 gxh5 Nxe4 h6 Nc3 dxc3 Na6 hxg7 Bxg7 f5 Nb4 cxb4 Qg8 f6 a6 fxg7 e5 Bf4 Kxg7 Bxe5+ Kh6 Bxc7 d4 Nh3 Be6 Ng5 Qg7 Nxe6 d3 Nxg7 dxc2 Ne6 c1=Q+ Ke2 Qc4+ Kf2 Qxe6 Bf4+ Kh7 Bg5 Kg6 h4 Kg7 Bf6+ Kg6 Be7 Qg4 Bd6 Kg7 Bf8+ Rxf8+ Ke3 Rf3+ Ke2 a5 bxa5 Qg2+ Ke1 Qf2+ Kd1 Kg6 h5+ Kh7 h6 Rf6 Rh5 Rc6
+END	73600	pacotes	3	500	loss	time	78	2	0	0	3	0	3	0	42
+SAN	e4 e6 Bc4 Be7 Qh5 a5 Qxf7+ Kxf7 Bxe6+ dxe6 f3 Bh4+ g3 Be7 e5 Bf6 exf6 Ra6 fxg7 Qg5 gxh8=Q Qg6 Qxg8+ Ke7 Qxg6 Kd6 Qxe6+ Bxe6 d4 Bh3 Nxh3 h5 Nc3 Ra8 d5 Ke7 d6+ cxd6 Bf4 Kf7 Bxd6 Ra6 Bxb8 Re6+ Ne2 a4 Bd6 Rxd6 Ng5+ Kg8 Ne6 Rd2 Kxd2 b5 Ng7 Kxg7 Rhf1 Kh8 h3 a3 bxa3 Kg8 Nd4 Kh8 Nxb5 Kh7 Nc7 h4 gxh4 Kh8 Rh1 Kh7 h5 Kh8 h6 Kg8 Ne6 Kf7 Nc7 Kg8 f4 Kh8 h4 Kh7 Rh3 Kxh6 Ne6 Kh5 Ng5 Kh6 f5 Kh5 Nf7 Kg4 Rg3+ Kh5 Rg6 Kxh4 Rgg1 Kh3 Nh6 Kh2 Rg2+ Kxg2 f6 Kf2 Re1 Kf3 Rf1+ Ke4 Rf4+ Ke5 Rf5+ Ke6 Rd5 Kxd5 Nf5 Kc4 Nd4 Kc5 Nc6 Kc4 Nd4 Kxd4 c4 Kc5 f7 Kxc4 f8=Q Kb5 a4+ Ka6 Qa8+ Kb6 Qc6+ Kxc6 a5 Kb5 a4+ Kc4 a6 Kb3 a7 Kc4 a8=Q Kb4 Qc6 Ka3 Qb5 Ka2 Qb2+ Kxb2 a5 Ka3 a6 Kb4 a7 Ka4 a8=Q+ Kb4 Qa4+ Kxa4
+END	73600	pacotes	4	500	draw	material	162	2	3	0	2	0	5	357	438
+SAN	e4 a5 Bc4 e6 Qh5 Be7 Qxf7+ Kxf7 Bxe6+ Kxe6 f4 c6 Nf3 Bh4+ Nxh4 Qxh4+ g3 Kf6 gxh4 Kf7 d3 a4 f5 Nf6 Be3 Rf8 h5 d6 h6 Re8 hxg7 d5 g8=Q+ Nxg8 exd5 Nd7 dxc6 Ra5 cxd7 Rxe3+ Kf2 Bxd7 Kxe3 Bc6 f6 Bxh1 c3 Rd5 d4 Ra5 b4 Rf5 h4 Rf1 h5 Nh6 c4 a3 Nxa3 Nf5+ Kd3 Bg2 Rxf1 Bc6 Rxf5 Ke6 f7 Ba4 f8=Q b6 Qf6+ Kd7 Qxb6 Bc2+ Nxc2 Ke7 Qf6+ Kd7 Qd8+ Kxd8 Rf8+ Kd7 Re8 h6 Re5 Kc8 Re8+ Kc7 Rc8+ Kb7 Rc7+ Kxc7 c5 Kd8 c6 Kc8 c7 Kb7 c8=Q+ Kxc8 b5 Kb8 b6 Kc8 d5 Kd7 b7 Kd6 b8=Q+ Kd7 Qd8+ Kxd8 d6 Kc8 d7+ Kc7 d8=Q+ Kxd8 Nd4 Kd7 Ne6 Kxe6 Kd4 Ke7 a3 Ke6 Ke4 Kf6 a4 Kf7 a5 Ke7 a6 Kd6 Kf5 Kd7 a7 Ke7 a8=Q Kd7 Qc6+ Kxc6 Ke4 Kc5 Ke5 Kc6 Ke6 Kc5 Kf7 Kd6 Ke8 Kc6 Kd8 Kc5 Kc8 Kd6 Kd8 Kd5 Kd7 Kc5 Kc7 Kb4 Kb6 Kc4 Kc7 Kb5 Kb7 Kc5 Kc8 Kd6 Kd8 Kc5 Kc8
+END	73600	pacotes	5	750	draw	repetition	173	2	1	0	3	0	4	39	128
+SAN	e4 a5 Bc4 e6 Qh5 Nf6 Qxf7+ Kxf7 Bxe6+ Kxe6 d4 c5 dxc5 Ng4 e5 Nxe5 Be3 Qh4 Bh6 Qe4+ Be3 Qh4 Bd4 Qxd4 c6 Qe4+ Ne2 Qb4+ c3 Qe4 cxd7 Nd3+ Kd2 Kxd7 Nd4 Qf4+ Kxd3 Qxd4+ cxd4 Bd6 g4 Bf8 b4 g6 bxa5 Ra6 d5 Rxa5 d6 Ra8 Rd1 Ra6 g5 Kd8 d7 Nxd7 Nc3 Bc5 Rd2 Rb6 Rad1 Rc6 Nb5 h6 gxh6 Ke7 Re2+ Kf6 f3 Bb6 f4 Nc5+ Ke3 Na6+ Nd4 Nb4 f5 gxf5
+END	73600	pacotes	6	1000	loss	time	78	1	4	0	4	1	8	0	42
+SAN	e4 d5 Bc4 dxc4 Qh5 Qd6 Qxf7+ Kxf7 f3 e6 f4 Qd7 d4 Bd6 f5 exf5 exf5 Bg3+ hxg3 Qe8+ Ne2 c6 Rxh7 b6 Rxh8 Bd7 Rxg8 Kxg8 Bh6 gxh6 f6 Qe6 d5 Qe8 dxc6 Bxc6 g4 Kf8 f7 Qd7 Nf4 Qe7+ Ne6+ Qxe6+ Kf1 Qf6+ Ke1 Qe7+ Kf1 Qf6+ Kg1 Qxb2 g5 Qd4+ Kf1 Qd1+ Kf2 Qd4+ Ke1 Qg1+ Kd2 Qf2+ Kc3 Qe3+ Kxc4 b5+ Kb4 a5#
+END	73600	pacotes	7	1000	loss	mate	68	0	0	5	2	1	7	513	532
+FINAL	73600	pacotes	0	4	3	lost	7
+SAN	e4 c6 Bc4 Nh6 Qh5 Na6 Qxf7+ Nxf7 Bxf7+ Kxf7 f4 h5 h4 Rh7 e5 Kg6 e6 Kh6 exd7 b6 dxc8=Q Qxd2+ Nxd2 e6 Qxa8 Nc7 Qxf8 b5 Qxg7+ Rxg7 g4 a6 gxh5 b4 f5 Kh7 fxe6 Rf7 exf7 Kg7 f8=Q+ Kxf8 Ngf3 c5 Ne4 c4 Nf6 Na8 Ne8 Kf7 Nc7 b3 Nxa8 bxc2 Bh6 c1=Q+ Rxc1 Kg8 Rxc4 Kh8 Rg4 a5 Rg7 a4 Ng5 a3 bxa3
+END	73600	poupar	1	100	draw	stalemate	67	3	4	0	3	1	7	498	534
+SAN	e4 Na6 Bxa6 f5 Qh5+ g6 Qxh7 e6 Qxh8 e5 Qxg8 d6 Qxf8+ Kxf8 exf5 gxf5 Bxb7 Rb8 Bxc8 a6 Bxa6 Ra8 g4 Qb8 gxf5 Rxa6 f6 Kf7 f3 d5 Ne2 Rc6 h4 Kg6 Rg1+ Kf5 Rg5+ Kxf6 Rxe5 Kxe5 b4 Rf6 d3 Qxb4+ Nec3 Rxf3 Bg5 Qb2 Nxd5 Rxd3 cxd3 Qb7 Nxc7 Qb4+ Nd2 Kd6 Nb5+ Kc5 Rc1+ Qc4 Rxc4+ Kb6 Nc7 Ka5 Ra4+ Kxa4 Nb3 Ka3 Na1 Kxa2 Nb3 Kxb3 Nb5 Kc2 Nd4+ Kxd3 Nb3 Kc4 Nd4 Kc5 Nb5 Kc6 Na7+ Kd7 Bd8 Kxd8 Nc8 Kxc8 h5 Kd8 h6 Ke8 h7 Ke7 h8=Q Kd7 Qc8+ Kd6 Qc7+ Kxc7
+END	73600	poupar	2	300	draw	material	100	3	7	0	4	1	11	150	200
+SAN	e4 d5 Bc4 Be6 Qh5 dxc4 Qxf7+ Bxf7 f4 Nh6 g4 Qd6 e5 Qd4 f5 Qd5 f6 Qe4+ Ne2 Qe3 dxe3 Nc6 fxe7 Nb4 exf8=Q+ Kxf8 g5 b6 gxh6 Nxc2+ Kf1 Nxa1 hxg7+ Kg8 gxh8=Q+ Kxh8 h3 Rf8 e4 Be8+ Bf4 Bh5 h4 Bf3 h5 Bxh1 h6 Nc2 Ng3 Bxe4 Nxe4 Rd8 e6 Rd3 Bxc7 Rd1+ Ke2 Rd6 Bxd6 c3 Nexc3 a5 Bf8 Nd4+ Kd3 a4 Kxd4 Kg8 Nxa4 b5 e7 Kf7 e8=Q+ Kxe8 Be7 bxa4 Bf8 Kxf8
+END	73600	poupar	3	500	loss	time	78	2	1	0	3	0	4	0	42
+SAN	e4 e5 Bc4 Nf6 Qh5 Nxh5 Bxf7+ Kxf7 f3 Nf4 h4 Qf6 d4 Qe6 Bxf4 Bd6 Bxe5 Ke8 Bxd6 Qg6 Bxc7 b5 Bxb8 Qa6 Bxa7 d5 exd5 Qa5+ c3 Bb7 d6 Kf8 g4 b4 cxb4 Re8+ Ne2 Rxe2+ Kxe2 Qxa7 f4 Qa4 d7 Qxd7 f5 Ba6+ b5 Qd5 bxa6 Qe4+ Kf1 Qe8 f6 Qd8 fxg7+ Ke7 gxh8=Q Qxh8 Rh3 Qf6+ Rf3 Qd6 Rf7+ Ke6 Rxh7 Qxa6+ Kg2 Qe2+ Kg1 Qd1+ Kg2 Qxg4+ Kf2 Qf5+ Kg3 Qxh7 b4 Qg7+ Kf4 Qc7+ Kg5 Qg7+ Kf4 Qh6+ Kg4 Qe3 d5+ Kd7 a3 Kd6 Nc3 Qf3+ Kxf3 Kd7 Nb5 Kc8 d6 Kb8 Na7 Kxa7 a4 Kb8 a5 Ka7 a6 Kb6 d7 Kb5 d8=Q Kc6 Qd6+ Kxd6 b5 Kd7 b6 Kc6 b7 Kb6 b8=Q+ Kc5 Qd6+ Kc4 Qd4+ Kxd4 Rc1 Ke5 Rc5+ Ke6 Re5+ Kf7 Re6 Kg7 Rh6 Kf8 Rd6 Kg7 Rd7+ Kf6 Rd4 Kf5 h5 Kf6 Rd6+ Ke5 Rd4 Kxd4 a7 Kc5 a8=Q Kb4 Qa4+ Kxa4 Kf4 Ka3 Ke3 Ka4 Kd3 Kb3 Kd2 Ka2 Kc1 Ka1 Kc2 Ka2 Kd2 Kb3 Kc1 Kb4 h6 Kc3 h7 Kd3 h8=Q Ke2 Qd4 Kf3 Qe4+ Kxe4
+END	73600	poupar	4	500	draw	material	178	2	4	0	3	1	7	333	422
+SAN	e4 c6 Bc4 d5 Qh5 dxc4 Qxf7+ Kxf7 f4 e5 fxe5 Ne7 e6+ Bxe6 e5 Bd5 e6+ Kxe6 b4 Kf7 d3 c3 Nxc3 Na6 Nxd5 h5 Nxe7 Qxe7+ Be3 Qh4+ Bf2 Qe7+ Ne2 Qxb4+ c3 b6 cxb4 Rc8 Bxb6 axb6 g4 Bxb4+ Nc3 Rce8+ Kd2 g6 gxh5 c5 hxg6+ Kg8 Rhf1 Rxh2+ Rf2 Rxf2+ Kd1 Ra8 g7 Rg2 d4 Rb8 dxc5 Rxa2 Rxa2 Bxc3 Rxa6 Rb7 Rxb6 Rd7+ Rd6 Re7 Re6 Bb2 Rxe7 Bd4 Rf7 Kxf7 g8=Q+ Kf6 Qf7+ Kxf7 c6 Kf8 c7 Bf2 c8=Q+ Kg7 Qg8+ Kxg8
+END	73600	poupar	5	750	draw	material	88	2	7	0	4	1	11	168	212
+SAN	e4 c5 Bc4 b6 Qh5 Nh6 Qxh6 gxh6 Bxf7+ Kxf7 d4 d5 Bxh6 Ke8 Bxf8 Rg8 Bxe7 Qxe7 dxc5 Qxe4+ Ne2 Bf5 cxb6 Rg6 bxa7 Rxa7 h4 Qe7 g4 Rxg4 h5 Nc6 h6 Qe6 Nc3 d4 f4 dxc3 bxc3 Rg1+ Rxg1 Rb7 Rg8+ Kd7 Rc8 Kxc8 c4 Nd4 Rc1 Qxe2#
+END	73600	poupar	6	1000	loss	mate	50	1	1	0	3	0	4	45	70
+SAN	e4 c5 Bc4 Nf6 Qh5 Nxh5 Bxf7+ Kxf7 g4 d5 gxh5 g5 exd5 c4 f4 g4 Nf3 Ke8 f5 b6 Nd4 e6 Nxe6 Qf6 Nxf8 Qh4+ Kd1 Nd7 Nxd7 c3 dxc3 g3 Nxb6 axb6 hxg3 Qxh1+ Ke2 Qg2+ Ke3 Qxg3+ Kd2 Qf4+ Ke2 Qe5+ Be3 Ba6+ c4 Bxc4+ Kf3 Qxd5+ Kf4 Qd6+ Ke4 Qd5+ Kf4 Rf8 Bxb6 Rxf5+ Kg4 Qf3+ Kh4 Rxh5#
+END	73600	poupar	7	1000	loss	mate	62	0	0	0	1	0	1	507	538
+FINAL	73600	poupar	0	4	3	lost	1
+CLOCK 8003.00s / 80.039s = 99.99x
+LAB OK
+[colextra026]
+SAN	e4 Nc6 Bc4 Ne5 Qh5 Nxc4 Qxf7+ Kxf7 g3 Rb8 g4 Nf6 g5 Nxd2 gxf6 h6 Nxd2 Ke8 fxe7 Bxe7 e5 c6 e6 Bh4 exd7+ Ke7 dxc8=Q Rxc8 Ndf3 b6 Nxh4 Kf7 Bxh6 g5 Bxg5 Qg8 Bf6 Qe8+ Be7 Qxe7+ Ne2 Qc7 Nf5 Rxh2 Rxh2 Qe5 Ng7 Kg6 f4 Qc7 Rh7 c5 Rh6+ Kxh6 Ng1 Qxf4 Nh5 Rh8 Nxf4 Rb8 Nh5 Rb7 Nh3 Rh7 Nf6 a5 Nxh7 Kxh7 Nf4 a4 Ne6 c4 Ng7 Kg8 Nh5 Kh7 Ng7 Kh8 Nh5 b5 Ng7 c3 bxc3 Kh7 Ne8 Kg8 Ng7 Kh7 Ne6 b4 cxb4 Kh8 Ng7 Kxg7 b5 Kf8 Rd1 a3 Rd7 Kg8 Rg7+ Kh8 Rg8+ Kxg8 c4 Kf7 c5 Ke8 c6 Kd8 c7+ Kxc7 b6+ Kb7 Kf2 Kc8 b7+ Kb8 Kf3 Ka7 b8=Q+ Kxb8 Ke4 Ka7 Kd5 Kb8 Kd6 Kb7 Kc5 Kb8 Kd6 Kc8 Kc5 Kc7 Kc4 Kd6 Kd3 Ke7 Ke4 Kf7 Ke5 Kg8 Kf6 Kh7 Kg5 Kh8 Kg6 Kg8 Kh5 Kh7 Kg4 Kg7 Kg5 Kf7 Kh6 Ke8 Kg6 Ke7 Kg7 Kd6 Kf6 Kc7 Kf7 Kd7 Kf6 Kc6 Kg6 Kc5 Kf7 Kd4 Kf6 Kc4 Kg5 Kd5 Kf5 Kc4 Kg5 Kd4 Kg4 Ke4 Kh4 Ke3 Kg3 Ke4 Kg4 Ke5 Kg5 Ke6 Kf4 Kf7 Kg5 Kg8 Kh6 Kf8 Kh7 Kf7 Kh8 Ke6 Kh7 Kd5 Kh8 Ke4 Kg7 Kf3 Kf6 Kg2 Kg5 Kg3 Kf5 Kf2 Ke4 Ke2 Kd5 Ke1 Ke6 Kd2 Kd5 Ke1 Ke4 Kd2 Kf3 Kc1
+END	73500	gambitos	1	100	draw	fifty	222	3	4	0	3	1	7	267	378
+USE	0	midas	d1	-
+SAN	e4 c5 Bc4 a5 Qh5 Qb6 Qxf7+ Kd8 Qxg8 Ke8 Qxh8 g5 Qxf8+ Kxf8 Bg8 Kxg8 f4 Ra6 fxg5 Ra8 g6 Qxg6 g4 Qf7 h4 d5 exd5 e6 dxe6 Qc7 h5 b5 g5 Qg3+ Ke2 h6 gxh6 Nc6 e7 Kh7 e8=Q Qg4+ Nf3 Ba6 Qxa8 Qh4 Nxh4 Nd4+ Kf1 Nc6 Qxc6 c4 Qxa6 Kg8 Qxa5 Kf7 Qxb5 c3 dxc3 Ke6 Nf5 Kf6 Qc6+ Ke5 Qd5+ Kxd5 Nd4 Ke4 Nc6 Kf3 Bf4 Kxf4 Ne5 Kg3 Rh4 Kxh4 Ng4 Kxh5 Nf6+ Kg5 Ng4 Kf5 Nf6 Ke5 Ne4 Kf5 Nc5 Ke5 Ne6 Ke4 Nd4 Ke5 Nf3+ Ke6 Ne5 Kd6 Nf7+ Kc5 c4 Kd4 c3+ Kxc4 b3+ Kd5 Nd6 Ke6 Nb5 Kf5 b4 Kf6 Nd6 Ke7 Ne8 Kd7 Nd2 Kxe8 Ne4 Kd7 c4 Kc8 Nd6+ Kd7 Nb7 Kc7 c5 Kxb7 a4 Kb8 a5 Kb7 c6+ Ka8 c7 Kb7 c8=Q+ Ka7 Qa8+ Kxa8 a6 Kb8 a7+ Kc8 a8=Q+ Kd7 Qc8+ Kxc8 Ra7 Kb8 Rd7 Kc8 Rc7+ Kxc7 b5 Kd6 h7 Ke7 h8=Q Kd7 Qd8+ Kxd8 b6 Kc8 b7+ Kb8 Ke2 Ka7 b8=Q+ Kxb8
+END	73500	gambitos	2	300	draw	material	168	3	3	12	6	3	21	45	132
+USE	6	cavalier	-	-
+SAN	e4 f5 Bc4 Nh6 Qh5+ g6 Qxh6 Bxh6 exf5 c6 fxg6 hxg6 Be2 Qc7 f4 d5 d4 Rh7 f5 Kd8 Bxh6 Bd7 fxg6 Rxh6 c3 Rh4 Bd3 Rg4 g7 Rxg7 Be4 Qb6 Bxd5 Rg4 Bxc6 Bxc6 d5 e6 dxc6 Re4+ Ne2 bxc6 b3 Ke8 b4 Qb5 a4 Qxe2#
+END	73500	gambitos	3	500	loss	mate	48	2	16	0	7	4	23	45	72
+SAN	e4 e6 Bc4 a5 Qh5 Qf6 Qxf7+ Qxf7 Bxe6 Qxe6 f4 Qb6 Nf3 Qf6 f5 h6 d4 Qe7 Bxh6 g5 Bxf8 Qxe4+ Kd1 Qxc2+ Kxc2 c5 dxc5 b6 Nxg5 Na6 cxb6 Kxf8 Nf7 Rh7 f6 Nb4+ Kc3 Rxf7 Rd1 Nxf6 Rxd7 Nfd5+ Rxd5 Be6 Rxa5 Rxa5 Kxb4 Re5 g3 Rd5 g4 Rd1 h4 Ke7 b7 Rd6 b8=Q Rd5 Qe8+ Kxe8 g5 Re7 g6 Bf7 gxf7+ Kxf7 Nd2 Rxd2 Rf1+ Kg6 h5+ Kg7 Rf7+ Kg8 Rxe7 Rf2 Rh7 Rf4+ Kc5 Rf2 Rh8+ Kxh8 h6 Rc2+ Kd6 Rxb2 h7 Rf2 a3 Rd2+ Kc5 Ra2 Kd6 Rd2+ Ke6 Rh2 Kf6 Rd2 Kf7 Kxh7 Kf8 Rd7 a4 Rd8+ Kf7 Rd4 Ke6 Rb4 a5 Rb7 a6 Ra7 Kd5 Ra8 a7 Rxa7 Kc6 Kg6 Kd6 Ra3 Ke6 Ra6+ Ke7 Ra1 Kd7 Rd1+ Ke7 Rd2 Ke8 Re2+ Kd7 Rf2 Kc7 Rf5 Kd6 Kh6 Ke6 Rf8 Ke7 Rb8 Ke6 Rb7 Ke5 Rb5+ Ke4 Kh5 Kd4 Rb3 Ke4 Rc3 Kf5 Rc5+ Ke4 Rg5 Kf3 Rg8 Kf4 Rg3 Kxg3
+END	73500	gambitos	4	500	draw	material	159	2	16	12	7	5	35	360	442
+USE	6	freeze	d8	-
+SAN	e4 Nc6 Bc4 Na5 Qh5 Nh6 Qxf7+ Nxf7 Bxf7+ Kxf7 f4 Nb3 cxb3 d5 exd5 Ke8 f5 Qxd5 h4 Qd4 f6 Qe5+ Ne2 h5 fxg7 Bxg7 g3 Bg4 d4 Qxe2#
+END	73500	gambitos	5	750	loss	mate	30	1	23	15	7	5	45	252	270
+USE	2	mistress	e4	-
+SAN	e4 c5 Bc4 d6 Qh5 Nh6 Qxf7+ Nxf7 Bxf7+ Kxf7 g4 Ke6 c3 h5 gxh5 Qb6 h6=Q+ gxh6 h4 Kd7 c4 Qc6 d4 Kd8 Bxh6 Rxh6 dxc5 Re6 cxd6 Qxe4+ Ne2 Qxe2#
+END	73500	gambitos	6	1000	loss	mate	32	0	33	17	8	5	58	69	88
+FINAL	73500	gambitos	0	3	3	lost	58
+SAN	e4 Nc6 Bc4 Ne5 Qh5 Nxc4 Qxf7+ Kxf7 g3 Rb8 g4 Nf6 g5 Ke6 gxf6 Nb6 fxe7 g6 exd8=Q Ba3 Qxh8 Bd6 Qxc8 Bxh2 Qxb8 Kd6 Rxh2 h5 Qxc7+ Kxc7 Rxh5 d6 c4 Na8 Rd5 Kd7 Rxd6+ Kc7 Rxg6 Kd7 Re6 b6 Rxb6 Nxb6 c5 Na4 d4 Kc6 d5+ Kb7 b4 Nb2 Bxb2 Kc8 b5 Kd8 Bf6+ Kc7 c6 Kb6 e5 a5 d6 Ka7 Na3 Kb6 d7 a4 d8=Q+ Ka7 Qa8+ Kxa8 b6 Kb8 b7 Kc7 b8=Q+ Kxb8 Bd8 Ka8 Bc7 Ka7 Ba5 Ka6 Bc7 Ka7 Nb5+ Ka6 Ba5 Kxb5 Bb4 Kxc6 e6 Kd5 Ba5 Ke5 Ne2 Ke4 Nc3+ Ke5 Nxa4 Kf4 Nc3 Kg4 Ne4 Kh5 Nf6+ Kh6 Nh7 Kg7 Ng5 Kh6 Nh7 Kxh7 f3 Kg8 Bc7 Kh8 Bd8 Kh7 Bh4 Kh8 Be7 Kg7 Bf8+ Kg6 Bh6 Kh7 Bf4 Kg7 e7 Kg8 e8=Q+ Kh7 Qf8 Kg6 Qh6+ Kf5 Qh5+ Ke6 Qg6+ Kd7 Qe8+ Kxe8 Bb8 Ke7 Bc7 Kf8 Be5 Ke7 Bf6+ Kd7 Bd8 Ke8 Be7 Kxe7 f4 Kd7 f5 Ke8 f6 Kd7 f7 Kc6 f8=Q Kb6 Qc5+ Ka6 Qa5+ Kxa5 a3 Ka4 Ra2 Kb3 Rb2+ Kc3 Rd2 Kc4 Rc2+ Kb5 Rc6 Kxc6 a4 Kd6 a5 Kc5 a6 Kc4 a7 Kb4 a8=Q Kc4 Qa4+ Kc3 Qb3+ Kxb3
+END	73500	permanentes	1	100	draw	material	196	3	4	0	3	1	7	306	404
+SAN	e4 Na6 Bxa6 e6 Qh5 Bd6 Qxf7+ Kxf7 Bxb7 c5 Bxa8 Kf8 f3 Nf6 f4 Qa5 f5 Qc7 fxe6 dxe6 Ne2 Nxe4 Bxe4 g6 Bxg6 Bd7 Bxh7 Qc8 Bg8 Bxh2 Rxh2 Rxh2 Bxe6 c4 Bxd7 Qb7 Be6 Qb6 Bxc4 Qg6 Bg8 Ke8 Bf7+ Kf8 Bxg6 Rh7 Bxh7 Kf7 Bf5 Kf6 Be6 a5 Nf4 Ke7 Bd5 Kd7 Be6+ Kc6 Bd7+ Kxd7 c3 Kd6 d4 Ke7 Nd5+ Ke6 Nf6 Kxf6 g4 Kg6 g5 Kg7 Bf4 Kg6 Bg3 Kg7 Bh4 a4 g6 Kg8 Be7 Kg7 Bf8+ Kxf8 g7+ Kg8 c4 Kxg7 a3 Kg8 b4 Kh8 d5 Kg7 d6 Kf7 d7 Ke7 d8=Q+ Kxd8 c5 Ke8 Nd2 Kd8 c6 Ke8 Ne4 Kf8 Ng5 Kg8 c7 Kh8 c8=Q+ Kg7 Nf7 Kf6 Qf5+ Ke7 Qd7+ Kxd7 Nd6 Ke7 Ne4 Kd8 Nd2 Ke7 Ne4 Ke6 Nc5+ Ke5 Nxa4 Kd4 Rc1 Kd3 Rc3+ Kd4 Rd3+ Kc4 Rc3+ Kb5 Rc6 Kxa4 Rc4 Kxa3 Rc3+ Kb2 Rc2+ Kb1 Rc1+ Kb2 Ra1 Kxa1 b5 Ka2 b6 Kb2 Kd2 Kb1 Ke2 Kb2 Kd2 Ka1 Kd1 Kb2 Ke2 Ka1 b7 Ka2 b8=Q Ka3 Qb3+ Kxb3
+END	73500	permanentes	2	300	draw	material	172	3	3	9	6	3	18	42	128
+USE	2	G16	e4	-
+SAN	e4 c6 Bc4 e5 Qh5 d5 Qxf7+ Kxf7 Bxd5+ Kg6 Bxg8 c5 Bxh7+ Kf7 Bg6+ Ke6 Bf7+ Kd7 Be8+ Qxe8 c4 Rh5 d4 exd4 Nf3 Be7 Nxd4 Qd8 Nc6 bxc6 Be3 Rh6 Bxh6 Qe8 Bxg7 Ba6 e5 Bd6 Bf8 Bxe5 Bxc5 Qc8 Bxa7 Qg8 Bxb8 Bh8 Bd6 Qe6+ Be5 Bf6 b4 Rg8 c5 Bc8 Nc3 Ba6 Nd5 Bg5 Nc7 Qxe5+ Kd1 Qxa1+ Kc2 Qxa2+ Kc3 Bf6#
+END	73500	permanentes	3	500	loss	mate	66	2	10	16	8	5	34	18	54
+USE	2	yin	e4	-
+SAN	e4 e6 Bc4 f6 Qh5+ g6 Bxe6 Qe7 Bxg8 d6 Bxh7 gxh5 Bg8 a5 Qxh5+ Rxh5 Bf7+ Qxf7 Nf3 Bh6 e5 Rxe5+ Nxe5 dxe5 d4 b6 Bxh6 Qe7 dxe5 fxe5 Bg7 Qe6 Bxe5 Nd7 f3 Bb7 h4 Qxe5+ Kf2 Qd4+ Kf1 Qc4+ Kf2 Qb5 h5 Qc5+ Ke2 Qxc2+ Nd2 Bxf3+ gxf3 Nf8 f4 O-O-O Rhc1 Nd7 Rxc2 Nc5 Rxc5 Rd3 Kxd3 c6 Rxc6+ Kb7 Rxb6+ Kxb6 Nc4+ Ka6 Nxa5 Kb5 Nb3 Ka4 Nc1 Kb5 a4+ Ka5 b4+ Kb6 b5 Ka7 a5 Kb8 b6 Kc8 b7+ Kb8 a6 Kc7 b8=Q+ Kc6 Qd6+ Kb5 Qc5+ Kxc5 Ra5+ Kb4 Rc5 Ka3 Rc2 Kb4 Rc4+ Ka5 Na2 Kxa6 Ra4+ Kb7 Rb4+ Ka6 Rc4 Kb6 Rc7 Kxc7 Nc1 Kd7 Nb3 Kd8 h6 Kd7 Nd4 Kc8 Nc6 Kc7 Na7 Kb8 Nb5 Kb7 Na3 Kc8 Nc4 Kd7 Nd6 Ke6 Nb7 Kf7 Nd8+ Kf6 Ne6 Kg6 Ng7 Kf6 Nf5 Kxf5 h7 Kxf4 h8=Q Kg3 Qh3+ Kxh3
+END	73500	permanentes	4	500	draw	material	148	2	22	27	7	5	56	375	452
+USE	0	poison	d8	-
+USE	2	G16	e4	-
+USE	2	yin	e4	-
+SAN	e4 g6 Bc4 d6 Qh5 e6 Qxh7 Rxh7 Bxe6 Bxe6 e5 b5 exd6 Be7 dxe7 b4 Nc3 Rxh2 Rxh2 c6 d4 bxc3 bxc3 Kxe7 f4 f5 Be3 Bd5 Rh8 Nd7 Rxg8 Rxg8 Qh5 Nf6 Qxf5 gxf5 Ne2 Ke6 c4 Rh8 cxd5+ cxd5 Ng3 Rc8 Nxf5 Kxf5 Bf2 Re8+ Be3 Rxe3+ Kf1 Kxf4 g3+ Rxg3 a4 Rf3+ Kg2 Ke3 c3 Rf2+ Kg3 Ne4+ Kg4 Rg2+ Kf5 Rf2+ Kg4 Kd2 Rb1 Kd3 c4 dxc4 Rb3+ cxb3 d5 b2 d6 Ke2 a5 Rf8 d7 Rg8+ Kf4 b1=Q d8=Q Rg4+ Kxg4 Qb4 Qd2+ Qxd2 Kf5 Nf2 Ke5 Kd3 a6 Qb4 Kd5 Nd1 Ke6 Qf4 Kd5 Nf2 Kc6 Ng4 Kd5 Qe4+ Kc5 Qe8 Kb4 Qe5 Kb3 Qe6+ Ka3 Qxa6+ Kb3 Qb6+ Ka2 Nf2 Ka3 Kd2 Ka2 Qb1+ Kxb1 Kc3 Kc1 a6 Kb1 Kc4 Kc2 Ne4 Kb2 Nd2 Kc2 Ne4 Kc1 Kb3 Kd1 Nf6 Ke2 Nd7 Kf2 Kc4 Kf3 Kb3 Kf4 Nc5 Ke3 Ka3 Kd2 Kb3 Kc1 a5 Kd1 Ne4 Ke1 Nf6 Kd2 Ne4+ Kd1 Kb2 Ke2 Ka1 Kd1 a4 Kc1 Nc5 Kd2 Nb3+ Kc3 Nc5 Kc2 a3 Kc3 Na4+ Kb4 Kb2 Kxa4 Ka2 Ka5 Kb2 Kb4 a2 Ka4 Kc1 Ka3 Kb1 Kb4 a1=R Kb3 Ra5 Kc3 Ra3+
+END	73500	permanentes	5	750	loss	time	192	1	34	25	7	5	66	0	108
+USE	2	yin	e4	-
+SAN	e4 Nf6 exf6 d5 Qh5 g6 Qxd5 Qxd5 fxe7 Qe5+ Qe2 Bd7 exf8=Q+ Kxf8 Qxe5 Kg8 Qxh8+ Kxh8 h4 Ba4 h5 Nc6 hxg6 fxg6 Rxh7+ Kxh7 g3 Nb4 Bh3 a5 f4 c5 Bg4 c4 Bh5 Nxc2+ Kf1 gxh5 Nh3 Bd7 Ng5+ Kg8 Nh7 Bf5 Nf6+ Kg7 Nxh5+ Kh6 Ng7 Bd3+ Kf2 Kxg7 f5 Nxa1 f6+ Kf8 f7 Rc8 g4 b5 g5 Bf5 g6 Bxb1 b4 Ke7 f8=Q+ Rxf8+ Ke3 Ke8 bxa5 Bxg6 a6 Nc2+ Ke2 Bh5#
+END	73500	permanentes	6	1000	loss	mate	76	0	54	23	8	5	85	3	44
+FINAL	73500	permanentes	0	3	3	lost	85
+SAN	e4 c6 Bc4 Nh6 Qh5 Na6 Qxf7+ Nxf7 Bxf7+ Kxf7 f4 h5 h4 Rh7 e5 Kg6 e6 Nc7 exd7 c5 dxc8=Q Na6 Qxd8 Kf6 Qxa8 Kf7 Qxf8+ Kxf8 Nh3 b6 f5 Nb4 f6 c4 fxg7+ Kf7 g8=Q+ Kxg8 g4 Kf8 gxh5 Na6 d4 Rf7 Bh6+ Ke8 Be3 Rf3 h6 Rf2 Bxf2 Nb4 Nf4 a6 Ne6 Kf7 Ng7 Kg6 h5+ Kg5 Rh4 Nxc2+ Ke2 a5 Nf5 Nxd4+ Nxd4 e5 Rf4 a4 Bg3 exf4 Bxf4+ Kg4 Be5 c3 bxc3 Kxh5 h7 Kh4 h8=Q+ Kg4 Qh2 b5 Nxb5 Kg5 Qh4+ Kxh4 Bg3+ Kxg3 c4 Kg4 c5 Kf4 N5a3 Ke5 Nc3 Kf5 Nxa4 Ke5 Nc4+ Kd5 c6 Kxc4 Nc5 Kb5 c7 Kc6 c8=Q+ Kb5 Qa6+ Kxc5 Qb6+ Kc4 Qb4+ Kxb4 a4 Kc4 Rc1+ Kb3 Ra1 Kc4 Ra3 Kd4 Rc3 Kd5 Rc6 Kxc6 a5 Kb5 a6 Kb6 a7 Ka6 a8=Q+ Kb6 Qa7+ Kc6 Qc5+ Kxc5
+END	73600	gambitos	1	100	draw	material	140	3	4	0	3	1	7	390	460
+USE	0	poison	d8	-
+SAN	e4 Nc6 Bc4 e5 Qh5 Kd8 Qxf7 Nh6 Qxf8+ Rxf8 Bb3 d5 Bxd5 Nb4 Bxb7 Nxc2+ Ke2 Rf5 Bxa8 Rf8 Bd5 g6 Be6 Nf5 Bxc8 Nfd4+ Kd3 g5 Be6 Nb4+ Kc4 Nxa2 Rxa2 a5 Rxa5 Rxf2 Rxe5 g4 Kxd4 c5+ Kxc5 Rf8 Bxg4 Rf7 Re7 Rf2 Rxh7 Rf5+ Bxf5 Ke8 Re7+ Kxe7 e5 Kf8 e6 Ke7 Bh7 Kxe6 Bf5+ Kf6 Bg6 Kg7 Bh5 Kf6 Bg6 Kg7 Be8 Kf8 Bf7 Kg7 Bg6 Kh6 Bh5 Kg5 h3 Kf4 Bf3 Kg5 h4+ Kf5 h5 Kf6 Be4 Ke5 Bf5 Kf6 Bg6 Ke6 Be8 Kf6 Bf7 Kg7 g3 Kh8 h6 Kh7 Be6 Kg6 Bf5+ Kg5 Nh3+ Kf6 Ng5 Kxf5 Rh4 Kf6 Rf4+ Kxg5 Rg4+ Kxh6 Rh4+ Kg7 Rh8 Kg6 g4 Kg5 Rh6 Kxh6 g5+ Kg6 d3 Kh5 g6 Kh4 Bg5+ Kg3 Bh6 Kh4 Bf4 Kh5 Bh6 Kh4 Bf4 Kh3 Bg3 Kxg3 Nd2 Kg2 Nf1 Kh1 Nh2 Kg2 g7 Kh1 g8=Q Kxh2 Qg1+ Kh3 Qh2+ Kxh2 d4 Kh1 d5 Kg2 b3 Kf1 b4 Ke2 b5 Kd3 d6 Kd2 d7 Ke2 d8=Q Kf2 Qf6+ Kg1 Qh4 Kg2 Qh2+ Kxh2 b6 Kg1 b7 Kf1 b8=Q Kg1 Qg3+ Kf1 Qh2 Ke1 Qd2+ Kxd2
+END	73600	gambitos	2	300	draw	material	184	3	3	0	3	0	6	21	116
+SAN	e4 Nf6 Bc4 g6 Qh5 d5 Bxd5 Nxh5 Bxf7+ Kd7 Bxg6 b5 Bxh5 c5 Be8+ Kd6 Bxb5 a6 Bxa6 Rxa6 e5+ Kd5 c4+ Kc6 d4 Qd6 exd6 Rxa2 Rxa2 h6 dxc5 Bh3 Nxh3 Kxc5 dxe7 Kd4 exf8=Q Nd7 Qxh8+ Kc5 Bxh6 Kxc4 b3+ Kxb3 Qb2+ Kc4 Qb4+ Kxb4 Ra6 Kb3 Na3 Nb6 Rxb6+ Ka2 Rb2+ Kxa3 Ra2+ Kxa2 Rf1 Kb2 Nf4 Ka3 Nd5 Ka4 Nc7 Kb3 Nb5 Kb2 Bc1+ Ka1 Ba3 Kb1 Bb2 Ka2 Na3 Kb3 Bc3 Kxa3
+END	73600	gambitos	3	500	draw	time	78	3	3	0	4	0	7	0	42
+USE	0	midas	d1	-
+SAN	e4 a6 Bc4 e5 Qh5 Qf6 Qxf7+ Qxf7 Bxf7+ Kxf7 f4 exf4 e5 Nc6 g4 Nce7 e6+ Ke8 exd7+ Bxd7 Ne2 Nf6 Nxf4 Bb5 Ng6 Nf5 Nxh8 Nd4 Nf7 c6 Nd8 Ke7 Nxc6+ bxc6 g5 Nxc2+ Kf2 Ng4+ Kg3 h5 Re1+ Kd6 d4 Nxe1 g6 Ng2 Kxg2 a5 d5 Kc7 dxc6 Bd3 Nc3 a4 Nxa4 Ra7 Nb6 Bd6 Nc4 Bxc4 a4 Ba6 a5 Bc4 Be3 Nxe3+ Kf3 Be2+ Kxe3 Bb5 a6 Kb6 b3 Re7+ Kf2 Bxa6 Rxa6+ Kxa6 c7 Bc5+ Kf3 Kb7 c8=Q+ Kxc8 b4 Ba7 b5 Re6 b6 Re5 bxa7 Re1 a8=Q+ Kd7 Qd8+ Kxd8 h3 Re2 Kxe2 h4 Kd3 Kc8 Kc2 Kd7 Kd3 Kc8 Kc3 Kd8 Kd4 Ke8 Kd5 Kd7 Kd4 Ke6 Kc5 Ke7 Kb5 Kf6 Kc5 Kxg6 Kd5 Kh5 Ke5 g6 Kf4 g5+ Kf5 g4 hxg4+ Kh6 g5+ Kg7 g6 h3 Kg5 h2 Kf5 Kh8 g7+ Kg8 Kg6 h1=R Kf5 Rf1+ Kg6 Rf7 Kh6 Ra7 Kg6 Rd7 Kf6 Rd1 Kg6 Rd2 Kh6 Rh2+ Kg6 Rg2+ Kf5 Rg1 Kf6 Re1 Kg5 Re5+ Kh6 Re8 Kg6 Ra8 Kh6 Ra6+ Kg5 Ra1 Kf5 Rg1 Kf6 Rc1 Kf5 Rc5+ Kf6 Rc6+ Kg5 Ra6 Kh4 Ra1 Kh5 Rg1 Kh6 Kf7 g8=Q+ Kxg8 Kh5 Rh1+ Kg5 Kh8 Kf5 Rb1 Kg6 Rc1 Kf7 Rb1 Kf6 Rf1+ Ke7 Rf3 Ke8 Rh3 Kf8 Kh7 Kf7 Re3 Kf6 Ra3 Kf7 Ra5 Kf8 Ra1 Kf7 Ra5 Kf6 Rb5 Ke7 Rb7+ Kf8 Rb2 Kf7 Rb5 Kf8 Rb2 Ke7 Kg6 Kd6 Rb6+ Kd5 Rf6 Kd4 Ra6 Ke3 Kh6 Kd4 Ra2 Ke5 Rh2 Kf6 Kh7 Kf7 Rh5 Ke7 Rc5 Kf6 Rc7 Kf5 Rc5+ Ke4 Rc7 Kf4 Rb7 Kg5 Rb4 Kh5 Rb7 Kh4 Kg6 Kg3 Rb2 Kf4 Rc2 Kg4 Kf6 Kf4 Rc5 Ke4 Rc8 Kf4 Rc1 Kf3 Rc8 Kg4 Rc1 Kh4 Rh1+ Kg3 Re1 Kh4 Ke7 Kg5 Rd1 Kh5 Ra1 Kg4 Re1
+END	73600	gambitos	4	500	draw	fifty	290	3	2	1	2	0	5	162	310
+SAN	e4 d6 Bc4 Nc6 Qh5 g6 Qxg6 hxg6 Bxf7+ Kd7 Bxg8 Rxg8 d4 Qe8 d5 Kd8 dxc6 g5 cxb7 Bxb7 Bxg5 d5 Bxe7+ Qxe7 e5 Rb8 Nd2 Ke8 c4 Qxe5+ Ne4 Bb4+ Kf1 Qe7 cxd5 Qc5 Nxc5 Ke7 Nxb7 Rxb7 f4 Rb5 d6+ Bxd6 f5 a6 f6+ Kf7 h4 Rh8 Nf3 Bg3 Ne1 Rxb2 Nd3 Rc2 Ne5+ Ke6 Nd7 Rd8 Nc5+ Ke5 Nxa6 Rc6 Nxc7 Rd2 f7 Rd8 f8=Q Rxf8+ Ke2 Ke4 Nd5 Be1 Rhxe1 Kxd5 Red1+ Ke5 Rd5+ Kxd5 h5 Rf4 a4 Re6+ Kd2 Re5 Rd1 Rd4+ Kc3 Re2 Rxd4+ Ke5 Rd5+ Kxd5 g4 Rg2 h6 Rg3+ Kc2 Rg2+ Kd3 Ke5 g5 Rf2 g6 Rf8 g7 Rd8+ Kc4 Ke4 g8=Q Rb8 Qxb8 Kf5 Qf4+ Kxf4 h7 Kg3 h8=Q Kg4 Qh3+ Kxh3 a5 Kh4 a6 Kg5 Kd4 Kf6 Ke4 Kg6 Kd5 Kf7 a7 Kg8 a8=Q+ Kh7 Qg8+ Kxg8
+END	73600	gambitos	5	750	draw	material	138	3	2	0	3	0	5	93	162
+USE	2	G27	e4	-
+SAN	e4 c5 Bc4 e6 Qh5 g6 Qxg6 fxg6 Bxe6 dxe6 d4 h6 dxc5 Qe7 Bxh6 Qh7 Bxf8 Nc6 Be7 Nb4 Bd8 Nxc2+ Kf1 Ne3+ fxe3 b5 e5 a5 Bxa5 Qf7+ Nf3 Bd7 Bd8 Kxd8 c6 Be8 Nd2 Qe7 c7+ Kd7 c8=Q+ Rxc8 Nd4 g5 Nxe6 Qf7+ Nf3 Ke7 Nxg5 Qh5 Nf7 Rc2 Nxh8 Bc6 e6 Qf5 Ng6+ Kd8 Nh8 Re2 Kxe2 Nh6 e7+ Kc8 e8=Q+ Bxe8 a4 Qc2+ Nd2 Qc6 axb5 Bh5+ Nf3 Qc4+ Kd1 Qd3+
+END	73600	gambitos	6	1000	loss	time	76	2	1	0	3	0	4	0	44
+SAN	e4 g6 Bc4 c5 Qh5 gxh5 Bxf7+ Kxf7 g4 Qb6 gxh5 e6 h6 Qd8 f4 Nxh6 f5 Qh4+ Kf1 Qf4+ Nf3 Qxf3+ Kg1 Rg8#
+END	73600	gambitos	7	1000	loss	mate	24	1	0	0	1	0	1	564	576
+SAN	e4 e5 Bc4 Qe7 Qh5 g6 Qxg6 hxg6 Bxf7+ Kxf7 g3 Rh6 Nf3 Ke8 Nxe5 Qh7 Nxd7 Nxd7 f4 c5 d4 Nb6 dxc5 Bh3 cxb6 Bb4+ c3 Ba5 bxa7 Bxc3+ bxc3 Qg7 c4 Qxa1 g4 g5 fxg5 Ra6 e5 Qxe5+ Be3 Qxe3+ Kd1 Bxg4+ Kc2 Rxa2#
+END	73600	gambitos	8	1400	loss	mate	46	0	1	0	2	0	3	231	254
+FINAL	73600	gambitos	0	5	3	lost	3
+SAN	e4 a5 Bc4 Nh6 Qh5 Nc6 Qxf7+ Nxf7 Bxf7+ Kxf7 f4 h6 h4 Qe8 e5 Nb4 e6+ dxe6 f5 exf5 g4 c5 gxf5 c4 f6 Nc6 fxg7 Rh7 gxf8=Q+ Ke6 Qxe8 c3 Qxc8+ Kd5 Qxa8 Ke6 Nxc3 Rg7 Qxb7 Na7 Qxa7 Rg3 Qxe7+ Kxe7 Ne4 Rh3 Nxh3 Ke6 Nf4+ Ke7 Ne6 Kf7 N4g5+ Kg6 h5+ Kf5 Rh4 Kf6 Rf4+ Ke7 Nf7 Ke8 Nxh6 Kd7 Nc7 a4 Rxa4 Kc6 Nb5 Kxb5 b4 Kc6 c4 Kb7 Ra7+ Kb8 Rb7+ Kxb7 b5 Ka7 a4 Kb6 Ba3 Ka5 Bc5
+END	73600	permanentes	1	100	draw	stalemate	85	3	4	0	3	1	7	471	516
+SAN	e4 Nc6 Bc4 g5 Qh5 d5 Qxf7+ Kxf7 exd5 Nd4 f3 Nxf3+ gxf3 h6 f4 gxf4 Nf3 b6 h3 b5 Bxb5 Rb8 Ng5+ hxg5 Be8+ Qxe8 d3 Rb4 Bxf4 Rh6 Bxg5 Rhb6 Bxe7 Bg4 hxg4 Kxe7 d6+ Kxd6+ Kf1 Ke7 Nc3 Rf6+ Ke2 Kd7+ Ne4 Rd6 g5 Kc6 c3 Rxb2+ Kd1 Ne7 Nxd6 Qd8 Nc4 Rb1+ Rxb1 Qd5 Rb6+ cxb6 Nxb6 Qc5 Nc4 Kb7 Nd6+ Ka6 a3 Qe5 g6 Qf6 Nb7 Qh4 Rxh4 Nf5 Na5 Bxa3 Ra4 Bb2 Nc4+ Kb7 Nxb2 Ne7 Rxa7+ Kb8 Rxe7 Ka8 Rd7 Kb8 Rb7+ Kc8 Rc7+ Kb8 Ra7 Kxa7 g7 Kb7 g8=Q Ka6 Na4 Ka5 Nc5 Kb6 Nb7 Ka7 Na5 Ka6 Qa8+ Kb5 Nc6 Kb6 Qa5+ Kxc6 Qb6+ Kd5 d4 Ke4 c4 Kd3 Qb3+ Ke4 Qd3+ Kxd3 c5 Kc4 d5 Kxd5 c6 Kd6 c7 Kxc7
+END	73600	permanentes	2	300	draw	material	130	3	1	0	3	0	4	165	170
+USE	90	time	-	-
+SAN	e4 d5 Bc4 Be6 Qh5 dxc4 Qxf7+ Kxf7 f4 b5 g4 h5 gxh5 b4 f5 Bc8 f6 exf6 d4 Bc5 dxc5 Qe7 Bg5 Bb7 Bxf6 c6 Bxe7 Ke8 Bf6 Nxf6 e5 Ng4 e6 Ne5 h6 Rh7 hxg7 b3 g8=Q+ Ke7 Qxh7+ Kxe6 Qxb7 bxc2 Qxa8 c1=Q+ Ke2 Ng4 Qxb8 Qe3+ Kd1 Nh6 Qxa7 Qf4 Qg7 Qf1+ Kd2 Nf7 Qxf7+ Kxf7 h4 Ke7 h5 Qg2+ Ne2 Kd7 b4 Qd5+ Nd4 Qxh1 Nxc6 Kc7 Nd8 Kxd8 c6 Qh2+ Kd1 Qb2 c7+ Kd7 c8=Q+ Kxc8 Nc3 Qh2 Nb5 Qg1+ Kc2 Qb1+ Rxb1 Kb7 Na7 c3 Kxc3 Kb8 b5 Kb7 Rb4 Kb8 b6 Kb7 Ra4 Kxb6 Nc6 Kc5 Ne5 Kd5 Nc4 Ke4 Ne3+ Kf3 Re4 Ke2 Rd4 Ke1 Rd1+ Ke2 Nf1 Kf2 Nh2
+END	73600	permanentes	3	500	win	time	119	3	3	0	5	0	8	57	0
+SAN	e4 d6 Bc4 e5 Qh5 Qe7 Qxf7+ Qxf7 Bxf7+ Kxf7 f4 exf4 e5 c6 exd6 h6 g4 h5 gxh5 Ke8 d7+ Bxd7 Ne2 Ke7 Nxf4 Bf5 Ne6 Kf7 Nxf8 Nh6 Nh7 Ng4 Nf6 Nxf6 d3 c5 h6 Re8+ Be3 Nbd7 hxg7 Rxe3+ Kf1 Rxd3 g8=Q+ Rxg8 cxd3 Ne5 d4 Bg4 dxe5 a5 exf6 Kxf6 h4 Be6 Rh2 Rf8 h5 Ke7+ Ke2 Rf4 b4 Bc4+ Ke3 Re4+ Kxe4 Kf6 bxa5 Be6 Re2 Bh3 h6 Bf5+ Kd5 c4 Kxc4 Bg4 Re6+ Kf7 Re7+ Kg6 Rxb7 Be2+ Kd5 Kxh6 Rf7 Kg6 Rf4 Bd3 Rf7 Kxf7 a6 Be2 Nc3 Bg4 Rg1 Kf8 Rxg4 Ke8 Rg8+ Kf7 Rf8+ Kg7 Rf7+ Kg6 Rh7 Kf5 Ne4 Kg4 Rh4+ Kf3 Nf2 Ke3 Rd4 Ke2 Rd2+ Ke1 Re2+ Kf1 Re1+ Kg2 Rg1+ Kxg1 Nh1 Kh2 Nf2 Kg2 Nh1 Kh3 Nf2+ Kg2 Nh1 Kh2 Ng3 Kg2 Ne4 Kf3 Ng3 Kxg3 a3 Kh4 a4 Kg3 Ke4 Kf2 Kf4 Kg1 Kg3 Kf1 Kf4 Kg1 Kg4 Kh2 Kg5 Kh1 Kg4 Kg1 Kh4 Kh1 Kh3 Kg1 a5 Kf2 Kh2 Kf3 a7 Kf2 a8=Q Kf1 Qh1+ Kf2 Qf1+ Kxf1 Kh1 Ke1 Kg2 Ke2 a6 Kd2 a7 Kc1 a8=Q Kb1 Qa2+ Kxa2
+END	73600	permanentes	4	500	draw	material	186	3	2	0	2	0	4	381	414
+SAN	e4 d6 Bc4 e6 Qh5 c6 Qxf7+ Kxf7 Bxe6+ Kxe6 f4 Ne7 Nf3 h6 f5+ Kf6 g3 g6 fxg6 c5 Ng5 Kg7 Nh7 d5 Nxf8 Bf5 exf5 Rxf8 h4 Re8 Rf1 Nxf5+ Kf2 Qe7 h5 Qd6 d4 cxd4 Bxh6+ Kg8 g4 Qg3#
+END	73600	permanentes	5	750	loss	mate	42	2	0	0	2	0	2	297	258
+SAN	e4 d6 Bc4 e6 Qh5 c6 Qxf7+ Kxf7 Bxe6+ Kxe6 d4 Kf7 Bf4 c5 Bxd6 Qa5+ Nc3 Be7 Bxe7 Nf6 Bxf6 Bg4 Bxg7 Kxg7 dxc5 Kh6 Nh3 Qa6 Ng5 Rf8 Nxh7 Rg8 Ng5 Rg6 h4 Qc4 h5 Rxg5 Rh3 Qe6 Rh4 Qe7 Rxg4 Qe6 Rxg5 Kxg5 h6 Kh5 Nd5 Qxe4+ Ne3 Qf4 g4+ Kg5 Ng2 Qf3 Ne3 Kg6 Nf5 Qd1+ Rxd1 Nc6 Ne7+ Kg5 Nxc6 bxc6 Rd4 Rf8 Rf4 Kxh6 Rxf8 Kg6 Rf6+ Kg5 Rxc6 Kf4 f3 Ke3 g5 Kf4 g6 Kf5 Rf6+ Kxf6 c6 Kf5 f4 Kxf4 c4 Kg5 g7 Kf6 g8=Q Kf5 c5 a5 Qg5+ Kxg5 b4 Kg6 bxa5 Kh6 a3 Kh7 a6 Kg7 c7 Kg6 c8=Q Kg7 Qh8+ Kf7 Qf6+ Ke8 Qe7+ Kxe7 a4 Kd7
+END	73600	permanentes	6	1000	draw	time	118	2	2	6	6	2	14	0	2
+USE	2	G11	f8	-
+SAN	e4 d6 Bc4 e6 Qh5 Be7 Qxf7+ Kxf7 Bxe6+ Bxe6 Nf3 c5 g4 g6 g5 Bd7 h4 Kg7 h5 gxh5 Rxh5 Be8 Rxh7+ Rxh7 g6 Rh1+ Ng1 Nc6 Nc3 Rxg1+ Ke2 Nd4+ Ke3 Bg5+ f4 Bxf4+ Kxf4 Qg5#
+END	73600	permanentes	7	1000	loss	mate	38	1	9	0	3	2	12	600	562
+USE	0	virus	d8	-
+USE	0	hammer	d8	-
+SAN	e4 e5 Bc4 Nc6 Qh5 d5 Qxf7+ Kxf7 Bxd5+ Be6 Bxc6 bxc6 f4 exf4 g4 Nf6 g5 Nd7 g6+ hxg6 Nh3 Rxh3 e5 Bf5 d4 f3 Bf4 Be7 Bg5 Bb4+ c3 Be7 Bxe7 Kxe7 e6 Kxe6 b4 f2+ Kxf2 Kf7 b5 c5 dxc5 Nf6 Rf1 Re8 c6 Rh7 Rg1 Ne4+ Kf3 Rh3+ Rg3 Rxh2 Rxg6 Rh7 Rxg7+ Rxg7 c4 Kg8 c5 Rf8 b6 axb6 cxb6 Bd7+ Kxe4 Bxc6+ Kd3 Rd7+ Ke2 Re8+ Kf2 Rf7+ Kg3 Re3+ Kh4 Bd7 bxc7 Re4+ Kh5 Rf5+ Kh6 Re6#
+END	73600	permanentes	8	1400	loss	mate	84	0	0	6	3	1	9	228	216
+FINAL	73600	permanentes	1	4	3	lost	9
+CLOCK 8284.00s / 82.848s = 99.99x
+LAB OK
+[rotas026]
+CLOCK 122.00s / 1.229s = 99.26x
+SAN | 1 | 1 | e4 e5 Nc3 c6 d4 d6 dxe5 dxe5 Qxd8+ Kxd8 Bd2 f6 f4 Nd7 O-O-O Ke8 f5 a5 Nf3 a4 g4 a3 b3 Nc5 Rg1 b5 g5 b4 Na4 Nxe4 Nb6 Rb8 Nxc8 Bc5 Ba6 Nxd2 Nxd2 Be3 Rg3 Bf4 Rd3 fxg5 Nd6+ Ke7 Kb1 Nf6 N2e4 Bxh2 Nxg5 Nd5 Nde4 Bf4 Bc4 g6 Rxd5 gxf5 Rd7+ Kf8 Rf7+ Kg8 Nf6#
+RESULT | 1 | 1 | win | mate | 61 | cash | 75 | earned | 10 | seed | 90730 | token | space2
+UPGRADE | space | 10 | balance | 62
+CLOCK 184.00s / 1.848s = 99.54x
+SAN | 1 | 2 | Nc3 c5 e4 Nc6 Nf3 Nf6 d4 cxd4 Nxd4 d6 Bb5 Qc7 Nd5 Nxd5 exd5 a6 Qe2 axb5 Nxb5 Qb8 Bf4 e5 Qc4 exf4 dxc6 Be6 Qc3 bxc6 Qxc6+ Kd8 Nxd6 Bxd6 O-O-O Ke7 Rxd6 Qxd6 Qf3 Rad8 Qd3 Qxd3 cxd3 g5 h4 Rc8+ Kb1 Ra8 b3 Rhb8 hxg5 h5 Rxh5 Bf5 Rh3 Kd6 Rh6+ Bg6 Rxg6+ fxg6 f3 Kc5 d4+ Kxd4 Kb2 Re8 Ka1 Rac8 b4 Re1+ Kb2 Ke3 a3 Rg1 b5 Rxg2+ Kb3 Rd2 b6 Rdd8 b7 Rb8 Ka2 Rxb7 a4 Rd1 a5 Rbb1 a6 Ra1+ Kb2 Kd3 Kb3 Rdb1#
+RESULT | 1 | 2 | loss | mate | 92 | cash | 70 | earned | 8 | seed | 90831 | token | reroll2
+UPGRADE | reroll | 10 | balance | 57
+CLOCK 142.00s / 1.429s = 99.34x
+SAN | 1 | 3 | c4 e5 Nc3 Nf6 Nf3 Nc6 a3 g6 d3 d5 cxd5 Nxd5 g3 Bg7 Bg2 O-O Nxd5 Be6 Nb4 a5 Nxc6 Qd6 Ncxe5 Rad8 Bf4 Bh3 Bxh3 Qa6 Nxf7 Rxf7 Qb3 a4 Qa2 Re8 Ng5 Re7 Nxf7 Rxf7 O-O Qb6 Be6 Kh8 Bxf7 Qf6 Qc4 b5 Qa2 Qf5 Bd5 b4 axb4 g5 Bxc7 Qd7 Qxa4 Qxd5 Qa8+ Qg8 Bd8 g4 Ra3 Bd4 Kh1 Be5 b3 Bd4 Ra6 Qf8 Bf6+ Bxf6 Qxf8#
+RESULT | 1 | 3 | win | mate | 71 | cash | 66 | earned | 9 | seed | 90930 | token | -
+CLOCK 70.00s / 0.710s = 98.56x
+SAN | 2 | 1 | e4 e5 Nf3 Nc6 Nc3 Nf6 d4 d5 dxe5 Nxe4 Qxd5 Qxd5 Nxd5 Nb4 Bd3 c6 Nc7+ Ke7 Nxa8 Nxc2+ Bxc2 Nxf2 Rg1 Nh3 gxh3 Be6 Be3 Bd5 Rf1 Be6 Rd1 h6 Bc5+ Ke8 Nc7#
+RESULT | 2 | 1 | win | mate | 35 | cash | 75 | earned | 10 | seed | 91730 | token | falseBottom2
+UPGRADE | falseBottom | 10 | balance | 59
+CLOCK 142.00s / 1.428s = 99.45x
+SAN | 2 | 2 | e4 c5 Nf3 e6 c3 d5 e5 d4 Bb5+ Bd7 a4 Ne7 Qe2 a6 Bd3 Bc6 O-O Bxf3 Qxf3 Nbc6 Qe2 g6 Na3 Qd7 Nc4 Qd8 Nd6+ Kd7 Nxf7 Qc7 Nxh8 Nxe5 cxd4 N5c6 Bc4 Nd5 Qe4 Nf4 Re1 Nd8 d3 Qc6 Qxf4 Ke8 d5 g5 Qxg5 Qc7 dxe6 Qxh2+ Kxh2 Bd6+ f4 Be7 Qh5+ Kf8 Ng6+ Kg8 Nxe7+ Kf8 Rb1 h6 Qxh6+ Kxe7 Qg7+ Nf7 exf7+ Kd6 Re6+ Kc7 f8=Q#
+RESULT | 2 | 2 | win | mate | 71 | cash | 70 | earned | 11 | seed | 91841 | token | luck2
+UPGRADE | luck | 10 | balance | 56
+CLOCK 174.00s / 1.751s = 99.37x
+SAN | 2 | 3 | e4 c5 Nf3 a6 d4 cxd4 Be2 Nc6 Nxd4 g6 Nxc6 dxc6 Qxd8+ Kxd8 Be3 Nf6 Nd2 Be6 Bc4 Ng4 Bd4 Rg8 Bxe6 fxe6 Rd1 Ke8 h3 Nh6 Nb3 Nf7 e5 Bg7 f4 g5 g3 gxf4 gxf4 Bh6 Rf1 Rg2 Nc5 Rxc2 Nxe6 Kd7 Bc3+ Kc8 Rg1 Nd6 Rg8+ Kd7 Nc5+ Kc7 Rxa8 Kb6 Nd7+ Kb5 exd6 exd6 Rxd6 Rc1+ Ke2 Rc2+ Ke3 Rg2 Rxh6 Rg3+ Kf2 Rxc3 bxc3 Ka5 Rh5+ c5 Rxc5+ b5 Rac8 Ka4 R5c6 Ka5 Ne5 h5 h4 b4 Nc4+ Kb5 Rb6+ Ka4 Rxb4#
+RESULT | 2 | 3 | win | mate | 87 | cash | 65 | earned | 9 | seed | 91935 | token | -
+CLOCK 126.00s / 1.269s = 99.30x
+SAN | 3 | 1 | e4 d6 d4 Nd7 Nf3 e5 Nc3 h6 Bc4 c6 a4 a5 Qe2 Ngf6 Be3 Nb6 Bb3 Nbd7 O-O-O Be7 dxe5 Ng4 exd6 Bg5 Nxg5 Nxe3 Bxf7+ Kf8 Ne6+ Kxf7 Nxd8+ Kf8 Qxe3 Ke8 Ne6 Nc5 Nxc5 Bd7 Rd3 Bc8 Nd1 b6 Nb3 c5 Qe1 Ba6 d7+ Ke7 Rd5 Rhf8 Ne3 Bc4 Nxc4 Rxf2 Qxf2 Rb8 d8=B+ Ke8 Re5+ Kxd8 Qf7 g5 Re8#
+RESULT | 3 | 1 | win | mate | 63 | cash | 75 | earned | 10 | seed | 92730 | token | royalMail2
+UPGRADE | royalMail | 5 | balance | 69
+CLOCK 240.00s / 2.400s = 99.99x
+SAN | 3 | 2 | e4 c6 d4 d5 e5 f6 Nf3 g6 Bd3 Bg4 Nbd2 Qc8 O-O Nh6 Re1 f5 c4 e6 Qc2 Qd7 Ng5 Nf7 Nxf7 Qxf7 cxd5 Be7 d6 Bh4 Nc4 Na6 Qc3 g5 Ne3 Bh5 Nd1 O-O b4 b5 Qa3 Nb8 Bc2 a5 bxa5 f4 Bd2 Qa7 Qc3 Nd7 Qd3 Bg6 Qb3 Bxc2 Qxc2 Qxd4 Bc3 Qc4 Nb2 Qc5 Nd3 Qc4 g3 Rxa5 a4 b4 Nxb4 fxg3 hxg3 Rf3 Re4 Rxc3 Rxc4 Rxc2 Nxc2 c5 Re4 h5 Rb1 Nxe5 Rxe5 Kf7 Ree1 g4 gxh4 Ra7 Kh1 Rd7 Re3 Kf6 Ra1 Kg6 Rg3 Rb7 d7 e5 d8=Q Kg7 Qg5+ Kf7 Qf5+ Kg7 Qg5+ Kf8 Qf5+ Ke7 Qxe5+ Kf8 Qh8+ Kf7 Qxh5+ Kf6 Qg5+ Kf7 Qd5+ Kf6 Qg5+ Kf7 Qh5+ Kg7 Qxg4+
+RESULT | 3 | 2 | win | time | 119 | cash | 79 | earned | 10 | seed | 92833 | token | discount2
+UPGRADE | discount | 5 | balance | 72
+CLOCK 170.00s / 1.708s = 99.55x
+SAN | 3 | 3 | c4 c6 d4 d5 Nf3 Bf5 Qb3 Qb6 Nc3 Qxb3 axb3 e6 Nh4 Bc2 Nf3 Bb4 Bf4 Bxb3 c5 Nd7 Nd2 e5 Bxe5 Nxe5 Nxb3 Nc4 Kd1 Nf6 e3 Ng4 Ke2 Nxb2 Na2 Nd3 f3 Be1 fxg4 Nf2 Rg1 Nxg4 Rxe1 Nxh2 Rb1 Kf8 g3 b6 Nd2 g5 Kd3 h5 Bg2 Kg7 cxb6 axb6 Nc3 h4 gxh4 Ng4 Bf3 Nxe3 Kxe3 Rxh4 Kd3 Rh3 Kc2 Ra6 Rbf1 Kg6 Rh1 g4 Rxh3 Ra2+ Nxa2 f5 Rg3 f4 Rxg4+ Kf5 Rfg1 Kf6 Rxf4+ Ke7 Rg7+ Kd6 Rf6#
+RESULT | 3 | 3 | win | mate | 85 | cash | 81 | earned | 9 | seed | 92930 | token | -
+CLOCK 66.00s / 0.669s = 98.66x
+SAN | 4 | 1 | e4 d6 d4 e5 Nf3 exd4 Nxd4 Be7 Nc3 Nc6 Bb5 Bf6 Nxc6 Qd7 Ne5 Qxb5 Nxb5 Bd8 Nxd6+ cxd6 Nc4 Ba5+ c3 Bxc3+ bxc3 Nf6 Nxd6+ Ke7 Ba3 Bg4 Nf5+ Ke8 Nxg7#
+RESULT | 4 | 1 | win | mate | 33 | cash | 75 | earned | 10 | seed | 93730 | token | counteroffer2
+UPGRADE | counteroffer | 10 | balance | 60
+CLOCK 186.00s / 1.869s = 99.54x
+SAN | 4 | 2 | e4 d5 exd5 Nf6 Bb5+ Bd7 Bxd7+ Nbxd7 c4 g6 Nf3 Nb6 b3 Bg7 Nc3 a5 a4 O-O d4 Nbd7 O-O Re8 Ra2 Rc8 Re2 c6 dxc6 bxc6 Rfe1 e6 h3 h6 Bf4 c5 d5 Nf8 Ne5 N6d7 Bg3 Bxe5 Bxe5 exd5 Bc7 Qxc7 Rxe8 Rxe8 Rxe8 Nf6 Nxd5 Qd6 Nxf6+ Qxf6 Qe1 Qb2 Kf1 Qxb3 Qc1 h5 g3 h4 Qh6 Qd3+ Kg2 Qd6 Qxh4 f5 Qd8 Qxd8 Rxd8 Kf7 h4 g5 hxg5 f4 f3 Ne6 Ra8 Ke7 gxf4 Nc7 Ra7 Kd8 g6 Kd7 g7 Kc6 g8=Q Kd6 Qf8+ Kc6 Qf6+ Ne6 Qxe6#
+RESULT | 4 | 2 | win | mate | 93 | cash | 71 | earned | 11 | seed | 93843 | token | hourglass2
+UPGRADE | hourglass | 10 | balance | 56
+CLOCK 138.00s / 1.389s = 99.37x
+SAN | 4 | 3 | e4 c5 Nf3 e6 Nc3 b6 d4 Bb7 d5 Ne7 Bc4 Na6 Nb5 Nc8 Bf4 d6 dxe6 f6 Qe2 Nc7 Nxc7+ Qxc7 a4 g5 Bg3 h6 h4 Rh7 hxg5 Be7 a5 fxg5 Bd5 g4 Nh4 Bxd5 exd5 Bf6 c3 Qb7 Qxg4 Rg7 Qf5 Bxc3+ bxc3 bxa5 O-O Ne7 Qf3 Qa6 Nf5 Rxg3 fxg3 Kd8 Qf4 a4 Nxe7 c4 Nc6+ Kc7 Rab1 Qb6+ Rxb6 a3 Ra6 Kc8 Qf7 Rb8 Qd7#
+RESULT | 4 | 3 | win | mate | 69 | cash | 65 | earned | 9 | seed | 93930 | token | -
+DONE | 12 | wins | 11 | draws | 0 | losses | 1 | plies | 879 | shop returns | 12 | upgrades | 8 | restores | 61 | gambits | 6
+LAB OK
+[ritmo026]
+GAME interest #01 elo=100 win mate plies=25 clocks=574/576 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME interest #02 elo=300 win mate plies=49 clocks=250/252 start=9 gain=0 payout=7 interest=2 end=16 lives=3
+GAME interest #03 elo=500 win mate plies=45 clocks=74/76 start=16 gain=0 payout=10 interest=4 end=26 lives=3
+GAME interest #04 elo=500 win mate plies=47 clocks=592/554 start=20 gain=0 payout=9 interest=5 end=29 lives=3
+GAME interest #05 elo=750 win mate plies=43 clocks=256/258 start=21 gain=0 payout=10 interest=5 end=31 lives=3
+GAME interest #06 elo=1000 win mate plies=79 clocks=80/42 start=23 gain=0 payout=11 interest=5 end=34 lives=3
+GAME interest #07 elo=1000 win mate plies=63 clocks=576/538 start=24 gain=3 payout=9 interest=5 end=36 lives=3
+GAME interest #08 elo=1400 win mate plies=69 clocks=270/232 start=28 gain=9 payout=10 interest=5 end=47 lives=3
+GAME interest #09 elo=1800 win mate plies=101 clocks=58/20 start=28 gain=15 payout=11 interest=5 end=54 lives=3
+GAME interest #10 elo=1800 win mate plies=43 clocks=556/558 start=29 gain=12 payout=9 interest=5 end=50 lives=3
+GAME interest #11 elo=2200 win mate plies=103 clocks=196/198 start=26 gain=21 payout=10 interest=5 end=57 lives=3
+GAME interest #12 elo=2800 win mate plies=97 clocks=141/24 start=31 gain=18 payout=11 interest=5 end=60 lives=3
+END interest won wins=12 draws=0 losses=0 interest=52 cash=60
+GAME tempo #01 elo=100 win mate plies=59 clocks=540/542 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #02 elo=300 win mate plies=29 clocks=270/272 start=1 gain=0 payout=5 interest=0 end=6 lives=3
+GAME tempo #03 elo=500 win mate plies=69 clocks=50/52 start=2 gain=0 payout=6 interest=0 end=8 lives=3
+GAME tempo #04 elo=500 win mate plies=23 clocks=576/578 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #05 elo=750 win mate plies=69 clocks=229/232 start=3 gain=0 payout=5 interest=0 end=8 lives=3
+GAME tempo #06 elo=1000 win mate plies=53 clocks=105/68 start=0 gain=0 payout=6 interest=0 end=6 lives=3
+GAME tempo #07 elo=1000 win mate plies=53 clocks=586/548 start=0 gain=0 payout=4 interest=0 end=4 lives=3
+GAME tempo #08 elo=1400 win mate plies=99 clocks=240/202 start=0 gain=9 payout=7 interest=2 end=16 lives=3
+GAME tempo #09 elo=1800 win time plies=119 clocks=98/0 start=2 gain=9 payout=7 interest=2 end=18 lives=3
+GAME tempo #10 elo=1800 win mate plies=77 clocks=563/524 start=0 gain=9 payout=6 interest=2 end=15 lives=3
+GAME tempo #11 elo=2200 win mate plies=85 clocks=254/216 start=11 gain=9 payout=10 interest=5 end=30 lives=3
+GAME tempo #12 elo=2800 win mate plies=29 clocks=85/96 start=7 gain=9 payout=10 interest=4 end=26 lives=3
+END tempo won wins=12 draws=0 losses=0 interest=17 cash=26
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:38->39:33 fen=r3kbnr/p3pppp/n7/q1P5/8/2N5/PPP1PPPP/R1BQKBNR w KQkq - 0 4
+GAME press #01 elo=1800 win mate plies=107 clocks=490/494 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+ REBUY quake $5
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=6 material=39:39->39:31 fen=r3kbnr/p3pppp/8/q1p5/4P3/5N2/PPPPBPPP/RNBQK2R w KQkq - 0 4
+GAME press #02 elo=2200 win mate plies=65 clocks=232/236 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+END press shop wins=2 draws=0 losses=0 interest=2 cash=10
+CLOCK 3411.00s / 155.899s = 21.88x
+LAB OK

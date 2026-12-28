@@ -1,0 +1,21 @@
+attacker	defense	choice	d8c8_jogado	mate_por_d8c8	escapes	outcome	reason	plies	fen	SAN
+w	a7a5	b1d2	0	0	-	win	mate	3	rnBQkbnr/1pPPPppp/8/p7/3P4/8/PPP1PPPP/RNBQKBNR w KQkq a6 0 2	d4 a5 Nd2#
+w	a7a6	b1d2	0	0	-	win	mate	3	rnBQkbnr/1pPPPppp/p7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 a6 Nd2#
+w	b7b5	b1d2	0	0	-	win	mate	3	rnBQkbnr/p1PPPppp/8/1p6/3P4/8/PPP1PPPP/RNBQKBNR w KQkq b6 0 2	d4 b5 Nd2#
+w	b7b6	b1d2	0	0	-	win	mate	3	rnBQkbnr/p1PPPppp/1p6/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 b6 Nd2#
+w	b8a6	b1d2	0	0	-	win	mate	3	r1BQkbnr/ppPPPppp/n7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Na6 Nd2#
+w	b8c6	b1d2	0	0	-	win	mate	3	r1BQkbnr/ppPPPppp/2n5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nc6 Nd2#
+w	c7c5	b1d2	0	0	-	win	mate	3	rnBQkbnr/pp1PPppp/8/2P5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 c5 Nd2#
+w	c7c6	b1d2	0	0	-	win	mate	3	rnBQkbnr/pp1PPppp/2P5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 c6 Nd2#
+w	d7d5	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppP1Pppp/8/3P4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 d5 Nd2#
+w	d7d6	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppP1Pppp/3P4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 d6 Nd2#
+w	e7e5	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPP1ppp/8/4P3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 e5 Nd2#
+w	e7e6	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPP1ppp/4P3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 e6 Nd2#
+w	f7f5	e7f8q	0	0	-	win	mate	3	rnBQkbnr/ppPPP1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq f6 0 2	d4 f5 exf8=Q#
+w	f7f6	e7f8q	0	0	-	win	mate	3	rnBQkbnr/ppPPP1pp/5p2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 f6 exf8=Q#
+w	g7g5	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPPPp1p/8/6p1/3P4/8/PPP1PPPP/RNBQKBNR w KQkq g6 0 2	d4 g5 Nd2#
+w	g7g6	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPPPp1p/6p1/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 g6 Nd2#
+w	g8f6	b1d2	0	0	-	win	mate	3	rnBQkb1r/ppPPPppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nf6 Nd2#
+w	g8h6	b1d2	0	0	-	win	mate	3	rnBQkb1r/ppPPPppp/7n/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 Nh6 Nd2#
+w	h7h5	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPPPpp1/8/7p/3P4/8/PPP1PPPP/RNBQKBNR w KQkq h6 0 2	d4 h5 Nd2#
+w	h7h6	b1d2	0	0	-	win	mate	3	rnBQkbnr/ppPPPpp1/7p/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2	d4 h6 Nd2#

@@ -1,0 +1,77 @@
+LAB	ChessTower_lab_suite027	audio=off	sound=off	window=false
+Suite	calibration
+CLOCK 150.00s / 1.499s = 100.05x
+Suite	chess
+OK chess: perft, SAN, FEN, regras, resultados e turnos especiais
+Suite	run
+OK  Torre, loja, vidas, relógios, perfil, treino e retomada
+Suite	coverage
+OK  Efeitos de 27 gambitos, 26 coringas, combinações e retomada
+OK  8 famílias, evolução 100/75, pacotes, reserva, recompra, trocas e salvamentos antigos
+OK  Pacotes sem repetição, raridade esgotada, garantia, cópias e troca após salvar
+OK  C18 C29 C30 C34 — carimbos, bazar, reembolso e fundição
+OK  C04 C11 C16 C27 C28 — bônus da partida e da próxima loja
+OK  C20 — troca das damas e substituição de carta
+OK  132 cartas, 16 tokens, 6 pacotes, preços, probabilidades, compra e venda
+OK  Efeitos de batalha ativados	34	C01 C02 C03 C04 C05 C07 C08 C09 C11 C12 C13 C14 C15 C17 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C31 C32 C33 C35 G08 G15 G16 G17 G27 G29
+OK movement	C03	f1e2
+OK movement	C05	e6d7
+OK movement	C08	b1b2
+OK movement	C17	c5d5
+OK movement	C21	e5g5
+OK movement	C22	a2a3
+OK movement	C23	c1c2
+OK movement	C31	d5d6q
+OK movement	C32	a1g3
+OK movement	C33	e5e7
+OK movement	G01	e2f2
+OK movement	G02	e4e3
+OK movement	G03	e2d3
+OK movement	G04	e3e2
+OK movement	G05	d4c3
+OK movement	G06	c1d1
+OK movement	G07	e5e3
+OK movement	G21	d4f5
+OK movement	G22	c1e3
+OK movement	G23	d4e7
+OK movement	G24	a1c1
+OK movement	G25	a1h1
+OK movement	G26	c2c4
+OK movement	G31	c1h1
+OK movement	G32	c2c3
+OK movement	G33	c3c6
+OK movement	G34	a1d5
+OK movement	G35	c3h1
+OK restriction	G10	d7d6
+OK restriction	G11	h8h5
+OK restriction	G28	c7d6
+OK movimentos: 31 cartas, UCI, segurança dos reis, direitos especiais e efeitos
+OK  C10, sentinela, simulação, cravadas, escudo, restrições e trocas
+OK  Rosa dos Ventos, Conselho de Guerra e Ultimato
+OK  Bateria Imperial, A Falange, Buraco de Minhoca e decisões do Stockfish no Ultimato
+OK  Gráfica, Fênix, Tríplice Coroa, Livro, retomada e protocolo
+OK	34	jokers	C01 C02 C03 C04 C05 C07 C08 C09 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C22 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C35
+OK	35	gambits	G01 G02 G03 G04 G05 G06 G07 G08 G09 G10 G11 G12 G13 G14 G15 G16 G17 G18 G19 G20 G21 G22 G23 G24 G25 G26 G27 G28 G29 G30 G31 G32 G33 G34 G35
+OK  132/132 cartas, incluindo as dez lendárias, loja e combate
+Suite	card_art
+OK  132 cartas ilustradas, 8 tokens com 8 evoluções e 6 pacotes
+Suite	matches
+OK  12 campanhas, 107 partidas, 5347 ações, 578 gambitos, 228 turnos extras, 599 retomadas
+Suite	net
+OK  TCP, filas, lances, relógios, resultados e hospedagem
+Suite	engine
+Dicas com cinco coringas em 0.54s
+Stockfish UCI, filtros e troca de posição passaram.
+Suite	danger
+Terremoto público, retiradas nas duas cores e prioridade do mate passaram.
+Suite	impact
+OK  Cópia, sobreposição, inversão da Martelada, alvo móvel e retomada
+Suite	response_net
+OK  Terremoto, conversão, cura, Pandemia e promoção nas duas cores com dois clientes TCP e árbitro
+Suite	resale
+OK  Revenda por pacote, duas escolhas, trocas, remoção, recarga, Café e Correio
+Suite	tokens
+OK  8 famílias, evolução 100/75, pacotes, reserva, recompra, trocas e salvamentos antigos
+Suite	infection
+OK  Conversão, ordem de dano, proteção, controle, restauração e tempo por fase
+LAB OK

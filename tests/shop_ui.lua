@@ -57,6 +57,10 @@ return function(a,t)
     inspect("offers1","rook-removal","A remoção não conta como captura.")
     confirm("offers1","buy")
     inspect("jokers2",nil,"0 alvos no início da partida.")
+    r.offers[1]="rookMan"
+    t.frame()
+    inspect("offers1","rookman-027","EvilRookMan remove as duas torres.")
+    r.offers[1]=false
     confirm("packs1","buy")
     r.pack.choices={"doubleGold","C25","press","monitor","strongVirus","phoenix"}
     t.resize(880,495)

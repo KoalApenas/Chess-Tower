@@ -4,9 +4,14 @@ param(
     [ValidatePattern('^[a-zA-Z0-9_]+$')][string[]]$Suite = @('calibration'),
     [switch]$Visual,
     [switch]$Frames,
+    [string]$Package,
     [ValidateRange(1,86400)][int]$TimeoutSeconds = 300
 )
 $ErrorActionPreference = 'Stop'
+if ($Package) {
+    & "$PSScriptRoot/check-package.ps1" -Package $Package
+    return
+}
 $root = Split-Path -Parent $PSScriptRoot
 . "$PSScriptRoot/private-desktop.ps1"
 $dir = Join-Path $root "build/lab/$Name"

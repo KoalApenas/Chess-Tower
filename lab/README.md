@@ -30,8 +30,32 @@ Os perfis limitam o trabalho do Stockfish por nós. Isso muda a força efetiva e
 - **mestre** joga duas campanhas e dois ensaios dirigidos. `CT_NODES` controla a busca, padrão 600. O padrão separa as buscas de cada cor, como nas duas séries originais. `CT_TWO_ENGINES=0` compartilha um processo de Stockfish entre os lados para diagnóstico.
 - **rotas** força pares de tokens e ofertas em quatro sequências de três partidas. Verifica compra, evolução, uso e restauração de saves. **economy** mede 72 mil aberturas isoladas, 24 mil por tamanho. **ofertas** compara as mesmas lojas com políticas de gasto distintas usando o histórico em `playtests/v0.2.5/campanhas.txt`.
 - **impacto** joga 30 pares de partidas com inversão de cores. A variável `CT_IMPACT` aceita `control`, `warning`, `copy`, `hammer` ou `release` (padrão). Os quatro primeiros modos são comparações locais. Os resultados variam com as buscas.
-- Para verificar um ZIP recém-gerado em desktop privado, rode `.\lab\check-package.ps1 -Package .\dist\Chess-Tower-win64.zip` após o build. O teste confere a cópia do jogo embutida nos dois executáveis e testa as regras pelo executável de console.
+- Para verificar um ZIP recém-gerado em desktop privado, rode `.\lab\run.ps1 -Package .\dist\Chess-Tower-win64.zip` após o build. O teste confere a cópia do jogo embutida nos dois executáveis e testa as regras pelo executável de console.
 - **duel** usa dois clientes e o árbitro TCP em loopback, 12 etapas, cartas emprestadas e vidas repostas. Use variáveis de ambiente locais ao processo PowerShell. `CT_SWAP=1` troca as cores e `CT_ADAPT=1` ativa as duas mudanças propostas pelos jogadores nas etapas 4 e 12. Por padrão ambas ficam desligadas. `FROM_STAGE` e `TO_STAGE` limitam o intervalo, com checkpoints do mesmo nome necessários para retomar.
 - **novato** espera decisões em linhas ASCII de `build/lab/<nome>/input.txt`. A cada AGUARDO acrescente um lance UCI como `e2e4`, `use 1 e7`, `auto 3` ou `auto` até o fim do jogo. Na loja use `offers 1`, `packs 1`, `take 1`, `skip`, `token`, `mail 1`, `reroll`, `sell jokers 1`, `reserve 1` ou `next`. Use `fim` para encerrar. As entradas ficam na pasta e são relidas em uma repetição com o mesmo nome.
 
 O laboratório isola tela, áudio e dados de jogo. Execute apenas scripts locais confiáveis. Ele não restringe permissões de sistema de código Lua arbitrário.
+
+## Repetir o balanceamento da v0.2.7
+
+```powershell
+.\lab\run.ps1 -Name regras027 -Suite infection,response_net,pack_variety
+.\lab\run.ps1 -Name ataques027 -Suite linhas027
+.\lab\run.ps1 -Name loja027 -Suite pacotes027
+$env:CT_COUNT='120'
+try { .\lab\run.ps1 -Name torres027 -Suite campanhas027 -TimeoutSeconds 1800 }
+finally { Remove-Item Env:CT_COUNT }
+```
+
+- **linhas027** percorre as respostas iniciais, espelha as cores e compara conversão imediata, limite de uma por rodada e regra de resposta. Registra todas as opções de mate em UCI. Na regra publicada, o Stockfish joga até a primeira resolução e a resposta. Os modelos de comparação ficam restritos ao processo do teste.
+- **pacotes027** abre 72.000 pacotes. Alterna quatro critérios de escolha, vende em ordens diferentes e confere retomada, saldo compartilhado e a visita seguinte. Para reproduzir o controle no PowerShell 7, use um diretório novo sob a pasta ignorada de testes.
+
+```powershell
+New-Item -Type Directory -Path build/lab/controle026
+git show v0.2.6:src/shop.lua | Set-Content build/lab/controle026/control_shop.lua -Encoding utf8NoBOM
+$env:CT_CONTROL_SHOP='1'
+try { .\lab\run.ps1 -Name controle026 -Suite pacotes027 }
+finally { Remove-Item Env:CT_CONTROL_SHOP }
+```
+
+- **campanhas027** procura o conjunto viral nas lojas reais. A primeira semente é 270000 mais `CT_FIRST` (padrão 1). A amostra publicada usou três lotes de 40 campanhas iniciados em 1, 41 e 81. O primeiro lote também executou dez pares de aberturas nas duas cores. Em cada posição, duas continuações usam o mesmo save e centros diferentes para a cópia do Terremoto. Use `CT_CENTERS=0` para omitir os duelos e `CT_COUNT=0` para omitir as campanhas.

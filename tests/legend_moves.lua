@@ -252,6 +252,8 @@ local function inventory()
     local rules=Effects.rules(r)
     assert(r.board:moveInfo("a1a7",rules).special=="battery")
     assert(r.board:moveInfo("a2b3",rules).special=="phalanx")
+    local ok,notation=r.board:clone():play("a2b3",rules)
+    assert(ok and notation=="a2→b3",notation)
     for _,pair in ipairs({{"a2","b6"},{"a3","b7"},{"c3","d4"},{"c3","x5"},{"c3"}}) do
         assert(not Effects.use(r,1,pair[1],pair[2]) and #r.gambits==2)
     end

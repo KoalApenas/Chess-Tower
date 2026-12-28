@@ -90,7 +90,7 @@ namespace ChessTower.Lab {
                 info.desktop = name;
                 string mode = Environment.GetEnvironmentVariable("CT_VISUAL") == "1" ? "--smoke" : "--test";
                 string args = portable
-                    ? " --test chess run resale impact danger response_net engine"
+                    ? " --test chess run coverage resale impact danger infection response_net net engine"
                     : " . " + mode;
                 var command = new StringBuilder("\"" + exe + "\"" + args);
                 started = CreateProcessW(exe, command, nil, nil, false,

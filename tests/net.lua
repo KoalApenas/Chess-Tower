@@ -119,7 +119,7 @@ local function testServer()
     assert(i.result == "draw" and j.reason == "repetition")
 
     local legacy=assert(socket.connect("127.0.0.1", server.port))
-    assert(legacy:send("JOIN 4 4 2 "..Wire.build().." Legacy\n"))
+    assert(legacy:send("JOIN 7 4 2 "..Wire.build().." Legacy\n"))
     step()
     waitUntil(function() return #server.peers==0 end,step)
     legacy:close()

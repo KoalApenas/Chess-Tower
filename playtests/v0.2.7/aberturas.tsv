@@ -1,0 +1,367 @@
+mode	line	attack	opening	kingExposed	legal	mateCount	mates	promotionMates	responses	zombies	pending	SAN
+instant	quake	w	-	1	24	1	d8c8	0	0	1	0	-
+instant	quake	w	a7a6	1	24	1	d8c8	0	0	1	0	a6
+instant	quake	w	a7a5	1	24	1	d8c8	0	0	1	0	a5
+instant	quake	w	b8a6	1	24	0	-	0	1	1	0	Na6 d4+
+instant	quake	w	b8c6	1	24	0	-	0	2	1	0	Nc6 d4+
+instant	quake	w	b7b6	1	24	1	d8c8	0	0	1	0	b6
+instant	quake	w	b7b5	1	24	1	d8c8	0	0	1	0	b5
+instant	quake	w	c7c6	1	26	1	d8c8	0	0	1	0	c6
+instant	quake	w	c7c5	1	26	1	d8c8	0	0	1	0	c5
+instant	quake	w	d7d6	1	25	1	d8c8	0	0	1	0	d6
+instant	quake	w	d7d5	1	26	1	d8c8	0	0	1	0	d5
+instant	quake	w	e7e6	1	27	0	-	0	1	1	0	e6 d4+
+instant	quake	w	e7e5	1	27	0	-	0	1	1	0	e5 d4+
+instant	quake	w	f7f6	1	24	0	-	0	2	1	0	f6 d4+
+instant	quake	w	f7f5	1	24	0	-	0	2	1	0	f5 d4+
+instant	quake	w	g8f6	1	24	1	d8c8	0	0	1	0	Nf6
+instant	quake	w	g8h6	1	24	1	d8c8	0	0	1	0	Nh6
+instant	quake	w	g7g6	1	24	1	d8c8	0	0	1	0	g6
+instant	quake	w	g7g5	1	24	1	d8c8	0	0	1	0	g5
+instant	quake	w	h7h6	1	24	1	d8c8	0	0	1	0	h6
+instant	quake	w	h7h5	1	24	1	d8c8	0	0	1	0	h5
+instant	virus	w	a7a6	1	32	1	d8c8	0	0	1	0	d4 a6
+instant	virus	w	a7a5	1	32	1	d8c8	0	0	1	0	d4 a5
+instant	virus	w	b8a6	1	32	0	-	0	1	1	0	d4 Na6 Nd2+
+instant	virus	w	b8c6	1	32	0	-	0	2	1	0	d4 Nc6 Nd2+
+instant	virus	w	b7b6	1	32	1	d8c8	0	0	1	0	d4 b6
+instant	virus	w	b7b5	1	32	1	d8c8	0	0	1	0	d4 b5
+instant	virus	w	c7c6	1	34	1	d8c8	0	0	1	0	d4 c6
+instant	virus	w	c7c5	1	35	1	d8c8	0	0	1	0	d4 c5
+instant	virus	w	d7d6	1	33	1	d8c8	0	0	1	0	d4 d6
+instant	virus	w	d7d5	1	33	1	d8c8	0	0	1	0	d4 d5
+instant	virus	w	e7e6	1	35	1	c1g5	0	0	1	0	d4 e6
+instant	virus	w	e7e5	1	36	1	c1g5	0	0	1	0	d4 e5
+instant	virus	w	f7f6	1	32	0	-	0	2	1	0	d4 f6 Nd2+
+instant	virus	w	f7f5	1	32	0	-	0	2	1	0	d4 f5 Nd2+
+instant	virus	w	g8f6	1	32	1	d8c8	0	0	1	0	d4 Nf6
+instant	virus	w	g8h6	1	32	1	d8c8	0	0	1	0	d4 Nh6
+instant	virus	w	g7g6	1	32	1	d8c8	0	0	1	0	d4 g6
+instant	virus	w	g7g5	1	31	1	d8c8	0	0	1	0	d4 g5
+instant	virus	w	h7h6	1	32	1	d8c8	0	0	1	0	d4 h6
+instant	virus	w	h7h5	1	32	1	d8c8	0	0	1	0	d4 h5
+instant	area	w	a7a6	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 a6
+instant	area	w	a7a5	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 a5
+instant	area	w	b8a6	1	33	33	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	4	0	5	0	d4 Na6
+instant	area	w	b8c6	1	33	33	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	4	0	5	0	d4 Nc6
+instant	area	w	b7b6	1	38	38	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8a6,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 b6
+instant	area	w	b7b5	1	38	38	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8a6,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 b5
+instant	area	w	c7c6	1	38	33	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c6b7,c6c7,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	2	0	5	0	d4 c6
+instant	area	w	c7c5	1	37	32	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c5c6,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	2	0	5	0	d4 c5
+instant	area	w	d7d6	1	44	43	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,c8d7,c8e6,c8f5,c8g4,c8h3,d1d2,d1d3,d4d5,d6d7,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 d6
+instant	area	w	d7d5	1	44	42	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,c8d7,c8e6,c8f5,c8g4,c8h3,d1d2,d1d3,d5d6,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 d5
+instant	area	w	e7e6	1	39	30	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e6e7,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	0	0	5	0	d4 e6
+instant	area	w	e7e5	1	38	30	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e5e6,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	0	0	5	0	d4 e5
+instant	area	w	f7f6	1	37	2	e7f8q,e7f8r	2	0	5	0	d4 f6
+instant	area	w	f7f5	1	37	2	e7f8q,e7f8r	2	0	5	0	d4 f5
+instant	area	w	g8f6	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 Nf6
+instant	area	w	g8h6	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 Nh6
+instant	area	w	g7g6	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 g6
+instant	area	w	g7g5	1	36	36	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 g5
+instant	area	w	h7h6	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 h6
+instant	area	w	h7h5	1	37	37	a2a3,a2a4,b1a3,b1c3,b1d2,b2b3,b2b4,c1d2,c1e3,c1f4,c1g5,c1h6,c2c3,c2c4,c7b8b,c7b8n,c7b8q,c7b8r,c8b7,d1d2,d1d3,d4d5,e1d2,e2e3,e2e4,e7f8b,e7f8n,e7f8q,e7f8r,f2f3,f2f4,g1f3,g1h3,g2g3,g2g4,h2h3,h2h4	8	0	5	0	d4 h5
+instant	quake	b	-	1	24	1	d1c1	0	0	1	0	-
+instant	quake	b	a2a3	1	24	1	d1c1	0	0	1	0	a3
+instant	quake	b	a2a4	1	24	1	d1c1	0	0	1	0	a4
+instant	quake	b	b1a3	1	24	0	-	0	1	1	0	Na3 d5+
+instant	quake	b	b1c3	1	24	0	-	0	2	1	0	Nc3 d5+
+instant	quake	b	b2b3	1	24	1	d1c1	0	0	1	0	b3
+instant	quake	b	b2b4	1	24	1	d1c1	0	0	1	0	b4
+instant	quake	b	c2c3	1	26	1	d1c1	0	0	1	0	c3
+instant	quake	b	c2c4	1	26	1	d1c1	0	0	1	0	c4
+instant	quake	b	d2d3	1	25	1	d1c1	0	0	1	0	d3
+instant	quake	b	d2d4	1	26	1	d1c1	0	0	1	0	d4
+instant	quake	b	e2e3	1	27	0	-	0	1	1	0	e3 d5+
+instant	quake	b	e2e4	1	27	0	-	0	1	1	0	e4 d5+
+instant	quake	b	f2f3	1	24	0	-	0	2	1	0	f3 d5+
+instant	quake	b	f2f4	1	24	0	-	0	2	1	0	f4 d5+
+instant	quake	b	g1f3	1	24	1	d1c1	0	0	1	0	Nf3
+instant	quake	b	g1h3	1	24	1	d1c1	0	0	1	0	Nh3
+instant	quake	b	g2g3	1	24	1	d1c1	0	0	1	0	g3
+instant	quake	b	g2g4	1	24	1	d1c1	0	0	1	0	g4
+instant	quake	b	h2h3	1	24	1	d1c1	0	0	1	0	h3
+instant	quake	b	h2h4	1	24	1	d1c1	0	0	1	0	h4
+instant	virus	b	a2a3	1	32	1	d1c1	0	0	1	0	d5 a3
+instant	virus	b	a2a4	1	32	1	d1c1	0	0	1	0	d5 a4
+instant	virus	b	b1a3	1	32	0	-	0	1	1	0	d5 Na3 Nd7+
+instant	virus	b	b1c3	1	32	0	-	0	2	1	0	d5 Nc3 Nd7+
+instant	virus	b	b2b3	1	32	1	d1c1	0	0	1	0	d5 b3
+instant	virus	b	b2b4	1	32	1	d1c1	0	0	1	0	d5 b4
+instant	virus	b	c2c3	1	34	1	d1c1	0	0	1	0	d5 c3
+instant	virus	b	c2c4	1	35	1	d1c1	0	0	1	0	d5 c4
+instant	virus	b	d2d3	1	33	1	d1c1	0	0	1	0	d5 d3
+instant	virus	b	d2d4	1	33	1	d1c1	0	0	1	0	d5 d4
+instant	virus	b	e2e3	1	35	1	c8g4	0	0	1	0	d5 e3
+instant	virus	b	e2e4	1	36	1	c8g4	0	0	1	0	d5 e4
+instant	virus	b	f2f3	1	32	0	-	0	2	1	0	d5 f3 Nd7+
+instant	virus	b	f2f4	1	32	0	-	0	2	1	0	d5 f4 Nd7+
+instant	virus	b	g1f3	1	32	1	d1c1	0	0	1	0	d5 Nf3
+instant	virus	b	g1h3	1	32	1	d1c1	0	0	1	0	d5 Nh3
+instant	virus	b	g2g3	1	32	1	d1c1	0	0	1	0	d5 g3
+instant	virus	b	g2g4	1	31	1	d1c1	0	0	1	0	d5 g4
+instant	virus	b	h2h3	1	32	1	d1c1	0	0	1	0	d5 h3
+instant	virus	b	h2h4	1	32	1	d1c1	0	0	1	0	d5 h4
+instant	area	b	a2a3	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 a3
+instant	area	b	a2a4	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 a4
+instant	area	b	b1a3	1	33	33	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	4	0	5	0	d5 Na3
+instant	area	b	b1c3	1	33	33	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	4	0	5	0	d5 Nc3
+instant	area	b	b2b3	1	38	38	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1a3,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 b3
+instant	area	b	b2b4	1	38	38	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1a3,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 b4
+instant	area	b	c2c3	1	38	33	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c3b2,c3c2,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	2	0	5	0	d5 c3
+instant	area	b	c2c4	1	37	32	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c4c3,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	2	0	5	0	d5 c4
+instant	area	b	d2d3	1	44	43	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c1d2,c1e3,c1f4,c1g5,c1h6,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d3d2,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 d3
+instant	area	b	d2d4	1	44	42	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c1d2,c1e3,c1f4,c1g5,c1h6,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d4d3,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 d4
+instant	area	b	e2e3	1	39	30	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e3e2,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	0	0	5	0	d5 e3
+instant	area	b	e2e4	1	38	30	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e4e3,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	0	0	5	0	d5 e4
+instant	area	b	f2f3	1	37	2	e2f1q,e2f1r	2	0	5	0	d5 f3
+instant	area	b	f2f4	1	37	2	e2f1q,e2f1r	2	0	5	0	d5 f4
+instant	area	b	g1f3	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 Nf3
+instant	area	b	g1h3	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 Nh3
+instant	area	b	g2g3	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 g3
+instant	area	b	g2g4	1	36	36	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 g4
+instant	area	b	h2h3	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 h3
+instant	area	b	h2h4	1	37	37	a7a5,a7a6,b7b5,b7b6,b8a6,b8c6,b8d7,c1b2,c2b1b,c2b1n,c2b1q,c2b1r,c7c5,c7c6,c8d7,c8e6,c8f5,c8g4,c8h3,d5d4,d8d6,d8d7,e2f1b,e2f1n,e2f1q,e2f1r,e7e5,e7e6,e8d7,f7f5,f7f6,g7g5,g7g6,g8f6,g8h6,h7h5,h7h6	8	0	5	0	d5 h4
+limited	quake	w	-	1	24	1	d8c8	0	0	1	0	-
+limited	quake	w	a7a6	1	24	1	d8c8	0	0	1	0	a6
+limited	quake	w	a7a5	1	24	1	d8c8	0	0	1	0	a5
+limited	quake	w	b8a6	1	24	0	-	0	1	1	0	Na6 d4+
+limited	quake	w	b8c6	1	24	0	-	0	2	1	0	Nc6 d4+
+limited	quake	w	b7b6	1	24	1	d8c8	0	0	1	0	b6
+limited	quake	w	b7b5	1	24	1	d8c8	0	0	1	0	b5
+limited	quake	w	c7c6	1	26	1	d8c8	0	0	1	0	c6
+limited	quake	w	c7c5	1	26	1	d8c8	0	0	1	0	c5
+limited	quake	w	d7d6	1	25	1	d8c8	0	0	1	0	d6
+limited	quake	w	d7d5	1	26	1	d8c8	0	0	1	0	d5
+limited	quake	w	e7e6	1	27	0	-	0	1	1	0	e6 d4+
+limited	quake	w	e7e5	1	27	0	-	0	1	1	0	e5 d4+
+limited	quake	w	f7f6	1	24	0	-	0	2	1	0	f6 d4+
+limited	quake	w	f7f5	1	24	0	-	0	2	1	0	f5 d4+
+limited	quake	w	g8f6	1	24	1	d8c8	0	0	1	0	Nf6
+limited	quake	w	g8h6	1	24	1	d8c8	0	0	1	0	Nh6
+limited	quake	w	g7g6	1	24	1	d8c8	0	0	1	0	g6
+limited	quake	w	g7g5	1	24	1	d8c8	0	0	1	0	g5
+limited	quake	w	h7h6	1	24	1	d8c8	0	0	1	0	h6
+limited	quake	w	h7h5	1	24	1	d8c8	0	0	1	0	h5
+limited	virus	w	a7a6	1	32	1	d8c8	0	0	1	0	d4 a6
+limited	virus	w	a7a5	1	32	1	d8c8	0	0	1	0	d4 a5
+limited	virus	w	b8a6	1	32	0	-	0	1	1	0	d4 Na6 Nd2+
+limited	virus	w	b8c6	1	32	0	-	0	2	1	0	d4 Nc6 Nd2+
+limited	virus	w	b7b6	1	32	1	d8c8	0	0	1	0	d4 b6
+limited	virus	w	b7b5	1	32	1	d8c8	0	0	1	0	d4 b5
+limited	virus	w	c7c6	1	34	1	d8c8	0	0	1	0	d4 c6
+limited	virus	w	c7c5	1	35	1	d8c8	0	0	1	0	d4 c5
+limited	virus	w	d7d6	1	33	1	d8c8	0	0	1	0	d4 d6
+limited	virus	w	d7d5	1	33	1	d8c8	0	0	1	0	d4 d5
+limited	virus	w	e7e6	1	35	1	c1g5	0	0	1	0	d4 e6
+limited	virus	w	e7e5	1	36	1	c1g5	0	0	1	0	d4 e5
+limited	virus	w	f7f6	1	32	0	-	0	2	1	0	d4 f6 Nd2+
+limited	virus	w	f7f5	1	32	0	-	0	2	1	0	d4 f5 Nd2+
+limited	virus	w	g8f6	1	32	1	d8c8	0	0	1	0	d4 Nf6
+limited	virus	w	g8h6	1	32	1	d8c8	0	0	1	0	d4 Nh6
+limited	virus	w	g7g6	1	32	1	d8c8	0	0	1	0	d4 g6
+limited	virus	w	g7g5	1	31	1	d8c8	0	0	1	0	d4 g5
+limited	virus	w	h7h6	1	32	1	d8c8	0	0	1	0	d4 h6
+limited	virus	w	h7h5	1	32	1	d8c8	0	0	1	0	d4 h5
+limited	area	w	a7a6	0	36	0	-	0	18	1	0	d4 a6 Nd2
+limited	area	w	a7a5	0	36	0	-	0	20	1	0	d4 a5 Nd2
+limited	area	w	b8a6	0	32	0	-	0	20	1	0	d4 Na6 Nd2
+limited	area	w	b8c6	0	32	0	-	0	23	1	0	d4 Nc6 Nd2
+limited	area	w	b7b6	0	36	0	-	0	20	1	0	d4 b6 Nd2
+limited	area	w	b7b5	0	36	0	-	0	20	1	0	d4 b5 Nd2
+limited	area	w	c7c6	0	31	0	-	0	23	1	0	d4 c6 Nd2
+limited	area	w	c7c5	0	29	0	-	0	21	1	0	d4 c5 Nd2
+limited	area	w	d7d6	0	36	0	-	0	26	1	0	d4 d6 Nd2
+limited	area	w	d7d5	0	35	0	-	0	26	1	0	d4 d5 Nd2
+limited	area	w	e7e6	0	36	0	-	0	29	1	0	d4 e6 Nd2
+limited	area	w	e7e5	0	37	0	-	0	30	1	0	d4 e5 Nd2
+limited	area	w	f7f6	0	36	0	-	0	18	1	0	d4 f6 Nd2
+limited	area	w	f7f5	0	36	0	-	0	19	1	0	d4 f5 Nd2
+limited	area	w	g8f6	0	36	0	-	0	21	1	0	d4 Nf6 Nd2
+limited	area	w	g8h6	0	36	0	-	0	19	1	0	d4 Nh6 Nd2
+limited	area	w	g7g6	0	36	0	-	0	20	1	0	d4 g6 Nd2
+limited	area	w	g7g5	0	35	0	-	0	20	1	0	d4 g5 Nd2
+limited	area	w	h7h6	0	36	0	-	0	18	1	0	d4 h6 Nd2
+limited	area	w	h7h5	0	36	0	-	0	20	1	0	d4 h5 Nd2
+limited	quake	b	-	1	24	1	d1c1	0	0	1	0	-
+limited	quake	b	a2a3	1	24	1	d1c1	0	0	1	0	a3
+limited	quake	b	a2a4	1	24	1	d1c1	0	0	1	0	a4
+limited	quake	b	b1a3	1	24	0	-	0	1	1	0	Na3 d5+
+limited	quake	b	b1c3	1	24	0	-	0	2	1	0	Nc3 d5+
+limited	quake	b	b2b3	1	24	1	d1c1	0	0	1	0	b3
+limited	quake	b	b2b4	1	24	1	d1c1	0	0	1	0	b4
+limited	quake	b	c2c3	1	26	1	d1c1	0	0	1	0	c3
+limited	quake	b	c2c4	1	26	1	d1c1	0	0	1	0	c4
+limited	quake	b	d2d3	1	25	1	d1c1	0	0	1	0	d3
+limited	quake	b	d2d4	1	26	1	d1c1	0	0	1	0	d4
+limited	quake	b	e2e3	1	27	0	-	0	1	1	0	e3 d5+
+limited	quake	b	e2e4	1	27	0	-	0	1	1	0	e4 d5+
+limited	quake	b	f2f3	1	24	0	-	0	2	1	0	f3 d5+
+limited	quake	b	f2f4	1	24	0	-	0	2	1	0	f4 d5+
+limited	quake	b	g1f3	1	24	1	d1c1	0	0	1	0	Nf3
+limited	quake	b	g1h3	1	24	1	d1c1	0	0	1	0	Nh3
+limited	quake	b	g2g3	1	24	1	d1c1	0	0	1	0	g3
+limited	quake	b	g2g4	1	24	1	d1c1	0	0	1	0	g4
+limited	quake	b	h2h3	1	24	1	d1c1	0	0	1	0	h3
+limited	quake	b	h2h4	1	24	1	d1c1	0	0	1	0	h4
+limited	virus	b	a2a3	1	32	1	d1c1	0	0	1	0	d5 a3
+limited	virus	b	a2a4	1	32	1	d1c1	0	0	1	0	d5 a4
+limited	virus	b	b1a3	1	32	0	-	0	1	1	0	d5 Na3 Nd7+
+limited	virus	b	b1c3	1	32	0	-	0	2	1	0	d5 Nc3 Nd7+
+limited	virus	b	b2b3	1	32	1	d1c1	0	0	1	0	d5 b3
+limited	virus	b	b2b4	1	32	1	d1c1	0	0	1	0	d5 b4
+limited	virus	b	c2c3	1	34	1	d1c1	0	0	1	0	d5 c3
+limited	virus	b	c2c4	1	35	1	d1c1	0	0	1	0	d5 c4
+limited	virus	b	d2d3	1	33	1	d1c1	0	0	1	0	d5 d3
+limited	virus	b	d2d4	1	33	1	d1c1	0	0	1	0	d5 d4
+limited	virus	b	e2e3	1	35	1	c8g4	0	0	1	0	d5 e3
+limited	virus	b	e2e4	1	36	1	c8g4	0	0	1	0	d5 e4
+limited	virus	b	f2f3	1	32	0	-	0	2	1	0	d5 f3 Nd7+
+limited	virus	b	f2f4	1	32	0	-	0	2	1	0	d5 f4 Nd7+
+limited	virus	b	g1f3	1	32	1	d1c1	0	0	1	0	d5 Nf3
+limited	virus	b	g1h3	1	32	1	d1c1	0	0	1	0	d5 Nh3
+limited	virus	b	g2g3	1	32	1	d1c1	0	0	1	0	d5 g3
+limited	virus	b	g2g4	1	31	1	d1c1	0	0	1	0	d5 g4
+limited	virus	b	h2h3	1	32	1	d1c1	0	0	1	0	d5 h3
+limited	virus	b	h2h4	1	32	1	d1c1	0	0	1	0	d5 h4
+limited	area	b	a2a3	0	30	0	-	0	20	1	0	d5 a3 Nd7
+limited	area	b	a2a4	0	30	0	-	0	22	1	0	d5 a4 Nd7
+limited	area	b	b1a3	0	30	0	-	0	22	1	0	d5 Na3 Nd7
+limited	area	b	b1c3	0	30	0	-	0	24	1	0	d5 Nc3 Nd7
+limited	area	b	b2b3	0	31	0	-	0	20	1	0	d5 b3 Nd7
+limited	area	b	b2b4	0	31	0	-	0	20	1	0	d5 b4 Nd7
+limited	area	b	c2c3	0	30	0	-	0	22	1	0	d5 c3 Nd7
+limited	area	b	c2c4	0	31	0	-	0	24	1	0	d5 c4 Nd7
+limited	area	b	d2d3	0	34	0	-	0	22	1	0	d5 d3 Nd7
+limited	area	b	d2d4	0	33	0	-	0	22	1	0	d5 d4 Nd7
+limited	area	b	e2e3	0	30	0	-	0	31	1	0	d5 e3 Nd7
+limited	area	b	e2e4	0	31	0	-	0	32	1	0	d5 e4 Nd7
+limited	area	b	f2f3	0	30	0	-	0	20	1	0	d5 f3 Nd7
+limited	area	b	f2f4	0	30	0	-	0	21	1	0	d5 f4 Nd7
+limited	area	b	g1f3	0	30	0	-	0	23	1	0	d5 Nf3 Nd7
+limited	area	b	g1h3	0	30	0	-	0	21	1	0	d5 Nh3 Nd7
+limited	area	b	g2g3	0	30	0	-	0	22	1	0	d5 g3 Nd7
+limited	area	b	g2g4	0	29	0	-	0	22	1	0	d5 g4 Nd7
+limited	area	b	h2h3	0	30	0	-	0	20	1	0	d5 h3 Nd7
+limited	area	b	h2h4	0	30	0	-	0	22	1	0	d5 h4 Nd7
+release	quake	w	-	0	20	0	-	0	1	1	0	d4 e5 Nc3+ Kxd8
+release	quake	w	a7a6	0	20	0	-	0	1	1	0	a6 d4 c5 c3+ Kxd8
+release	quake	w	a7a5	0	20	0	-	0	1	1	0	a5 d4 e6 e4+ Kxd8
+release	quake	w	b8a6	0	20	0	-	0	1	1	0	Na6 d4 e5 dxe5+ Kxd8
+release	quake	w	b8c6	0	20	0	-	0	2	1	0	Nc6 d4 e5 d5+ Nxd8
+release	quake	w	b7b6	0	20	0	-	0	1	1	0	b6 d4 e6 e4+ Kxd8
+release	quake	w	b7b5	0	20	0	-	0	1	1	0	b5 d4 c5 e3+ Kxd8
+release	quake	w	c7c6	0	20	0	-	0	17	1	0	c6 d4 Qa5+ c3 c5
+release	quake	w	c7c5	0	20	0	-	0	19	1	0	c5 d4 Qa5+ Bd2 cxd4
+release	quake	w	d7d6	0	20	0	-	0	1	1	0	d6 d4 e5 dxe5+ Kxd8
+release	quake	w	d7d5	0	20	0	-	0	1	1	0	d5 d4 e5 dxe5+ Kxd8
+release	quake	w	e7e6	0	20	0	-	0	25	1	0	e6 d4 Qh4 g3 Na6
+release	quake	w	e7e5	0	20	0	-	0	3	1	0	e5 d4 Qe7 c3+ Nxe7
+release	quake	w	f7f6	0	20	0	-	0	2	1	0	f6 d4 e5 Nf3+ Kxd8
+release	quake	w	f7f5	0	20	0	-	0	2	1	0	f5 d4 e5 dxe5+ Kxd8
+release	quake	w	g8f6	0	20	0	-	0	1	1	0	Nf6 d4 c5 e3+ Kxd8
+release	quake	w	g8h6	0	20	0	-	0	1	1	0	Nh6 d4 e6 a3+ Kxd8
+release	quake	w	g7g6	0	20	0	-	0	1	1	0	g6 d4 c6 a3+ Kxd8
+release	quake	w	g7g5	0	20	0	-	0	1	1	0	g5 d4 c5 dxc5+ Kxd8
+release	quake	w	h7h6	0	20	0	-	0	1	1	0	h6 d4 e5 e3+ Kxd8
+release	quake	w	h7h5	0	20	0	-	0	1	1	0	h5 d4 e5 dxe5+ Kxd8
+release	virus	w	a7a6	0	28	0	-	0	1	1	0	d4 a6 Nd2 Nf6 e4+ Kxd8
+release	virus	w	a7a5	0	28	0	-	0	2	1	0	d4 a5 Nd2 Nc6 c3+ Kxd8
+release	virus	w	b8a6	0	28	0	-	0	1	1	0	d4 Na6 Nd2 d5 c3+ Kxd8
+release	virus	w	b8c6	0	28	0	-	0	2	1	0	d4 Nc6 Nd2 a6 d5+ Nxd8
+release	virus	w	b7b6	0	28	0	-	0	1	1	0	d4 b6 Nd2 Bb7 e4+ Kxd8
+release	virus	w	b7b5	0	28	0	-	0	1	1	0	d4 b5 Nd2 Nf6 e3+ Kxd8
+release	virus	w	c7c6	0	28	0	-	0	1	1	0	d4 c6 Nd2 a5 e4+ Kxd8
+release	virus	w	c7c5	0	29	0	-	0	1	1	0	d4 c5 Nd2 e6 dxc5+ Kxd8
+release	virus	w	d7d6	0	28	0	-	0	1	1	0	d4 d6 Nd2 Nf6 e4+ Kxd8
+release	virus	w	d7d5	0	27	0	-	0	1	1	0	d4 d5 Nd2 Bf5 c3+ Kxd8
+release	virus	w	e7e6	0	28	0	-	0	1	1	0	d4 e6 Nd2 c5 c3+ Kxd8
+release	virus	w	e7e5	0	29	0	-	0	1	1	0	d4 e5 Nd2 exd4 Nb3+ Kxd8
+release	virus	w	f7f6	0	28	0	-	0	2	1	0	d4 f6 Nd2 e5 dxe5+ Kxd8
+release	virus	w	f7f5	0	28	0	-	0	2	1	0	d4 f5 Nd2 d6 a4+ Kxd8
+release	virus	w	g8f6	0	28	0	-	0	2	1	0	d4 Nf6 Nd2 Nc6 Ngf3+ Nxd8
+release	virus	w	g8h6	0	28	0	-	0	1	1	0	d4 Nh6 Nd2 c6 e4+ Kxd8
+release	virus	w	g7g6	0	28	0	-	0	1	1	0	d4 g6 Nd2 d6 Nb1+ Kxd8
+release	virus	w	g7g5	0	27	0	-	0	1	1	0	d4 g5 Nd2 Bg7 h4+ Kxd8
+release	virus	w	h7h6	0	28	0	-	0	1	1	0	d4 h6 Nd2 c6 e3+ Kxd8
+release	virus	w	h7h5	0	28	0	-	0	1	1	0	d4 h5 Nd2 d5 c4+ Kxd8
+release	area	w	a7a6	0	28	0	-	0	23	4	1	d4 a6 Nd2 d5 e3 Qxc8
+release	area	w	a7a5	0	28	0	-	0	25	4	1	d4 a5 Nd2 d5 Nb1 Qxc8
+release	area	w	b8a6	0	28	0	-	0	3	4	1	d4 Na6 Nd2 Nf6 e4+ Qxd7
+release	area	w	b8c6	0	28	0	-	0	2	3	1	d4 Nc6 Nd2 e5 dxe5+ Qxd7
+release	area	w	b7b6	0	28	0	-	0	1	4	1	d4 b6 Nd2 c5 d5+ Kxd8
+release	area	w	b7b5	0	28	0	-	0	3	4	1	d4 b5 Nd2 e6 a4+ Qxd7
+release	area	w	c7c6	0	28	0	-	0	1	4	1	d4 c6 Nd2 d5 e4+ Kxd8
+release	area	w	c7c5	0	29	0	-	0	1	4	1	d4 c5 Nd2 cxd4 Ndf3+ Kxd8
+release	area	w	d7d6	0	28	0	-	0	22	4	1	d4 d6 Nd2 Bg4 h3 Qxe7
+release	area	w	d7d5	0	27	0	-	0	1	5	0	d4 d5 Nd2 Nc6 Nb3+ Nxd8
+release	area	w	e7e6	0	28	0	-	0	2	4	1	d4 e6 Nd2 Nc6 e3+ Qxd7
+release	area	w	e7e5	0	29	0	-	0	2	3	1	d4 e5 Nd2 Nc6 dxe5+ Qxd7
+release	area	w	f7f6	0	28	0	-	0	1	5	0	d4 f6 Nd2 Nh6 e4+ Kf7
+release	area	w	f7f5	0	28	0	-	0	1	5	0	d4 f5 Nd2 d5 a4+ Kf7
+release	area	w	g8f6	0	28	0	-	0	26	4	1	d4 Nf6 Nd2 d5 a3 Qxc8
+release	area	w	g8h6	0	28	0	-	0	23	4	1	d4 Nh6 Nd2 d5 Ngf3 Qxc8
+release	area	w	g7g6	0	28	0	-	0	4	4	1	d4 g6 Nd2 Nf6 e4+ Qxd7
+release	area	w	g7g5	0	27	0	-	0	24	4	1	d4 g5 Nd2 d6 h4 Qxc8
+release	area	w	h7h6	0	28	0	-	0	23	4	1	d4 h6 Nd2 d5 c3 Qxc8
+release	area	w	h7h5	0	28	0	-	0	25	4	1	d4 h5 Nd2 d5 a3 Qxc8
+release	quake	b	-	0	20	0	-	0	1	1	0	d5 e3 e5+ Kxd1
+release	quake	b	a2a3	0	20	0	-	0	1	1	0	a3 d5 e4 dxe4+ Kxd1
+release	quake	b	a2a4	0	20	0	-	0	1	1	0	a4 d5 e4 dxe4+ Kxd1
+release	quake	b	b1a3	0	20	0	-	0	1	1	0	Na3 d5 e4 dxe4+ Kxd1
+release	quake	b	b1c3	0	20	0	-	0	2	1	0	Nc3 d5 e4 c6+ Nxd1
+release	quake	b	b2b3	0	20	0	-	0	1	1	0	b3 d5 e4 c6+ Kxd1
+release	quake	b	b2b4	0	20	0	-	0	1	1	0	b4 d5 e3 e5+ Kxd1
+release	quake	b	c2c3	0	20	0	-	0	17	1	0	c3 d5 Qa4+ Nd7 Nf3
+release	quake	b	c2c4	0	20	0	-	0	19	1	0	c4 d5 Qa4+ c6 cxd5
+release	quake	b	d2d3	0	20	0	-	0	1	1	0	d3 d5 e4 e6+ Kxd1
+release	quake	b	d2d4	0	20	0	-	0	1	1	0	d4 d5 c3 e6+ Kxd1
+release	quake	b	e2e3	0	20	0	-	0	3	1	0	e3 d5 Qe2 e5+ Bxe2
+release	quake	b	e2e4	0	20	0	-	0	3	1	0	e4 d5 Qe2 d4+ Nxe2
+release	quake	b	f2f3	0	20	0	-	0	2	1	0	f3 d5 e4 c6+ Kxd1
+release	quake	b	f2f4	0	20	0	-	0	2	1	0	f4 d5 c3 a6+ Kxd1
+release	quake	b	g1f3	0	20	0	-	0	1	1	0	Nf3 d5 c4 dxc4+ Kxd1
+release	quake	b	g1h3	0	20	0	-	0	1	1	0	Nh3 d5 e4 dxe4+ Kxd1
+release	quake	b	g2g3	0	20	0	-	0	1	1	0	g3 d5 c4 dxc4+ Kxd1
+release	quake	b	g2g4	0	20	0	-	0	1	1	0	g4 d5 c4 e5+ Kxd1
+release	quake	b	h2h3	0	20	0	-	0	1	1	0	h3 d5 e3 e6+ Kxd1
+release	quake	b	h2h4	0	20	0	-	0	1	1	0	h4 d5 c3 e5+ Kxd1
+release	virus	b	a2a3	0	28	0	-	0	2	1	0	d5 a3 Nd7 Nc3 c6+ Kxd1
+release	virus	b	a2a4	0	28	0	-	0	2	1	0	d5 a4 Nd7 Nc3 d4+ Nxd1
+release	virus	b	b1a3	0	28	0	-	0	1	1	0	d5 Na3 Nd7 c4 e6+ Kxd1
+release	virus	b	b1c3	0	28	0	-	0	1	1	0	d5 Nc3 Nd7 Nxd5 a5+ Kxd1
+release	virus	b	b2b3	0	28	0	-	0	1	1	0	d5 b3 Nd7 d4 e5+ Kxd1
+release	virus	b	b2b4	0	28	0	-	0	1	1	0	d5 b4 Nd7 d4 a5+ Kxd1
+release	virus	b	c2c3	0	28	0	-	0	1	1	0	d5 c3 Nd7 d4 c5+ Kxd1
+release	virus	b	c2c4	0	29	0	-	0	1	1	0	d5 c4 Nd7 cxd5 Nb6+ Kxd1
+release	virus	b	d2d3	0	28	0	-	0	3	1	0	d5 d3 Nd7 Qd2 Ngf6+ Nxd2
+release	virus	b	d2d4	0	27	0	-	0	1	1	0	d5 d4 Nd7 e3 Nb6+ Kxd1
+release	virus	b	e2e3	0	28	0	-	0	1	1	0	d5 e3 Nd7 Nf3 e5+ Kxd1
+release	virus	b	e2e4	0	29	0	-	0	1	1	0	d5 e4 Nd7 exd5 Ngf6+ Kxd1
+release	virus	b	f2f3	0	28	0	-	0	2	1	0	d5 f3 Nd7 d4 c5+ Kxd1
+release	virus	b	f2f4	0	28	0	-	0	2	1	0	d5 f4 Nd7 Nf3 e6+ Kxd1
+release	virus	b	g1f3	0	28	0	-	0	1	1	0	d5 Nf3 Nd7 d3 e5+ Kxd1
+release	virus	b	g1h3	0	28	0	-	0	1	1	0	d5 Nh3 Nd7 d4 c6+ Kxd1
+release	virus	b	g2g3	0	28	0	-	0	1	1	0	d5 g3 Nd7 d4 a6+ Kxd1
+release	virus	b	g2g4	0	27	0	-	0	1	1	0	d5 g4 Nd7 Bg2 h5+ Kxd1
+release	virus	b	h2h3	0	28	0	-	0	1	1	0	d5 h3 Nd7 d4 c5+ Kxd1
+release	virus	b	h2h4	0	28	0	-	0	1	1	0	d5 h4 Nd7 c3 Ngf6+ Kxd1
+release	area	b	a2a3	0	28	0	-	0	1	4	1	d5 a3 Nd7 Nc3 Ngf6+ Nxd1
+release	area	b	a2a4	0	28	0	-	0	1	4	1	d5 a4 Nd7 Nc3 d4+ Nxd1
+release	area	b	b1a3	0	28	0	-	0	1	4	1	d5 Na3 Nd7 c4 Ngf6+ Kxd1
+release	area	b	b1c3	0	28	0	-	0	2	4	1	d5 Nc3 Nd7 Nxd5 e5+ Qxd2
+release	area	b	b2b3	0	28	0	-	0	3	4	1	d5 b3 Nd7 e3 Ngf6+ Qxd2
+release	area	b	b2b4	0	28	0	-	0	3	4	1	d5 b4 Nd7 a3 c5+ Qxd2
+release	area	b	c2c3	0	28	0	-	0	1	4	1	d5 c3 Nd7 d4 e5+ Kxd1
+release	area	b	c2c4	0	29	0	-	0	1	5	0	d5 c4 Nd7 e3 e6+ Kxd1
+release	area	b	d2d3	0	28	0	-	0	26	3	1	d5 d3 Nd7 e4 dxe4 Qxc1
+release	area	b	d2d4	0	27	0	-	0	17	5	0	d5 d4 Nd7 Qd3 c5 Bxe2
+release	area	b	e2e3	0	28	0	-	0	3	4	1	d5 e3 Nd7 b3 e5+ Qxd2
+release	area	b	e2e4	0	29	0	-	0	26	4	1	d5 e4 Nd7 d3 c6 Qxc1
+release	area	b	f2f3	0	28	0	-	0	1	5	0	d5 f3 Nd7 d4 Ngf6+ Kf2
+release	area	b	f2f4	0	28	0	-	0	1	5	0	d5 f4 Nd7 Nf3 c5+ Kf2
+release	area	b	g1f3	0	28	0	-	0	26	4	1	d5 Nf3 Nd7 d4 c6 Qxc1
+release	area	b	g1h3	0	28	0	-	0	1	4	1	d5 Nh3 Nd7 c3 b6+ Kxd1
+release	area	b	g2g3	0	28	0	-	0	3	4	1	d5 g3 Nd7 Bg2 c6+ Qxd2
+release	area	b	g2g4	0	27	0	-	0	1	4	1	d5 g4 Nd7 Nc3 d4+ Nxd1
+release	area	b	h2h3	0	28	0	-	0	1	4	1	d5 h3 Nd7 Nc3 c6+ Nxd1
+release	area	b	h2h4	0	28	0	-	0	25	4	1	d5 h4 Nd7 d4 e5 Qxc1

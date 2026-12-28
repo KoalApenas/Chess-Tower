@@ -1,0 +1,121 @@
+seed	phase	wins	draws	losses	plies	shops	packs	gross	virus	pandemic	quake	hammers	firstOffers	receipts	games
+270001	won	10	1	1	867	11	11	51	-	-	-	-	quake@3.3	quake=single@3.3/$5	w61,w73,w59,w43,w57,w81,w53,w93,d63,l130,w83,w71
+270002	won	12	0	0	804	11	14	58	-	-	-	-	strongVirus@3.2	strongVirus=pack9@3.2/$6	w51,w77,w21,w37,w57,w31,w59,w77,w93,w113,w67,w121
+270003	won	10	0	2	990	11	12	56	-	-	-	-	strongVirus@1.3,hammer@3.3	strongVirus=single@2.1/$7,hammer=single@3.3/$1	w13,w49,w69,w43,w99,w55,w67,w81,w161,w107,l80,l166
+270004	won	12	0	0	734	11	13	58	-	-	-	-	strongVirus@4.3,hammer@2.3	hammer=pack7@2.3/$4,strongVirus=pack13@4.3/$4	w37,w23,w45,w21,w55,w85,w65,w85,w93,w83,w55,w87
+270005	won	12	0	0	628	11	12	59	-	-	-	-	strongVirus@4.1,quake@1.3	quake=pack3@1.3/$4,strongVirus=single@4.1/$7	w19,w41,w35,w13,w51,w29,w29,w97,w81,w55,w61,w117
+270006	won	10	1	1	702	11	13	56	-	-	-	-	strongVirus@3.1	strongVirus=pack8@3.1/$4	w35,w55,w25,w41,w61,w53,w75,w71,w49,w51,d98,l88
+270007	won	12	0	0	720	11	12	56	-	-	-	-	strongVirus@1.3	strongVirus=pack2@1.3/$4	w17,w31,w59,w51,w13,w43,w63,w103,w97,w131,w51,w61
+270008	won	11	0	1	991	11	13	55	-	-	-	-	hammer@1.3	hammer=pack3@1.3/$6,hammer=single@4.1/$1	w29,w47,w51,w49,w33,w87,w103,w71,w93,w141,w73,l214
+270009	won	11	0	1	737	11	10	60	-	-	-	-	virus@4.1,hammer@3.3	hammer=single@3.3/$1,virus=single@4.1/$5	w25,w45,w41,w35,w71,w65,w33,w59,w69,w87,w79,l128
+270010	won	10	2	0	990	11	11	58	-	-	-	-	strongVirus@2.1,hammer@1.3	hammer=single@1.3/$1,strongVirus=single@2.1/$7	w33,w49,w75,w49,w77,w63,w27,w79,w49,w83,d129,d277
+270011	won	11	1	0	814	11	13	57	-	-	-	-	quake@4.1,hammer@4.2	quake=pack11@4.1/$4,hammer=single@4.2/$1	w51,w53,w35,w11,w73,w59,w45,w49,d59,w47,w253,w79
+270012	won	12	0	0	818	11	11	58	-	-	-	-			w79,w37,w51,w41,w47,w53,w49,w67,w83,w119,w53,w139
+270013	won	11	0	1	657	11	13	55	-	-	-	-	pandemic@4.1,hammer@4.2	pandemic=pack12@4.1/$4,hammer=single@4.2/$1	w9,w41,w67,w61,w41,w53,w19,w73,w101,l58,w71,w63
+270014	won	12	0	0	992	11	14	58	-	-	-	-	zombie@3.1,strongVirus@4.1	zombie=pack8@3.1/$4,strongVirus=pack12@4.1/$6	w35,w45,w57,w73,w55,w61,w65,w49,w103,w125,w103,w221
+270015	won	12	0	0	770	11	13	59	-	-	-	-	strongVirus@3.1,quake@3.3	strongVirus=pack8@3.1/$6,quake=single@3.3/$5	w23,w67,w33,w25,w41,w69,w59,w51,w61,w87,w145,w109
+270016	won	12	0	0	768	11	12	60	-	-	-	-			w47,w49,w25,w21,w77,w45,w77,w103,w89,w101,w101,w33
+270017	won	11	0	1	783	11	13	58	-	-	-	-	zombie@1.2,strongVirus@1.3,hammer@3.1	zombie=pack1@1.2/$4,strongVirus=pack3@1.3/$4,hammer=pack7@3.1/$6	w29,w55,w45,w55,w39,w37,w61,w77,w81,w145,w107,l52
+270018	won	11	1	0	716	11	14	60	-	-	-	-	hammer@2.1	hammer=single@2.1/$1,hammer=single@2.2/$1	w39,w39,w43,w25,w33,w77,w29,w49,w87,w89,w71,d135
+270019	won	12	0	0	776	11	11	57	-	-	-	-	strongVirus@1.2	strongVirus=single@1.2/$7	w31,w13,w57,w47,w53,w63,w77,w97,w69,w81,w37,w151
+270020	won	9	2	1	1202	11	10	55	-	-	-	-	pandemic@3.2,hammer@4.3	pandemic=pack7@3.2/$8,hammer=single@4.3/$1	w33,w21,w51,w41,w37,w49,w69,w57,w171,d370,l80,d223
+270021	won	12	0	0	802	11	13	59	-	-	-	-	zombie@4.1,strongVirus@2.2,hammer@2.1	hammer=single@2.1/$1,strongVirus=pack5@2.2/$4,zombie=pack10@4.1/$4	w19,w45,w45,w31,w55,w57,w33,w61,w223,w143,w27,w63
+270022	won	11	0	1	869	11	12	55	-	-	-	-	strongVirus@4.3,hammer@1.3	hammer=single@1.3/$1,strongVirus=pack12@4.3/$4	w33,w63,w51,w63,w15,w53,w55,w37,w107,w63,l194,w135
+270023	won	11	0	1	687	11	13	58	-	-	-	-			w29,w49,w39,w65,w35,w61,w47,w99,w39,w99,w29,l96
+270024	won	12	0	0	656	11	13	57	-	-	-	-	zombie@3.2,hammer@4.1	zombie=pack8@3.2/$4,hammer=single@4.1/$1	w39,w69,w59,w15,w37,w45,w69,w63,w57,w43,w67,w93
+270025	won	12	0	0	604	11	14	60	-	-	-	-	strongVirus@3.1,hammer@4.3	strongVirus=pack7@3.1/$4,hammer=pack14@4.3/$4	w31,w27,w9,w33,w61,w21,w37,w69,w97,w85,w71,w63
+270026	won	10	2	0	876	11	12	56	-	-	-	-	hammer@2.1	hammer=pack4@2.1/$4	w37,w71,w37,w43,w25,w101,w19,w75,w73,w63,d254,d78
+270027	won	11	0	1	991	11	10	55	-	-	-	-	virus@4.3	virus=single@4.3/$5	w37,w25,w17,w27,w75,w51,w97,w105,w111,w105,l218,w123
+270028	won	11	1	0	699	11	13	57	-	-	-	-	hammer@4.1	hammer=single@4.1/$1	w27,w37,w25,w37,w25,w91,w85,w59,w79,w89,w89,d56
+270029	won	11	1	0	955	11	12	58	-	-	-	-	strongVirus@1.2	strongVirus=pack1@1.2/$4	w13,w25,w21,w55,w49,w99,w95,w67,w101,d180,w177,w73
+270030	won	11	0	1	935	11	12	57	-	-	-	-	strongVirus@3.1,pandemic@1.2,virus@2.2	pandemic=pack2@1.2/$4,virus=pack6@2.2/$4,strongVirus=single@3.1/$7	w69,w99,w19,w85,w15,w151,w67,w57,w89,w75,l136,w73
+270031	won	10	0	2	852	11	11	55	-	-	-	-	strongVirus@3.3,virus@4.1	strongVirus=pack9@3.3/$6,virus=single@4.1/$5	w65,w55,w73,w55,w87,w57,w37,w23,w111,l56,w79,l154
+270032	won	11	1	0	710	11	14	58	-	-	-	-			w41,w41,w35,w59,w37,w61,w47,w37,w105,w87,w87,d73
+270033	won	12	0	0	832	11	14	58	-	-	-	-			w47,w45,w25,w33,w49,w63,w37,w73,w159,w59,w149,w93
+270034	won	11	0	1	673	11	14	60	-	-	-	-	hammer@3.1	hammer=pack8@3.1/$4	w43,w91,w27,w39,w49,w51,w83,w73,w31,w93,w61,l32
+270035	won	11	0	1	949	11	18	56	-	-	-	-	hammer@3.1	hammer=pack8@3.1/$4	w31,w67,w31,w27,w59,w53,w35,w163,w105,w95,w113,l170
+270036	won	11	0	1	767	11	12	54	-	-	-	-	strongVirus@4.3	strongVirus=pack12@4.3/$6	w31,w81,w41,w49,w57,w71,w67,w83,l78,w53,w83,w73
+270037	won	12	0	0	694	11	12	55	-	-	-	-	strongVirus@2.2,hammer@1.3	hammer=single@1.3/$1,strongVirus=pack4@2.2/$4	w11,w37,w31,w79,w59,w43,w21,w47,w71,w77,w87,w131
+270038	won	12	0	0	780	11	13	56	-	-	-	-			w79,w53,w51,w41,w53,w43,w43,w51,w93,w87,w67,w119
+270039	won	12	0	0	922	11	11	60	-	-	-	-	zombie@4.1,strongVirus@2.2,pandemic@3.2	strongVirus=pack3@2.2/$4,zombie=pack9@4.1/$6	w39,w95,w83,w59,w51,w35,w49,w55,w181,w91,w19,w165
+270040	won	12	0	0	798	11	11	58	-	-	-	-	pandemic@2.3	pandemic=single@2.3/$10	w105,w5,w19,w31,w49,w49,w117,w37,w79,w131,w97,w79
+270041	won	11	0	1	923	11	13	58	-	-	-	-			w35,w73,w65,w35,w43,w49,w77,w23,w105,w121,w115,l182
+270042	won	10	1	1	683	11	13	54	-	-	-	-			w23,w47,d71,w31,w33,w67,w65,w63,w73,l58,w39,w113
+270043	won	12	0	0	784	11	13	57	-	-	-	-	hammer@4.1	hammer=single@4.1/$1	w61,w47,w31,w23,w85,w55,w49,w89,w105,w61,w59,w119
+270044	won	11	1	0	972	11	14	56	-	-	-	-	hammer@1.2	hammer=pack2@1.2/$4	w41,w15,w55,w59,w49,w129,w59,w99,w97,w93,d121,w155
+270045	won	12	0	0	876	11	13	58	-	-	-	-			w51,w57,w43,w73,w85,w71,w61,w43,w65,w73,w175,w79
+270046	won	9	2	1	1170	11	13	54	4.3/$14/$54	-	-	-	zombie@3.3,strongVirus@2.2,virus@4.3	strongVirus=pack6@2.2/$4,zombie=pack10@3.3/$4,virus=pack13@4.3/$6	w39,w71,w59,w35,w49,w55,w53,w69,w99,d207,l142,d292
+270047	won	12	0	0	802	11	13	57	-	-	-	-	hammer@4.2	hammer=single@4.2/$1	w11,w23,w39,w73,w49,w39,w67,w75,w65,w105,w71,w185
+270048	won	11	0	1	499	11	17	54	-	-	-	-	zombie@3.3,virus@2.3	virus=pack5@2.3/$2,zombie=pack10@3.3/$2	w39,w21,w41,w59,w25,w49,w35,w51,l56,w35,w57,w31
+270049	won	12	0	0	724	11	13	58	-	-	-	-			w23,w37,w53,w41,w15,w59,w25,w65,w117,w157,w77,w55
+270050	won	11	0	1	855	11	14	56	-	-	-	-	zombie@2.2,virus@1.2	virus=pack2@1.2/$4,zombie=pack6@2.2/$4	w5,w93,w59,w85,w61,w71,w65,w83,w81,w101,l92,w59
+270051	won	11	1	0	674	11	11	56	-	-	-	-			w25,w31,w43,w43,w37,w51,w45,w45,d121,w81,w85,w67
+270052	won	12	0	0	662	11	10	59	-	-	-	-	strongVirus@2.1	strongVirus=single@2.3/$7	w35,w51,w39,w41,w39,w45,w53,w51,w121,w77,w63,w47
+270053	won	12	0	0	746	11	14	58	-	-	-	-	strongVirus@4.1,quake@1.3,hammer@2.1	quake=single@1.3/$5,hammer=single@2.1/$1,strongVirus=pack9@4.1/$3	w49,w37,w39,w41,w19,w63,w39,w131,w73,w109,w59,w87
+270054	won	12	0	0	688	11	11	54	-	-	-	-			w11,w27,w33,w39,w57,w37,w49,w73,w55,w95,w135,w77
+270055	won	11	0	1	875	11	11	56	-	-	-	-			w47,w57,w33,w99,w77,w61,w45,w57,l154,w75,w81,w89
+270056	won	11	0	1	883	11	13	58	-	-	-	-	virus@2.1	virus=pack5@2.1/$4	w47,w55,w163,w15,w17,w93,w91,w43,w95,w41,w113,l110
+270057	won	10	1	1	1030	11	13	53	-	-	-	-	strongVirus@1.2,quake@2.2,hammer@4.1	strongVirus=pack1@1.2/$4,quake=pack6@2.2/$4,hammer=single@4.1/$1	w95,w33,w73,w49,w61,w67,w49,w95,w109,l152,d142,w105
+270058	won	11	1	0	720	11	10	60	-	-	-	-	quake@4.1,hammer@2.2	hammer=pack5@2.2/$4,quake=single@4.1/$5,hammer=single@4.3/$1	w41,w37,w51,w35,w43,w71,w47,w65,d81,w93,w55,w101
+270059	won	11	1	0	876	11	13	56	-	-	-	-			w31,w39,w57,w35,w41,w43,w65,w67,w123,w99,w99,d177
+270060	won	12	0	0	630	11	10	58	-	-	-	-	strongVirus@1.2,hammer@2.2	strongVirus=single@1.2/$7,hammer=single@2.3/$1	w51,w43,w31,w39,w63,w23,w39,w41,w47,w85,w111,w57
+270061	won	11	1	0	724	11	10	53	-	-	-	-	strongVirus@2.3,virus@2.2	virus=pack5@2.2/$4,strongVirus=single@3.1/$7	w25,w39,w55,w43,w23,w73,w71,w67,w89,w87,d65,w87
+270062	won	11	0	1	771	11	14	59	-	-	-	-	hammer@2.1	hammer=single@2.1/$1,hammer=pack8@3.1/$4	w27,w9,w67,w75,w57,w61,w53,w99,w33,w89,w91,l110
+270063	won	11	1	0	966	11	13	56	-	-	-	-	zombie@1.2	zombie=pack1@1.2/$8	w37,w41,w37,w55,w61,w65,w67,w23,w115,w147,w89,d229
+270064	won	12	0	0	672	11	14	58	-	-	-	-	virus@4.1	virus=pack12@4.1/$4	w17,w77,w51,w47,w53,w51,w59,w51,w43,w85,w77,w61
+270065	won	12	0	0	686	11	13	56	-	-	-	-	strongVirus@3.1,hammer@3.3	strongVirus=pack8@3.1/$6,hammer=single@3.3/$1,hammer=single@4.1/$1	w37,w67,w55,w39,w37,w55,w43,w77,w97,w55,w41,w83
+270066	won	11	1	0	791	11	14	58	-	-	-	-	strongVirus@4.2	strongVirus=pack13@4.2/$6	w37,w45,w63,w31,w61,w57,w49,w65,w101,w123,w59,d100
+270067	won	12	0	0	632	11	14	59	-	-	-	-	hammer@1.2	hammer=pack2@1.2/$4,hammer=single@2.2/$1	w39,w45,w59,w39,w5,w25,w55,w59,w73,w65,w85,w83
+270068	won	12	0	0	786	11	14	60	-	-	-	-	strongVirus@2.3,pandemic@3.2	strongVirus=pack7@2.3/$6,pandemic=pack9@3.2/$4	w21,w57,w55,w47,w61,w39,w71,w71,w79,w137,w51,w97
+270069	won	12	0	0	758	11	12	59	-	-	-	-	strongVirus@4.2,pandemic@1.2,hammer@3.3	pandemic=pack2@1.2/$4,hammer=pack10@3.3/$4,strongVirus=single@4.2/$7	w101,w31,w55,w45,w43,w33,w87,w91,w81,w65,w57,w69
+270070	won	11	1	0	741	11	13	56	-	-	-	-	zombie@3.2,strongVirus@3.1	strongVirus=pack8@3.1/$6	w31,w39,w33,w41,w45,w25,w61,w25,w91,d252,w41,w57
+270071	won	12	0	0	852	11	12	56	-	-	-	-	strongVirus@4.3	strongVirus=pack12@4.3/$4	w45,w61,w49,w81,w29,w47,w21,w31,w87,w165,w51,w185
+270072	won	11	0	1	815	11	13	56	-	-	-	-	strongVirus@2.2	strongVirus=pack6@2.2/$4	w73,w17,w35,w21,w67,w61,w63,w75,w49,w133,w103,l118
+270073	won	12	0	0	744	11	14	59	-	-	-	-	hammer@2.2	hammer=single@2.2/$1	w61,w39,w37,w49,w35,w57,w23,w71,w97,w61,w97,w117
+270074	won	11	0	1	863	11	13	54	-	-	-	-	strongVirus@2.3	strongVirus=pack7@2.3/$4	w53,w41,w47,w63,w65,w67,w43,w63,w59,l218,w81,w63
+270075	won	12	0	0	792	11	14	60	-	-	-	-	hammer@3.3	hammer=pack10@3.3/$6	w83,w35,w43,w59,w35,w65,w81,w81,w81,w89,w77,w63
+270076	won	12	0	0	886	11	11	56	-	-	-	-	virus@3.2,hammer@2.2	hammer=single@2.2/$1,hammer=pack8@3.2/$4,virus=single@3.3/$5	w23,w39,w65,w55,w63,w115,w99,w121,w63,w97,w85,w61
+270077	won	12	0	0	738	11	13	60	-	-	-	-			w57,w33,w53,w41,w25,w75,w49,w39,w101,w119,w79,w67
+270078	won	10	1	1	713	11	13	56	-	-	-	-	hammer@1.2	hammer=pack2@1.2/$4	w23,w17,w35,w67,w55,w37,w45,w79,w67,d61,w81,l146
+270079	won	12	0	0	694	11	14	60	-	-	-	-			w43,w29,w67,w15,w43,w59,w55,w73,w65,w113,w59,w73
+270080	won	11	1	0	880	11	12	54	-	-	-	-	hammer@3.3	hammer=single@3.3/$1,hammer=single@4.3/$1	w67,w15,w39,w85,w59,w57,w43,w43,w71,d103,w141,w157
+270081	won	12	0	0	734	11	12	58	-	-	-	-			w27,w27,w51,w23,w41,w37,w51,w51,w89,w71,w111,w155
+270082	won	12	0	0	942	11	12	57	-	-	-	-	virus@3.2	virus=single@3.2/$5	w29,w43,w91,w43,w157,w65,w47,w103,w123,w63,w85,w93
+270083	won	9	3	0	1088	11	12	53	-	-	-	-	hammer@1.2	hammer=single@1.2/$1	w23,w21,w63,w25,w91,w41,w61,d270,w85,d225,w71,d112
+270084	won	12	0	0	654	11	13	54	-	-	-	-			w33,w55,w45,w59,w45,w71,w29,w57,w69,w57,w61,w73
+270085	won	12	0	0	794	11	13	56	-	-	-	-	virus@1.3,hammer@1.3	virus=pack3@1.3/$6	w65,w51,w43,w35,w33,w41,w75,w93,w73,w75,w99,w111
+270086	won	12	0	0	894	11	12	59	-	-	-	-	strongVirus@2.2,quake@2.1	quake=single@2.1/$5,strongVirus=pack4@2.2/$4	w13,w49,w21,w39,w35,w55,w89,w45,w81,w117,w201,w149
+270087	won	12	0	0	786	11	13	58	-	-	-	-	hammer@3.1	hammer=pack8@3.1/$4	w55,w33,w39,w59,w13,w155,w45,w65,w73,w109,w103,w37
+270088	won	12	0	0	740	11	12	57	-	-	-	-	zombie@4.3,hammer@2.1	hammer=single@2.1/$1,zombie=pack12@4.3/$6	w15,w21,w65,w61,w53,w97,w33,w43,w83,w75,w123,w71
+270089	won	11	1	0	727	11	13	57	-	-	-	-	strongVirus@2.1,quake@1.2,hammer@1.3	quake=pack2@1.2/$4,hammer=single@1.3/$1,strongVirus=pack4@2.1/$4	w29,w35,w35,w55,w55,w47,w51,w59,w101,w93,w63,d104
+270090	won	12	0	0	668	11	14	60	-	-	-	-			w17,w53,w37,w43,w33,w43,w43,w59,w67,w45,w171,w57
+270091	won	11	0	1	681	11	12	54	-	-	-	-	quake@1.2	quake=pack2@1.2/$4	w23,w19,w53,w33,w33,w91,w59,w55,w67,w71,l92,w85
+270092	won	12	0	0	786	11	14	58	-	-	-	-	strongVirus@3.3	strongVirus=pack10@3.3/$4	w39,w17,w23,w53,w37,w85,w87,w67,w107,w85,w113,w73
+270093	won	10	2	0	707	11	12	54	-	-	-	-			w37,w31,w31,w35,w27,w61,w63,w49,d48,w73,d119,w133
+270094	won	12	0	0	728	11	13	58	-	-	-	-	strongVirus@1.3	strongVirus=pack3@1.3/$4	w81,w33,w57,w59,w75,w61,w37,w51,w63,w45,w115,w51
+270095	won	12	0	0	810	11	12	57	-	-	-	-	zombie@1.2,hammer@1.3	zombie=pack1@1.2/$6,hammer=pack3@1.3/$4,hammer=single@3.2/$1	w29,w27,w73,w57,w57,w99,w65,w51,w73,w89,w101,w89
+270096	won	11	0	1	713	11	12	55	-	-	-	-	strongVirus@1.2,pandemic@3.1	strongVirus=single@1.2/$7,pandemic=pack7@3.1/$4	w39,w23,w41,w45,w79,w43,w59,w69,w19,l128,w67,w101
+270097	won	11	1	0	817	11	13	56	-	-	-	-			w45,w25,w17,w57,w47,w57,w37,w85,w105,w73,w145,d124
+270098	won	12	0	0	720	11	14	58	-	-	-	-	zombie@4.1	zombie=pack12@4.1/$4	w47,w15,w43,w55,w85,w21,w61,w73,w53,w71,w81,w115
+270099	won	12	0	0	762	11	13	57	-	-	-	-	hammer@3.3	hammer=single@3.3/$1	w43,w11,w15,w79,w33,w49,w41,w97,w85,w85,w119,w105
+270100	won	11	0	1	907	11	11	57	-	-	-	-	virus@3.3,hammer@2.2	hammer=single@2.2/$1,virus=pack8@3.3/$4	w33,w41,w33,w21,w89,w65,w73,w43,l264,w29,w113,w103
+270101	won	12	0	0	740	11	13	60	-	-	-	-			w45,w55,w27,w25,w39,w67,w13,w93,w87,w69,w125,w95
+270102	won	12	0	0	728	11	12	56	-	-	-	-	strongVirus@1.3,hammer@1.2	hammer=pack2@1.2/$4,strongVirus=pack3@1.3/$6	w13,w31,w9,w67,w41,w61,w59,w51,w73,w131,w77,w115
+270103	won	12	0	0	776	11	14	58	-	-	-	-			w69,w41,w49,w43,w43,w33,w51,w95,w111,w63,w53,w125
+270104	won	12	0	0	844	11	14	60	-	-	-	-	pandemic@2.1,hammer@3.1	pandemic=pack5@2.1/$4,hammer=pack8@3.1/$4	w19,w27,w49,w61,w47,w61,w59,w83,w215,w73,w85,w65
+270105	won	11	0	1	881	11	14	59	-	-	-	-	hammer@4.3	hammer=single@4.3/$1	w23,w49,w45,w71,w59,w33,w41,w99,w97,w85,w77,l202
+270106	won	11	0	1	757	11	10	55	-	-	-	-	strongVirus@1.2	strongVirus=single@1.2/$7	w49,w45,w33,w59,w41,w19,w69,w55,w79,w93,l130,w85
+270107	won	12	0	0	716	11	12	57	-	-	-	-	virus@3.2	virus=single@3.2/$5	w17,w41,w31,w53,w33,w49,w77,w75,w83,w67,w113,w77
+270108	won	10	0	2	888	11	13	52	-	-	-	-			w43,w37,w61,w33,w29,w63,w49,w55,w69,l190,l134,w125
+270109	won	12	0	0	658	11	14	58	-	-	-	-			w41,w63,w49,w11,w41,w57,w15,w81,w97,w89,w61,w53
+270110	won	11	0	1	727	11	12	56	-	-	-	-	strongVirus@1.3	strongVirus=pack2@1.3/$6	w45,w67,w65,w69,w23,w61,w67,w67,w87,w47,l82,w47
+270111	won	12	0	0	746	11	11	58	-	-	-	-	strongVirus@4.3,hammer@2.2	hammer=single@2.2/$1,hammer=single@3.2/$1,strongVirus=pack11@4.3/$6	w33,w37,w101,w37,w45,w57,w39,w45,w113,w117,w71,w51
+270112	won	12	0	0	848	11	13	56	-	-	-	-			w39,w53,w75,w71,w115,w9,w55,w47,w75,w87,w185,w37
+270113	won	12	0	0	592	11	13	59	-	-	-	-	strongVirus@3.1,hammer@1.2	hammer=pack2@1.2/$4,strongVirus=single@3.1/$7	w49,w7,w17,w33,w49,w65,w33,w67,w17,w119,w45,w91
+270114	won	11	0	1	693	11	12	60	-	-	-	-	hammer@2.3	hammer=single@2.3/$1,hammer=single@4.2/$1	w47,w33,w49,w47,w65,w33,w51,w43,w39,w149,w63,l74
+270115	won	11	0	1	753	11	13	56	-	-	-	-	strongVirus@3.1	strongVirus=pack8@3.1/$4	w37,w43,w25,w19,w31,w57,w39,w85,w71,w103,l74,w169
+270116	won	12	0	0	684	11	12	54	-	-	-	-	zombie@1.2,hammer@2.2	zombie=pack1@1.2/$4,hammer=pack6@2.2/$4	w63,w29,w39,w33,w59,w49,w65,w49,w75,w67,w89,w67
+270117	won	12	0	0	942	11	9	60	-	-	-	-	pandemic@3.3	pandemic=single@4.3/$10	w73,w69,w35,w29,w41,w107,w19,w83,w109,w61,w71,w245
+270118	won	12	0	0	700	11	12	57	-	-	-	-	strongVirus@2.3,hammer@2.1	hammer=single@2.1/$1,strongVirus=pack6@2.3/$8	w53,w25,w47,w25,w19,w57,w61,w99,w51,w71,w67,w125
+270119	won	12	0	0	684	11	14	58	-	-	-	-	strongVirus@1.2	strongVirus=pack1@1.2/$6	w29,w43,w65,w29,w41,w77,w57,w55,w51,w95,w71,w71
+270120	won	11	1	0	780	11	14	58	-	-	-	-			w31,w35,w45,w59,w75,w53,w69,w81,w85,w45,w99,d103
