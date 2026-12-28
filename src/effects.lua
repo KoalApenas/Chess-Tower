@@ -3,6 +3,10 @@
 local Effects = {}
 local P=require("src.passives")
 local G=require("src.gambits")
+local Book=require("src.grimoire")
+local closing={compass=true,council=true,ultimatum=true}
+local Actions=require("src.legend_actions")
+local Cards=require("src.cards")
 local other = {w="b",b="w"}
 local values = {P=1,N=3,B=3,R=5,Q=9,K=0}
 local seconds = {time=60,time2=120,time4=240}
@@ -14,6 +18,8 @@ local targets = {
     virus="mortal", immunity="own", promote="pawn", pandemic="area",
 }
 G.targets(targets)
+for id in pairs(closing) do targets[id]=id end
+targets.wormhole="wormhole"
 Effects.targets = targets
 local squares = {}
 for file=97,104 do
@@ -78,7 +84,7 @@ local function worth(r,p,m)
 end
 
 local function lost(r,p,mark,captured)
-    P.lost(r,p,mark)
+    P.lost(r,p,mark,captured)
     local side=owner(p)
     local player=r.effects.players[side]
     local flags=player.flags
@@ -136,7 +142,7 @@ function Effects.controller(r)
     return r.effects.controller or r.board.turn
 end
 
-local passives={"queenKnight","emperor","doublePawn","doubleKnight","extraPawn","rookMan"}
+local passives={"queenKnight","emperor","doublePawn","doubleKnight","extraPawn","rookMan","battery","phalanx"}
 local function enable(rules,key,where)
     local map=rules[key]
     if not map then map={} rules[key]=map end
@@ -145,7 +151,7 @@ end
 
 function Effects.rules(r)
     local e=r.effects
-    local rules={cavalier=e.cavalier}
+    local rules={cavalier=e.cavalier,wormhole=e.wormhole}
     for _,id in ipairs(passives) do
         if e.players.w.flags[id] then enable(rules,id,"w") end
         if e.players.b.flags[id] then enable(rules,id,"b") end
@@ -165,6 +171,7 @@ function Effects.rules(r)
             if m.maneuver then enable(rules,m.maneuver,sq) end
             if m.noDouble then enable(rules,"G10",sq) end
             if m.smoke then enable(rules,"G11",sq) end
+            if m.ultimatum==e.turn and (not m.shield or m.hp<=2) then enable(rules,"ultimatum",sq) end
         end
     end
     for file,turn in pairs(e.curfew or {}) do
@@ -225,22 +232,38 @@ function Effects.inArea(center,square)
     return math.abs(square:byte(1)-center:byte(1))<=1 and math.abs(square:byte(2)-center:byte(2))<=1
 end
 
-local function areaHit(r,id,center,square)
-    local p=r.board:piece(square)
-    if not p or p:upper()=="K" or not Effects.inArea(center,square) then return false end
+-- Cooldown follows the piece, not the board square. Both area cards share
+-- it for the same caster, so changing the order or using a copy cannot
+-- clear a whole flank before the opponent gets a move.
+function Effects.quakeEligible(r,sq)
+    local mark=r.effects.marks[sq]
+    if not mark or r.board:piece(sq):upper()=="K" then return false end
+    local previous=mark.area and mark.area[r.board.turn]
+    return not previous or r.effects.turn-previous>=4
+end
+
+function Effects.areaHit(r,id,center,square)
+    if not Effects.inArea(center,square) or not Effects.quakeEligible(r,square) then return false end
     if id=="quake" then return true end
     local m=r.effects.marks[square]
-    return owner(p)~=r.board.turn and not m.virus and not m.vaccine
+    return owner(r.board:piece(square))~=r.board.turn and not m.virus and not m.vaccine
 end
 
 function Effects.canTarget(r,id,sq,choice)
     local target=targets[id]
     if not target then return true end
     if not sq or not sq:match("^[a-h][1-8]$") then return false end
+    if closing[id] then return Actions.target(r,id,sq,choice,Effects.rules) end
+    if id=="wormhole" then
+        if r.effects.wormhole or r.board:piece(sq) then return false end
+        if not choice then return true end
+        return type(choice)=="string" and choice:match("^[a-h][1-8]$")~=nil
+            and (sq:sub(2)<="4")~=(choice:sub(2)<="4") and not r.board:piece(choice)
+    end
     if id:sub(1,1)=="G" then return G.target(r,id,sq,choice,Effects.rules) end
     if target=="area" then
         for square in pairs(r.effects.marks) do
-            if areaHit(r,id,sq,square) then return true end
+            if Effects.areaHit(r,id,sq,square) then return true end
         end
         return false
     end
@@ -270,7 +293,11 @@ local function use(r,id,sq,promo,coin)
     local side=b.turn
     local me=e.players[side]
     local m=e.marks[sq]
-    if id:sub(1,1)=="G" then return G.apply(r,id,sq,promo,damage,Effects.rules)
+    if closing[id] then return Actions.apply(r,id,sq,promo,Effects.rules)
+    elseif id=="wormhole" then
+        if not promo then return false end
+        e.wormhole={a=sq,b=promo,left=6}
+    elseif id:sub(1,1)=="G" then return G.apply(r,id,sq,promo,damage,Effects.rules)
     elseif seconds[id] then
         if e.infinite[side] then return false end
         r.clocks[side]=r.clocks[side]+seconds[id]
@@ -296,7 +323,10 @@ local function use(r,id,sq,promo,coin)
     elseif id=="hammer" then damage(r,sq,1,"crack")
     elseif id=="quake" or id=="pandemic" then
         for _,s in ipairs(squares) do
-            if areaHit(r,id,sq,s) then
+            if Effects.areaHit(r,id,sq,s) then
+                local m=e.marks[s]
+                m.area=m.area or {}
+                m.area[side]=e.turn
                 if id=="quake" then damage(r,s,2,"crack") else infect(r,s,side) end
             end
         end
@@ -332,17 +362,27 @@ function Effects.use(r,i,sq,promo,coin)
     local id=hand[i]
     if not id or not Effects.canTarget(r,id,sq,promo) then return false end
     local p=e.players[b.turn]
-    if id=="G19" or id=="G20" then
+    local free,temporary=p.free and p.free[i],p.expiry and p.expiry[i]
+    if id=="grimoire" then
+        if not Book.use(r,i,promo) then return false end
+    elseif id=="G19" or id=="G20" then
         if not G.exchange(r,i,promo) then return false end
     else
         if not use(r,id,sq,promo,coin) then return false end
         G.remove(r,b.turn,i)
     end
-    if G.motion[id] and id<="G07" then
+    if not temporary and G.motion[id] and id<="G07" then
         p.replay=p.replay or {}
         p.replay[id]=true
     end
-    P.used(r,id,sq)
+    P.used(r,id,sq,free,temporary)
+    if closing[id] then
+        local side=b.turn
+        local suffix=Effects.finishGambit(r)
+        r.moves[#r.moves+1]="@"..id
+        r.san[#r.san+1]=Cards[id].shortCode..suffix
+        e.sides[#r.san]=side
+    end
     return true,id
 end
 
@@ -350,6 +390,11 @@ end
 local function endTurn(r,side)
     local e,b=r.effects,r.board
     e.controller,e.takeover=e.takeover,nil
+    G.expire(r,side,false)
+    if e.wormhole then
+        e.wormhole.left=e.wormhole.left-1
+        if e.wormhole.left==0 then e.wormhole=nil end
+    end
     e.cavalier,e.hint=nil,nil
     for _,sq in ipairs(squares) do
         local m=e.marks[sq]
@@ -368,11 +413,16 @@ local function endTurn(r,side)
                 m.poison=m.poison-1
             end
             if m.virus then damage(r,sq,1,"virus") end
+            if m.ultimatum==e.turn and e.marks[sq]==m then
+                m.ultimatum=nil
+                damage(r,sq,3,"ultimatum")
+            end
             if m.poison==0 and e.marks[sq]==m then kill(r,sq,"poison") end
         end
     end
     P.finish(r,side,gain,G.give)
     e.turn=e.turn+1
+    P.start(r,G.give,Effects.rules)
     local rules=Effects.rules(r)
     local check=b:inCheck(rules)
     P.check(r,side,check,gain,G.give)
@@ -385,6 +435,14 @@ local function endTurn(r,side)
         return #b:legal(rules)==0 and "#" or "+"
     end
     return ""
+end
+
+-- The validation preview calls this on a deep copy before the hand is committed.
+function Effects.finishGambit(r)
+    local b=r.board
+    local side=b.turn
+    b:finishGambit()
+    return endTurn(r,side)
 end
 
 function Effects.play(r,uci)
@@ -418,16 +476,20 @@ function Effects.play(r,uci)
         e.marks[info.capture]=nil
     end
     if (#uci==5 or info.sacrifice) and flags.goldPromo then gain(r,side,5) end
+    m.ultimatum=nil
     if info.swap then
+        e.marks[to].ultimatum=nil
         e.marks[from],e.marks[to]=e.marks[to],m
     elseif info.sacrifice then
         e.marks[info.sacrifice]=nil
         m=e.marks[to]
     else e.marks[from],e.marks[to]=nil,m end
     if info.twin then
+        e.marks[info.twin].ultimatum=nil
         e.marks[info.twinTo],e.marks[info.twin]=e.marks[info.twin],nil
     end
     if info.rookFrom then
+        e.marks[info.rookFrom].ultimatum=nil
         e.marks[info.rookTo],e.marks[info.rookFrom]=e.marks[info.rookFrom],nil
     end
     m.offered=b:attacked(to,other[side],rules) and e.turn+1 or nil
@@ -445,7 +507,11 @@ function Effects.play(r,uci)
 end
 
 function Effects.result(r)
-    return r.board:result(Effects.rules(r))
+    local winner,reason=r.board:result(Effects.rules(r))
+    -- A pending queen can restore mating material. Checkmate and stalemate
+    -- still resolve immediately, before any future turn can begin.
+    if reason=="material" and (r.effects.players.w.phoenix or r.effects.players.b.phoenix) then return end
+    return winner,reason
 end
 
 return Effects

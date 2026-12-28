@@ -71,7 +71,7 @@ local function shiftLeft(a,b)
     if not b or not a.prefs.animation then return end
     local s=a.cardUI
     s.transfers={}
-    for i=b.i+1,5 do
+    for i=b.i+1,math.max(5,#s.run[b.group]+1) do
         s.transfers[b.group..(i-1)]=s.slots[b.group..i]
     end
 end
@@ -225,7 +225,13 @@ end
 
 local function paint(b)
     local p=b.pose
-    FX.draw(b.id,p and p.x or b.x,p and p.y or b.y,b.w,b.h,p)
+    local x,y=p and p.x or b.x,p and p.y or b.y
+    FX.draw(b.id,x,y,b.w,b.h,p)
+    if b.expiry then
+        local tint=b.expiry=="turn" and c.pink or c.mint
+        UI.box(x-31,y+b.h/2-17,62,19,tint,3)
+        label(b.expiryLabel,x,y+b.h/2-8,c.ink,"center",57,14)
+    end
 end
 
 -- Every face has one stable ID for pointer, controller/keyboard and drag.
@@ -236,6 +242,11 @@ local function face(a,id,group,i,x,y,w)
     local h=Cards[id].kind=="token" and w or w*4/3
     local owned=group=="gambits" or group=="jokers" or group=="tokens"
     local b={id=id,key=key,i=i,group=group,x=x,y=y,w=w,h=h,owned=owned}
+    if a.screen=="battle" and group=="gambits" then
+        local expiry=s.run.effects.players[s.run.side].expiry
+        b.expiry=expiry and expiry[i]
+        b.expiryLabel=b.expiry=="turn" and a:t("Turno","Turn") or a:t("Partida","Match")
+    end
     s.slots[key]=b
     local hit=UI.hit(key,x-w/2,y-h/2,w,h,function() activate(a,b) end)
     local grabbed=s.grab and s.grab.key==key
@@ -296,6 +307,11 @@ end
 local function description(a,b,card)
     local desc=a:t(card.desc,card.descEn)
     local r=a.cardUI.run
+    if b.expiry=="turn" then
+        return desc..a:t(" Expira no fim deste turno."," Expires at the end of this turn.")
+    elseif b.expiry=="match" then
+        return desc..a:t(" Expira no fim desta partida."," Expires at the end of this match.")
+    end
     if b.group=="packs" then
         local weights=r:odds(true)
         local function percent(points)
@@ -422,7 +438,7 @@ end
 
 local function inventory(a)
     local s=a.cardUI
-    local compact=a.screen=="battle"
+    local compact=a.screen~="shop" and a.screen~="build"
     for j,group in ipairs({"gambits","jokers"}) do
         local list=s.run[group]
         local y=(compact and 339 or 120)+(j-1)*(compact and 190 or 299)
@@ -431,7 +447,7 @@ local function inventory(a)
         UI.panel(704,y,530,compact and 169 or 279)
         icon(j==1 and "bolt" or "joker",738,middle,2,tint)
         text(j==1 and a:t("Gambitos","Gambits") or a:t("Coringas","Jokers"),762,middle-2,33,c.white)
-        label(#list.." / 5",1205,middle,#list==5 and tint or c.muted,"right")
+        label(#list>5 and ("5 + "..(#list-5)) or (#list.." / 5"),1205,middle,#list>=5 and tint or c.muted,"right")
         if j==1 and compact and #list>0 then
             local can=a:canGambit()
             label(can and a:t("Clique ou arraste","Click or drag") or a:t("Aguarde sua vez","Wait for your turn"),
@@ -444,9 +460,11 @@ local function inventory(a)
             end
         end
         local cy=compact and y+102 or y+143
-        local width=compact and 75 or 84
-        for i=1,5 do
-            local x=969+(i-3)*(compact and 97 or 100)
+        local slots=math.max(5,#list)
+        local spacing=compact and 485/slots or 100
+        local width=compact and math.min(75,math.floor(spacing-14)) or 84
+        for i=1,slots do
+            local x=969+(i-(slots+1)/2)*spacing
             local edge=width/2+2
             local top=cy-width*2/3-2
             UI.box(x-edge,top,width+4,2*(cy-top),"3f3b65",6)

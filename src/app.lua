@@ -163,6 +163,7 @@ function App:key(key)
         return
     end
     if self.screen=="battle" and key=="p" then return self:pause() end
+    if key=="pageup" or key=="pagedown" then return self:bookPage(key=="pageup" and -1 or 1) end
     if self.screen=="promote" and key:match("^[qrbn]$") then return self:choosePromotion(key) end
     if #self.buttons==0 then return end
     if key=="down" or key=="up" or key=="tab" or key=="right" or key=="left" then
@@ -180,6 +181,7 @@ function App:press(x,y,button)
     UI.mouseX,UI.mouseY=px,py
     self.keys=false
     if CardUI.press(self,px,py,button) then return end
+    if button==2 and self.screen=="chooseCard" then return self:back() end
     if button==2 and self.screen=="battle" then self:resetBoard() return end
     if button~=1 then return end
     for i=#self.buttons,1,-1 do
@@ -253,6 +255,8 @@ function App.start(args)
     function love.wheelmoved(_,dy)
         if self.screen=="battle" then
             self.scroll=math.max(0,math.min(math.ceil(#self.run.san/2)-3,self.scroll+dy))
+        elseif self.screen=="chooseCard" and dy~=0 then
+            self:bookPage(dy>0 and -1 or 1)
         end
     end
     function love.quit() self:quit() end

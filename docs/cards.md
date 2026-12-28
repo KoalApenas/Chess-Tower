@@ -1,6 +1,30 @@
 # Cartas e loja de Chess Tower
 
-O [catálogo da v0.2.3](cartas-v0.2.3.md) reúne as regras das 69 cartas novas e seus códigos de identificação. O jogo inclui 62 gambitos e 60 coringas no total.
+O jogo inclui 67 gambitos e 65 coringas. O [catálogo da v0.2.3](cartas-v0.2.3.md) descreve a expansão anterior. Veja as dez novas lendárias em **Modo teste → Montar baralho**. As ilustrações abaixo seguem a ordem das tabelas. Os códigos identificam as cartas no relatório e os gambitos que encerram a vez no histórico de lances.
+
+![Galeria das dez novas lendárias de Chess Tower](cartas-v0.2.4.png)
+
+## Coringas lendários de $20
+
+| Código | Carta | Efeito |
+| --- | --- | --- |
+| C1 | Bateria Imperial | As torres também podem capturar e dar xeque através de exatamente uma peça. Depois do tiro, a torre não se move no seu próximo turno. Intangível não permite atravessar um segundo obstáculo. |
+| C2 | A Falange | Um peão com outro aliado do mesmo tipo ao lado pode avançar ou capturar em qualquer uma das três casas à frente. Na chegada à última fileira só valem movimentos normais. |
+| C3 | Gráfica Clandestina | O primeiro gambito pago incomum ou raro usado ganha uma cópia gratuita no início do seu próximo turno, se houver vaga. Ela expira no fim da partida. |
+| C4 | Fênix | Após a captura da dama original, a casa inicial dela recebe uma marca. No começo do seu segundo turno após a captura, a dama retorna se a casa estiver vazia, fora de ataque e você ainda não tiver outra dama. Uma tentativa por partida. Não pode dar xeque na volta. |
+| C5 | Tríplice Coroa | Fazer roque rende $8 no Rapid, um gambito raro grátis no Blitz se houver vaga ou 90 s no Bullet. |
+
+## Gambitos lendários de $10
+
+| Código | Carta | Como usar |
+| --- | --- | --- |
+| G1 | Rosa dos Ventos | Escolha o centro de uma área de 3 × 3 e veja a prévia antes de girar 90° para a esquerda ou direita. O centro fica parado. Sem reis na área, promoção ou xeque. Encerra a vez. |
+| G2 | Conselho de Guerra | Selecione sua dama e duas casas livres ao lado dela, primeiro para o bispo e depois para o cavalo. A casa original recebe uma torre. Sem xeque, prêmio de sacrifício, Sucessão ou Fênix. Encerra a vez. |
+| G3 | Ultimato | Marque duas peças rivais móveis que não sejam reis. Cada uma que ficar parada no próximo turno rival sofre 3 de dano. Remendo pode salvar uma peça saudável. Incompatível com Controle de mentes na mesma vez. Encerra a vez. |
+| G4 | Buraco de Minhoca | Selecione duas casas vazias em metades opostas. Durante seis turnos, contando o atual, os dois lados podem atravessar com torre, bispo, cavalo ou dama. Clique na saída para atravessar. Se o lance direto também for possível, ele tem preferência. As duas pontas precisam estar livres. Sem captura ou xeque. A travessia encerra a vez. |
+| G5 | Livro Proibido | Escolha uma rara ou uma comum seguida de uma incomum. As cartas disponíveis respeitam o modo. As cópias só podem ser usadas antes do primeiro lance e expiram no fim do turno. A dupla pode abrir uma sexta vaga temporária. O relógio continua correndo. |
+
+As cópias temporárias não têm revenda e não servem de entrada em trocas ou na Fundição. Se uma carta exige mais de um alvo, confirme todos antes de gastar o gambito. Esc cancela a mira.
 
 No **Modo teste**, abra **Montar baralho** e clique nas cartas para adicioná-las. Um clique em uma carta do inventário remove a cópia. Para experimentar o efeito de um token, conclua o baralho e entre na **Loja de teste**. Ela abre uma cópia com $50. Voltar descarta as compras. Jogar leva essa cópia para uma partida.
 
@@ -36,6 +60,7 @@ Cada turno termina quando um lado entrega a vez. O relógio dos efeitos avança 
 | Veneno | A peça cai na quarta passagem de turno. Antídoto limpa o estado. |
 | Vírus | Cada passagem de turno tira 1 dos 3 pontos de vida. Dose temporária cura todas as infecções e preserva o dano já sofrido. |
 | Pandemia | Escolha o centro de uma área de 3 × 3 casas. Somente peças rivais vulneráveis dentro da área são infectadas. Um uso sem alvo válido preserva a carta. |
+| Terremoto e Pandemia | Uma peça atingida por uma das duas fica protegida de ambas por duas rodadas contra o mesmo jogador. A proteção acompanha a peça e vale para cartas compradas ou copiadas. Em áreas sobrepostas, as outras peças elegíveis ainda podem ser atingidas. |
 | Rachaduras | Cada rachadura consome 1 dos mesmos 3 pontos de vida. Terremoto atinge a área de 3 × 3 centrada na casa escolhida, inclusive aliados. |
 | Rei | Não recebe dano, vírus ou veneno. Pode ser congelado. |
 | Vacina e Antídoto poderoso | Curam e protegem a peça até o fim da campanha. A imunidade acompanha sua casa de origem, espelhada quando o jogador troca de cor. As demais mudanças nas peças terminam até o fim da partida. |

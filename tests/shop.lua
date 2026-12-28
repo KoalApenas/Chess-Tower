@@ -13,8 +13,8 @@ local function catalog()
         end
         assert(table.concat(found,",")==counts)
     end
-    check("gambits","26,20,12,4",{1,2,5,10})
-    check("jokers","26,16,12,6",{4,7,10,20})
+    check("gambits","26,20,12,9",{1,2,5,10})
+    check("jokers","26,16,12,11",{4,7,10,20})
     assert(not Cards.C06)
     check("tokens","4,0,0,0",{10})
     check("packs","2,2,2,0",{4,6,8})
@@ -473,6 +473,6 @@ return function()
     shopJokers()
     rewardsFromBoard()
     codec()
-    print("OK  122 cartas, 4 tokens, 6 pacotes, preços, probabilidades, compra e venda")
+    print("OK  132 cartas, 4 tokens, 6 pacotes, preços, probabilidades, compra e venda")
     return covered
 end

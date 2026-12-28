@@ -55,7 +55,7 @@ local function pair(white, black, time)
     local seconds = Stages.seconds[white.game]
     local match = {
         w = white, b = black, clocks = {w = seconds, b = seconds},
-        board = Chess.new(), ply = 0, last = time, sync = time, lastMove=time,
+        mode="online",game=white.game,board = Chess.new(), ply = 0, last = time, sync = time, lastMove=time,
         moves={},san={},side="w",gambits=white.build.gambits,jokers=white.build.jokers,
         permanent=white.build.permanent,cash=white.build.cash,pocket=white.build.pocket,free=white.build.free,
     }
@@ -125,9 +125,11 @@ local function handle(peer, line, time)
             event="MOVE "..value
             match.lastMove=time
         elseif kind=="CARD" then
-            local index,sq,promo=value:match("^([1-5]) ([a-h][1-8]) ([%w%-]+)$")
+            local index,sq,promo=value:match("^([1-6]) ([a-h][1-8]) ([%w%-]+)$")
             local coin=math.random(0,1)
-            if index and #promo<=3 and Effects.use(match,tonumber(index),sq,promo,coin) then
+            local turn=match.board.turn
+            if index and #promo<=4 and Effects.use(match,tonumber(index),sq,promo,coin) then
+                if match.board.turn~=turn then match.lastMove=time end
                 event="CARD "..value.." "..coin
             end
         end

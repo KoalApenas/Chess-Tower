@@ -88,7 +88,16 @@ local function tryCard(a,b,stats)
     local i=random(#hand)
     local id=hand[i]
     local square,promo
-    if id=="G19" or id=="G20" or id=="G30" then
+    if id=="grimoire" then
+        local book=require("src.grimoire")
+        local opts=book.options(a)
+        local pick=opts[random(#opts)]
+        if Cards[pick.id].rarity==1 then
+            opts=book.options(a,pick.key)
+            pick=opts[random(#opts)]
+        end
+        promo=pick.key
+    elseif id=="G19" or id=="G20" or id=="G30" then
         local options=Gambits.options(a,i)
         if #options==0 then return false end
         promo=options[random(#options)].key
@@ -101,6 +110,18 @@ local function tryCard(a,b,stats)
         end
         if #targets==0 then return false end
         square=targets[random(#targets)]
+        if id=="compass" then promo=Effects.canTarget(a,id,square,"r") and "r" or "l"
+        elseif id=="council" or id=="ultimatum" or id=="wormhole" then
+            promo=""
+            for stage=1,id=="council" and 2 or 1 do
+                local choices={}
+                for _,s in ipairs(squares) do
+                    if Effects.canTarget(a,id,square,promo..s) then choices[#choices+1]=s end
+                end
+                if #choices==0 then return false end
+                promo=promo..choices[random(#choices)]
+            end
+        end
     end
     if id=="promote" then promo=({"q","b","r","n"})[random(4)] end
     local coin=random(0,1)
@@ -108,7 +129,11 @@ local function tryCard(a,b,stats)
     local count,turn=#hand,a.board.turn
     local ok,used=Effects.use(a,i,square,promo,coin)
     assert(Effects.use(b,i,square,promo,coin)==ok)
-    assert(#hand==count-(ok and id~="G19" and 1 or 0) and turn==a.board.turn)
+    local closing=id=="compass" or id=="council" or id=="ultimatum"
+    assert((turn~=a.board.turn)==(ok and closing or false))
+    if not ok then assert(#hand==count)
+    elseif id=="grimoire" then assert(#hand==count+(#promo==4 and 1 or 0))
+    elseif not closing then assert(#hand==count-(id~="G19" and 1 or 0)) end
     if ok then
         assert(used==id)
         stats.cards=stats.cards+1

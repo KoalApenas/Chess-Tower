@@ -2,10 +2,10 @@ local utf8 = require("utf8")
 local Cards = require("src.cards")
 
 -- Both peers must enforce the same extra-move and payout rules.
-local Wire = {version=5}
+local Wire = {version=6}
 
 -- A fixed, bounded alphabet keeps a full build and UTF-8 name in one frame.
-local letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+local letters="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_~!@#$%^&*"
 local codes={}
 for _,group in ipairs({"gambits","jokers"}) do
     for i,id in ipairs(Cards[group]) do codes[id]=letters:sub(i,i) end
@@ -42,7 +42,7 @@ end
 
 function Wire.readBuild(encoded)
     if not encoded then return end
-    local g,j,flags,cash,pocket,free=encoded:match("^(%w*)%.(%w*)%.([0-3]+)%.(%d+)%.(%d+)%.([01]*)$")
+    local g,j,flags,cash,pocket,free=encoded:match("^([^%.%s]*)%.([^%.%s]*)%.([0-3]+)%.(%d+)%.(%d+)%.([01]*)$")
     if not g or #g>5 or #j>5 or #flags~=16 or #cash>9 or #pocket>2 or tonumber(pocket)>30 or #free~=#g then return end
     local data={gambits={},jokers={},permanent={},cash=tonumber(cash),pocket=tonumber(pocket),free={}}
     for i=1,#free do data.free[i]=free:sub(i,i)=="1" end
@@ -50,7 +50,7 @@ function Wire.readBuild(encoded)
     for group,items in pairs({gambits=g,jokers=j}) do
         for letter in items:gmatch(".") do
             local i=letters:find(letter,1,true)
-            local id=Cards[group][i]
+            local id=i and Cards[group][i]
             if not id or (group=="jokers" and seen[id]) then return end
             seen[id]=true
             table.insert(data[group],id)

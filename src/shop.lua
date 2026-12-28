@@ -46,13 +46,17 @@ local function pick(list)
     return list[love.math.random(#list)]
 end
 
+function Shop.inMode(r,id)
+    return r.mode~="offline" or not counters[id]
+end
+
 local function available(r,group,id,seen)
     if group=="jokers" then return not indexOf(seen,id) and not r:has(id) end
     if r.mode~="offline" then return true end
     if id=="G09" then
         return r:has("hammer") or r:has("quake") or r:has("G26") or r:has("virus") or r:has("poison")
     end
-    return not counters[id]
+    return Shop.inMode(r,id)
 end
 
 local function specific(r,group,rarity,seen,count)

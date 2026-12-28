@@ -211,7 +211,7 @@ end
 
 -- Expansion subjects are individual pixel masks. The additional ramp is
 -- = midtone, @ shadow, % glint. Badges share the original silhouettes.
-for _,file in ipairs({"art_gambits_common","art_jokers_common","art_uncommon","art_rare"}) do
+for _,file in ipairs({"art_gambits_common","art_jokers_common","art_uncommon","art_rare","art_legendary"}) do
     for id,motif in pairs(require("src."..file)) do
         assert(Cards[id] and not motifs[id],"Unregistered or duplicate illustration "..id)
         motifs[id]=motif

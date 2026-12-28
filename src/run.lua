@@ -58,6 +58,7 @@ end
 
 function Run:finish(result,reason)
     assert(self.phase == "match")
+    if self.effects then require("src.gambits").expire(self,self.side,true) end
     local outcome = result == "draw" and "draw" or result == self.side and "win" or "loss"
     if self.mode=="test" then
         self.phase = "done"
@@ -116,6 +117,9 @@ function Run:snapshot()
             for _,key in ipairs(boardState) do state[key]=self.board[key] end
         end
     end
+    if self.phase=="match" and self.mode=="online" and self.effects then
+        state.temporary=self.effects.players[self.side].expiry
+    end
     data.state = Codec.encode(state)
     return data
 end
@@ -140,8 +144,17 @@ local function restore(data)
     local s={}
     if data.state then
         s=Codec.decode(data.state)
-        if not s or not validList(s.gambits,"gambits",5) or not validList(s.jokers,"jokers",5)
+        if not s or not validList(s.gambits,"gambits",data.phase=="match" and 6 or 5) or not validList(s.jokers,"jokers",5)
             or not validList(s.tokens,"tokens",4) then return end
+        if #s.gambits>5 then
+            local player=s.effects and s.effects.players[data.side]
+            local expiry=data.mode=="online" and s.temporary or player and player.expiry
+            local bonus=0
+            for i=1,#s.gambits do
+                if expiry and expiry[i]=="turn" and s.paid.gambits[i]==0 then bonus=bonus+1 end
+            end
+            if bonus<2 then return end
+        end
         for _,key in ipairs(inventory) do r[key]=s[key] end
         r.dryPacks=r.dryPacks or 0
         r.stamps,r.pocket=s.stamps or 0,s.pocket or 0
@@ -160,6 +173,14 @@ local function restore(data)
         r:begin()
         if data.mode == "online" then
             -- A terminated connection cannot be resumed against a live opponent.
+            if s.temporary then
+                for i=#r.gambits,1,-1 do
+                    if s.temporary[i] then
+                        table.remove(r.gambits,i)
+                        r:removeCost("gambits",i)
+                    end
+                end
+            end
             r:finish(r.side == "w" and "b" or "w","disconnect")
             return r, "disconnect"
         end

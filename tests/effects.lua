@@ -362,8 +362,11 @@ return function()
     for _,list in ipairs({Cards.gambits,Cards.jokers}) do
         -- Expansion cards are exercised by tests/coverage.lua.
         for _,id in ipairs(list) do
-            if not id:match("^[GC]%d%d$") then assert(covered[id],"Missing card test: "..id) end
+            if not id:match("^[GC]%d%d$") and not Cards[id].shortCode then
+                assert(covered[id],"Missing card test: "..id)
+            end
         end
     end
     print("OK  Efeitos de 27 gambitos, 26 coringas, combinações e retomada")
+    return covered
 end

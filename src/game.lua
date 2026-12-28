@@ -5,6 +5,7 @@ local Run = require("src.run")
 local Effects = require("src.effects")
 local Cards = require("src.cards")
 local G = require("src.gambits")
+local Book = require("src.grimoire")
 local T = require("src.tactics")
 local audio = require("src.audio")
 
@@ -30,6 +31,7 @@ end
 
 function Game:resetBoard()
     self.aim,self.forced,self.aimChoice,self.choice=nil,nil,nil,nil
+    self.aimFirst,self.aimSecond=nil,nil
     self.allowPawn,self.optional,self.unsafe,self.tactical=nil,{},nil,nil
     self.aimCache=nil
     self.selected, self.targets, self.drag, self.promotion, self.motion = nil, {}, nil, nil, nil
@@ -254,7 +256,11 @@ end
 function Game:pickGambit(option)
     local c=self.choice
     if not c or self.screen~="chooseCard" then return end
-    if self.run.gambits[c.index]=="G20" and not c.slot then
+    if c.book and not c.first and Cards[option.id].rarity==1 then
+        c.first=option
+        c.options=Book.options(self.run,option.key)
+        return self:bookTab(2)
+    elseif self.run.gambits[c.index]=="G20" and not c.slot then
         c.slot=tonumber(option.key)
         c.options=G.options(self.run,c.index,c.slot)
         return self:go("chooseCard")
@@ -264,11 +270,49 @@ function Game:pickGambit(option)
     return self:useGambit(c.index,c.square,option.key)
 end
 
+-- Keep the referee's option keys intact while paging through the book.
+function Game:bookTab(tier)
+    local c=self.choice
+    if tier~=2 and c.first then
+        c.first=nil
+        c.options=Book.options(self.run)
+    end
+    c.tier,c.page,c.entries=tier,1,{}
+    for _,option in ipairs(c.options) do
+        if Cards[option.id].rarity==1 then c.pair=true end
+        if Cards[option.id].rarity==tier then table.insert(c.entries,option) end
+    end
+    self:go("chooseCard")
+end
+
+function Game:bookPage(delta)
+    local c=self.choice
+    if self.screen~="chooseCard" or not c or not c.book then return end
+    c.page=math.max(1,math.min(math.ceil(#c.entries/c.pageSize),c.page+delta))
+    self:go("chooseCard")
+end
+
+-- Compose the same partial selection for the board preview and the referee.
+function Game:aimParams(id,square)
+    if self.aim and id==self.run.gambits[self.aim] and self.aimFirst and id~="compass" then
+        return self.aimFirst,(self.aimSecond or "")..square
+    end
+    return square,id=="G30" and self.aimChoice or nil
+end
+
+local multi={compass=true,council=true,ultimatum=true,wormhole=true}
+
 function Game:useGambit(i,square,promo)
     if not self:canGambit() then return false end
     local r=self.run
     local id=r.gambits[i]
     if not id then return false end
+    if not promo and id=="grimoire" then
+        self:resetBoard()
+        self.choice={index=i,book=true,options=Book.options(r),pageSize=18}
+        self:bookTab(3)
+        return true
+    end
     if not promo and (id=="G19" or id=="G20" or id=="G30") then
         local options=G.options(r,i)
         if #options==0 then
@@ -286,9 +330,21 @@ function Game:useGambit(i,square,promo)
         if prev~=i then self.aim,self.aimChoice=i,promo end
         return true
     end
+    if multi[id] and not promo then
+        if self.aim~=i then
+            self:resetBoard()
+            self.aim=i
+        end
+        square,promo=self:aimParams(id,square)
+    end
     if not Effects.canTarget(r,id,square,promo) then
         self:message(self:t("Escolha um alvo válido.","Select a valid target."))
         return false
+    end
+    if multi[id] and (not promo or id=="council" and #promo==2) then
+        self.aimFirst,self.aimSecond=square,promo
+        self.aimCache,self.notice=nil,nil
+        return true
     end
     if id=="promote" and not promo then
         self.forced={index=i,square=square}

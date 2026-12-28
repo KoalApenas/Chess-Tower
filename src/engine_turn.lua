@@ -15,6 +15,9 @@ end
 -- A piece may have a different geometry from its FEN letter. Split legal
 -- actions into ordinary UCI moves and actions requiring a resulting FEN.
 local function split(b, rules, legal)
+    -- Even a normal UCI move may leave one or both marked pieces to die.
+    -- Search the resolved position, not the board before the sacrifice.
+    if rules.ultimatum then return {},legal,{} end
     local normal, special, allowed = {}, {}, {}
     if b:orthodoxReady() then
         for _,move in ipairs(b:legal()) do allowed[move] = true end
@@ -59,10 +62,11 @@ end
 -- unusual reply. Inspect every repeatable first step and its tactical followups.
 local function threat(b, rules, legal, allowed, checkpoint)
     local worst, priority
+    local nextTurn=rules.wormhole and Chess.persistent(rules) or rules
     local function inspect(after)
-        local check = after:inCheck(rules)
+        local check = after:inCheck(nextTurn)
         local score = material(after,b.turn) + (check and 40 or 0)
-        if check and #after:legal(rules)==0 then score=100000 end
+        if check and #after:legal(nextTurn)==0 then score=100000 end
         if not priority or score>priority then worst,priority=after,score end
     end
     for _,move in ipairs(legal) do
@@ -84,7 +88,7 @@ local function threat(b, rules, legal, allowed, checkpoint)
             if checkpoint then checkpoint() end
         end
     end
-    return worst
+    return worst,nextTurn
 end
 
 local function plan(board, rules, checkpoint)
@@ -101,8 +105,9 @@ local function plan(board, rules, checkpoint)
         return branch
     end
     local defend, opponent = false, Chess.persistent(rules)
+    if opponent.wormhole then defend=true end
     for _,key in ipairs({"queenKnight","emperor","doublePawn","doubleKnight","extraPawn","rookMan",
-                          "C08","C17","C21","C22","C31","C32"}) do
+                          "C08","C17","C21","C22","C31","C32","battery","phalanx"}) do
         if opponent[key] and opponent[key][enemy] then defend=true end
     end
     local restricted = rules.nextCurfew~=nil
@@ -120,6 +125,27 @@ local function plan(board, rules, checkpoint)
 
     local function reply(b, first, afterRules)
         local response=afterRules and Chess.persistent(afterRules) or opponent
+        local doomed=(afterRules or rules).ultimatum
+        if doomed then
+            for sq in pairs(doomed) do b:setPiece(sq,nil) end
+            b:refresh()
+            -- Losing a marked bishop activates Widow on the survivor.
+            local bishops=response.bishops
+            if bishops then
+                local lost={}
+                for sq in pairs(doomed) do
+                    if bishops[sq] then lost[bishops[sq]]=true end
+                end
+                local widow={}
+                for sq,v in pairs(response.C23 or {}) do widow[sq]=v end
+                response.bishops={}
+                for sq,team in pairs(bishops) do
+                    if not lost[team] then response.bishops[sq]=team
+                    elseif not doomed[sq] then widow[sq]=true end
+                end
+                response.C23=widow
+            end
+        end
         -- The locked files apply to exactly one side's upcoming turn.
         response.G28=rules.nextCurfew
         local legal=b:legal(response)
@@ -128,14 +154,15 @@ local function plan(board, rules, checkpoint)
         local ordinary=add(b,normal,first)
         -- An incompatible FEN has no ordinary branch. Examine all replies
         -- locally; a capture can bring the material back into UCI's range.
-        local danger=(defend or not ordinary) and threat(b,response,legal,allowed,checkpoint)
+        local danger,following
+        if defend or not ordinary then danger,following=threat(b,response,legal,allowed,checkpoint) end
         if danger then
-            local replies=danger:legal(response)
-            local standard=split(danger,response,replies)
+            local replies=danger:legal(following)
+            local standard=split(danger,following,replies)
             local terminal
-            if #replies==0 then terminal=danger:inCheck(response) and -100000 or 0
+            if #replies==0 then terminal=danger:inCheck(following) and -100000 or 0
             elseif #standard==0 then
-                terminal=material(danger,board.turn) - (danger:inCheck(response) and 40 or 0)
+                terminal=material(danger,board.turn) - (danger:inCheck(following) and 40 or 0)
             end
             local guard=add(danger,standard,first,terminal)
             -- Both branches describe responses to the same action. The
@@ -149,6 +176,7 @@ local function plan(board, rules, checkpoint)
     -- A normal queen or king move may still give a non-orthodox check.
     local constrain = defend or restricted or opponent.queenKnight and opponent.queenKnight[board.turn]
         or opponent.emperor and opponent.emperor[board.turn] or Mov.attackCards(opponent,board.turn)
+        or opponent.battery and opponent.battery[board.turn] or opponent.phalanx and opponent.phalanx[board.turn]
     local legal=board:legal(rules)
     local normal, _, allowed=split(board,rules,legal)
     if not constrain then add(board,normal) end

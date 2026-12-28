@@ -42,6 +42,7 @@ function P.init(r)
         local letter=r.board:piece(square)
         m.native=letter:upper()
         m.uid=owner(letter)..(m.home or square)
+        if m.native=="Q" then m.start=square end
     end
     for _,side in ipairs({"w","b"}) do
         local p=e.players[side]
@@ -105,14 +106,46 @@ function P.rules(r,rules)
 end
 
 -- Called for both captures and deaths from status effects.
-function P.lost(r,letter,m)
+function P.lost(r,letter,m,captured)
     if not m or not m.native then return end
     local p=r.effects.players[owner(letter)]
     if m.native=="B" and p.flags.C23 then p.bishopLost=true end
     if m.native=="Q" and p.flags.C31 then p.queenLost=true end
+    if captured and m.native=="Q" and m.start and p.flags.phoenix and not p.phoenixUsed then
+        p.phoenixUsed=true
+        p.phoenix={turn=r.effects.turn+3,square=m.start,home=m.home,uid=m.uid,
+            vaccine=m.vaccine,immunity=m.immunity}
+    end
 end
 
-function P.used(r,id,sq)
+function P.start(r,give,rules)
+    local e,b=r.effects,r.board
+    local side=b.turn
+    local p=e.players[side]
+    if p.printNext then
+        if give(r,side,p.printNext,"match") then hit(p,"press") end
+        p.printNext=nil
+    end
+    local fire=p.phoenix
+    if not fire or fire.turn~=e.turn then return end
+    p.phoenix=nil
+    local sq,queen=fire.square,piece(side,"Q")
+    if b:piece(sq) or b:attacked(sq,other[side],rules(r)) then return end
+    for pos in pairs(e.marks) do if b:piece(pos)==queen then return end end
+    -- Trial placement catches discovered checks, including a new cannon screen.
+    local trial=b:clone()
+    trial:setPiece(sq,queen)
+    trial.turn=other[side]
+    local active=rules(r)
+    if trial:inCheck(active) or trial:attacked(sq,other[side],active) then return end
+    b:setPiece(sq,queen)
+    e.marks[sq]={hp=3,home=fire.home,start=sq,uid=fire.uid,native="Q",
+        vaccine=fire.vaccine,immunity=fire.immunity}
+    b:refresh()
+    hit(p,"phoenix")
+end
+
+function P.used(r,id,sq,free,temporary)
     local e,side=r.effects,r.board.turn
     local p=e.players[side]
     local m=e.marks[sq]
@@ -128,7 +161,10 @@ function P.used(r,id,sq)
         if r.side==side then r.cash=p.cash end
         p.bet=e.turn
     end
-    if p.flags.C26 and Cards[id].rarity==1 then p.lastCommon=id end
+    if not free and p.flags.press and not p.printUsed and (Cards[id].rarity==2 or Cards[id].rarity==3) then
+        p.printNext,p.printUsed=id,true
+    end
+    if not temporary and p.flags.C26 and Cards[id].rarity==1 then p.lastCommon=id end
     if p.flags.C28 and not p.C28 then
         p.names=p.names or {}
         if not p.names[id] then
@@ -339,6 +375,12 @@ function P.after(r,event,gain,damage,give)
         if special=="C33" then event.m.relicTurn=nil end
     end
     if info.rookTo and p.flags.C03 then e.marks[info.rookTo].gate=e.turn+2 end
+    if info.rookTo and available(p,"tripleCrown") then
+        if r.game==1 then gain(r,side,8)
+        elseif r.game==2 then give(r,side,"rare")
+        elseif r.game==3 then seconds(r,side,90) end
+        hit(p,"tripleCrown")
+    end
     if event.captured then capture(r,event,damage,give) end
     arrived(r,event,event.to)
     if info.swap then arrived(r,event,event.from) end

@@ -96,7 +96,7 @@ local function home(a)
     end)
     UI.rect(196,666,2,21,c.edge)
     icon(a.prefs.volume==0 and "mute" or "sound",235,676,2,sound and c.gold or c.pale)
-    label("v0.2.3",1245,677,"e5d6ed","right",nil,16)
+    label("v0.2.4",1245,677,"e5d6ed","right",nil,16)
     if preview and r then campaign(a,r) end
 end
 
@@ -104,7 +104,7 @@ local function modes(a)
     local x,y=UI.dialog(a:t("Novo jogo","New game"),588,502)
     local choices={
         {"online","Multiplayer",a:t("Encontre alguém no mesmo ante e jogo","Match with someone at your stage"),"globe"},
-        {"offline","Offline",a:t("Suba os 4 antes contra o Stockfish","Climb all 4 antes against Stockfish"),"tower"},
+        {"offline","Offline",a:t("4 antes de 3 partidas contra o Stockfish","4 antes of 3 games against Stockfish"),"tower"},
         {"test",a:t("Modo teste","Practice"),a:t("Escolha cartas, cor, tempo e nível","Choose cards, color, time and level"),"settings"},
     }
     for i,entry in ipairs(choices) do

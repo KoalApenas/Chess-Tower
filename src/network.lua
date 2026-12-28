@@ -102,8 +102,8 @@ local function receive(self, line)
         self.actions[#self.actions+1],self.pending={move=uci},nil
         return true
     end
-    local index,square,promo,coin=event:match("^CARD ([1-5]) ([a-h][1-8]) ([%w%-]+) ([01])$")
-    if index and #promo<=3 then
+    local index,square,promo,coin=event:match("^CARD ([1-6]) ([a-h][1-8]) ([%w%-]+) ([01])$")
+    if index and #promo<=4 then
         self.actions[#self.actions+1]={index=tonumber(index),square=square,promo=promo,coin=tonumber(coin)}
         self.pending=nil
         return true

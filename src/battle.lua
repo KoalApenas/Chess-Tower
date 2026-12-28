@@ -8,6 +8,7 @@ local Cards = require("src.cards")
 local CardUI = require("src.card_ui")
 local T = require("src.tactics")
 local G = require("src.gambits")
+local Legends = require("src.legend_actions")
 local Battle = {}
 local button, label, text, icon = UI.button, UI.label, UI.text, Art.icon
 local c = UI.c
@@ -57,6 +58,12 @@ local function pieceState(a,square,x,y,hovered)
     local names={}
     local function tag(pt,en)
         if hovered then names[#names+1]=a:t(pt,en) end
+    end
+    if m.ultimatum then
+        marks(x+5,y+5,62,c.pink,18)
+        UI.box(x+4,y+25,19,22,c.ink,3)
+        text("!",x+13,y+35,24,c.pink,"center")
+        tag("Ultimato · mova ou sofra 3 de dano","Ultimatum · move or take 3 damage")
     end
     if m.gold then marks(x+2,y+2,68,c.gold,22) tag("Dourada","Golden") end
     if m.frozen then
@@ -119,10 +126,59 @@ local function candidate(a,id,square)
         a.aimCache=cache
     end
     if cache[square]==nil then
-        cache[square]=not not (Effects.canTarget(a.run,id,square,a.aimChoice)
+        local first,choice=a:aimParams(id,square)
+        cache[square]=not not (Effects.canTarget(a.run,id,first,choice)
             and (not G.motion[key] or G.canArm(a.run,key,square,Effects.rules)))
     end
     return cache[square]
+end
+
+-- Preview only the source squares. Position, clocks and marks stay live.
+local rotations={{key="l",x=735},{key="r",x=977}}
+local function rotationPreview(a)
+    for _,item in ipairs(rotations) do
+        local hover=not UI.keys and UI.contains(item.x,256,226,43)
+        if UI.keys and a.buttons[a.focus] then hover=a.buttons[a.focus].id=="rotate_"..item.key end
+        if hover and a.aimCache[item.key] then
+            local map={}
+            for _,step in ipairs(a.aimCache[item.key]) do map[step.from]=false end
+            for _,step in ipairs(a.aimCache[item.key]) do map[step.to]=step.from end
+            return map
+        end
+    end
+end
+
+local function legendarySquare(a,square,x,y,hover)
+    local e=a.run.effects
+    local portal=e.wormhole
+    local status
+    if portal and (portal.a==square or portal.b==square) then
+        local other=portal.a==square and portal.b or portal.a
+        marks(x+5,y+5,62,"7040c9",20)
+        marks(x+7,y+7,58,"debfff",17)
+        UI.box(x+44,y+46,25,22,c.ink,3)
+        text(portal.left,x+56,y+56,23,"debfff","center")
+        if hover then
+            status={square="Portal   "..square.."  /  "..other,
+                first=a:t("Turnos restantes   ","Turns left   ")..portal.left,
+                second=a:t("Mova até a saída. Ambos os lados podem usar.","Move to the exit. Both sides can use it.")}
+        end
+    end
+    if not (e.players.w.phoenix or e.players.b.phoenix) then return status end
+    for _,side in ipairs({"w","b"}) do
+        local f=e.players[side].phoenix
+        if f and f.square==square then
+            marks(x+1,y+1,70,c.amber,21)
+            UI.box(x+2,y+46,23,22,c.ink,3)
+            text(a:t("F","P"),x+13,y+56,22,c.amber,"center")
+            if hover then
+                status={square=a:t("Fênix","Phoenix").."   /   "..square,
+                    first=side=="w" and a:t("Dama branca","White queen") or a:t("Dama preta","Black queen"),
+                    second=a:t("Turnos até a tentativa   ","Turns until rebirth attempt   ")..(f.turn-e.turn)}
+            end
+        end
+    end
+    return status
 end
 
 local function board(a,hint)
@@ -143,6 +199,21 @@ local function board(a,hint)
     evaluation(a)
     local over=Battle.square(r,UI.mouseX,UI.mouseY)
     local area=Effects.targets[aim]=="area" and over and Effects.canTarget(r,aim,over)
+    local centerAim,preview
+    if aim=="compass" then
+        if a.aimFirst and a.aim and r.gambits[a.aim]==aim then
+            centerAim=a.aimFirst
+            candidate(a,aim,centerAim)
+            for _,item in ipairs(rotations) do
+                if a.aimCache[item.key]==nil then
+                    a.aimCache[item.key]=Legends.rotation(r,centerAim,item.key,Effects.rules) or false
+                end
+            end
+            preview=rotationPreview(a)
+        elseif over and candidate(a,aim,over) then
+            centerAim=over
+        end
+    end
     local drag = a.drag and (math.abs(a.drag.x-UI.mouseX)+math.abs(a.drag.y-UI.mouseY))>6
     UI.panel(bx-10,by-10,596,596,"241938","a57160")
     marks(bx-10,by-10,596,c.gold,20)
@@ -153,7 +224,9 @@ local function board(a,hint)
         for i=0,7 do
             local x,y = bx+i*cell,by+j*cell
             local square = Battle.square(r,x,y)
-            local piece = r.board:piece(square)
+            local source=square
+            if preview and preview[square]~=nil then source=preview[square] end
+            local piece = source and r.board:piece(source)
             local dark=(i+j)%2==1
             UI.rect(x,y,cell,cell,palette[dark and 2 or 1])
             if last:sub(1,2)==square or last:sub(3,4)==square then UI.rect(x,y,cell,cell,"ffcc46",.57) end
@@ -174,12 +247,20 @@ local function board(a,hint)
                 UI.box(x+44,y+44,25,24,c.ink,4)
                 icon("time",x+56,y+56,1.5,c.gold)
             end
-            if aim and candidate(a,aim,square) then
+            if aim and candidate(a,aim,square) and not preview then
                 marks(x,y,cell,over==square and c.white or "30c594",14)
                 if over==square then UI.hot="target" end
             end
-            if area and Effects.inArea(over,square) then
+            if area and Effects.inArea(over,square) and (not piece
+                or Effects.areaHit(r,aim,over,square)) then
                 UI.rect(x,y,cell,cell,aim=="pandemic" and c.mint or c.pink,.55)
+            end
+            if centerAim and Effects.inArea(centerAim,square) then
+                UI.rect(x,y,cell,cell,c.gold,.52)
+            end
+            if square==a.aimFirst or square==a.aimSecond then
+                UI.rect(x,y,cell,cell,c.amber,.65)
+                marks(x,y,cell,c.white,21)
             end
             if square==over and UI.active and mine then
                 UI.rect(x,y,cell,cell,"fff5d7",.18)
@@ -194,7 +275,11 @@ local function board(a,hint)
             end
             if piece and not (drag and square==a.selected) and not (a.motion and a.motion.to==square) then
                 Art.piece(piece,x+36,y+36,cell)
-                status=pieceState(a,square,x,y,square==over and UI.active) or status
+                status=pieceState(a,source,x,y,square==over and UI.active) or status
+            end
+            status=legendarySquare(a,square,x,y,square==over and UI.active) or status
+            if aim=="council" and square==a.aimSecond then
+                Art.piece(r.board.turn=="w" and "B" or "b",x+36,y+36,cell-12)
             end
             local kind=a.tactical[square]
             if kind then
@@ -290,6 +375,40 @@ local function rows(r)
     return out,prev
 end
 
+local function aimHelp(a,card)
+    local first,second=a.aimFirst,a.aimSecond
+    local message=a:t("Escolha o alvo no tabuleiro. Esc cancela.","Pick a target on the board. Esc cancels.")
+    local title=a:t(card.name,card.en)
+    if first then title=title.."   /   "..first..(second and "  +  "..second or "") end
+    if card.id=="compass" then
+        if first and a.aimCache and a.aimCache.id=="compass" then
+            text(title,969,230,29,c.gold,"center",458)
+            for _,item in ipairs(rotations) do
+                local name=item.key=="l" and a:t("Anti-horário","Counterclockwise") or a:t("Horário","Clockwise")
+                button("rotate_"..item.key,name,item.x,256,226,43,a.aimCache[item.key] and function()
+                    if a.aimFirst==first and a.run.gambits[a.aim]=="compass" then
+                        a:useGambit(a.aim,first,item.key)
+                    end
+                end or nil)
+            end
+            return
+        end
+        message=a:t("Escolha o centro da área de 3 × 3.","Choose the center of the 3 × 3 area.")
+    elseif card.id=="council" then
+        message=second and a:t("Escolha a casa do cavalo.","Pick the knight's square.")
+            or first and a:t("Escolha a casa do bispo.","Pick the bishop's square.")
+            or a:t("Escolha a dama que dará lugar à torre.","Pick the queen to replace with a rook.")
+    elseif card.id=="ultimatum" then
+        message=first and a:t("Escolha a segunda peça rival.","Pick a second enemy piece.")
+            or a:t("Marque duas peças rivais que possam jogar.","Mark two enemy pieces with legal moves.")
+    elseif card.id=="wormhole" then
+        message=first and a:t("Escolha uma casa vazia na metade oposta.","Choose an empty square on the opposite half.")
+            or a:t("Escolha uma casa vazia para o primeiro portal.","Choose an empty square for the first portal.")
+    end
+    text(title,969,235,30,c.gold,"center",458)
+    label(message,969,272,c.pale,"center",455)
+end
+
 local function history(a,hint,status)
     local r=a.run
     local e=r.effects
@@ -312,11 +431,7 @@ local function history(a,hint,status)
     label(state,1205,180,a.engine.error and c.pink or c.muted,"right",161,16)
     UI.rect(728,208,482,2,"403964")
     local card=a.aim and Cards[a.aimChoice or r.gambits[a.aim]]
-    if card then
-        text(a:t(card.name,card.en),969,235,30,c.gold,"center",458)
-        label(a:t("Escolha o alvo no tabuleiro. Esc cancela.","Pick a target on the board. Esc cancels."),969,272,c.pale,"center",455)
-        return
-    end
+    if card then return aimHelp(a,card) end
     local me=e.players[r.side]
     if me.preview==e.turn then
         local f=me.forecast
@@ -449,6 +564,61 @@ local function result(a)
     end,"gold","play")
 end
 
+local function book(a)
+    local choice,r=a.choice,a.run
+    local _,y=UI.dialog(a:t(Cards.grimoire.name,Cards.grimoire.en),1080,650)
+    local side=r.side
+    local time=r.effects.infinite[side] and "INF" or clock(r.clocks[side])
+    icon("time",1011,y+40,2,c.gold)
+    text(time,1080,y+38,35,r.clocks[side]<=20 and c.pink or c.pale,"center",96)
+    if choice.first then
+        local card=Cards[choice.first.id]
+        button("bookReturn",a:t("Trocar comum","Change common"),141,y+94,322,42,function() a:bookTab(1) end,nil,"back")
+        text(a:t(card.name,card.en)..a:t("   +   Escolha uma incomum","   +   Pick an uncommon"),
+            804,y+114,29,c.mint,"center",658)
+    else
+        button("bookRare",a:t("Uma rara","One rare"),142,y+94,488,42,
+            function() a:bookTab(3) end,choice.tier==3 and "gold" or nil)
+        local labelPair=choice.pair and a:t("Uma comum + uma incomum","One common + one uncommon")
+            or a:t("Sem espaço para duas cartas","No room for two cards")
+        button("bookPair",labelPair,650,y+94,488,42,
+            choice.pair and function() a:bookTab(1) end or nil,choice.tier==1 and "gold" or nil)
+    end
+    local first=(choice.page-1)*choice.pageSize
+    local viewed=choice.entries[first+1]
+    for i=1,choice.pageSize do
+        local entry=choice.entries[first+i]
+        if not entry then break end
+        local card=Cards[entry.id]
+        local x=141+338*((i-1)%3)
+        local top=y+160+51*math.floor((i-1)/3)
+        if button("choice"..(first+i),a:t(card.name,card.en),x,top,322,42,
+            function() a:pickGambit(entry) end) then viewed=entry end
+    end
+    UI.rect(142,y+469,994,2,"403964")
+    if viewed then
+        local card=Cards[viewed.id]
+        text(a:t(card.name,card.en),640,y+493,27,c.gold,"center",932)
+        local lines,line={},""
+        for word in a:t(card.desc,card.descEn):gmatch("%S+") do
+            local nextLine=line=="" and word or line.." "..word
+            if UI.measure(nextLine,18,nil,true)>949 then
+                lines[#lines+1],line=line,word
+            else line=nextLine end
+        end
+        lines[#lines+1]=line
+        for i,s in ipairs(lines) do label(s,640,y+531+(i-(#lines+1)/2)*23,c.pale,"center",954,18) end
+    end
+    local pages=math.ceil(#choice.entries/choice.pageSize)
+    if pages>1 then
+        button("bookPrev","",141,y+575,73,45,choice.page>1 and function() a:bookPage(-1) end or nil,nil,"back")
+        text(choice.page.."  /  "..pages,275,y+595,29,c.white,"center")
+        button("bookNext","",335,y+575,73,45,choice.page<pages and function() a:bookPage(1) end or nil,nil,"next")
+    end
+    label(a:t("As cartas expiram no fim deste turno.","Cards expire at the end of this turn."),642,y+596,c.muted,"center",434)
+    button("back",a:t("Cancelar","Cancel"),880,y+575,259,45,function() a:back() end)
+end
+
 local function overlay(a)
     if a.screen=="pause" then pause(a)
     elseif a.screen=="resign" then
@@ -464,6 +634,7 @@ local function overlay(a)
         button("retry",a:t("Tentar de novo","Retry"),620,y+210,292,51,function() a:unpause() end,"gold")
     elseif a.screen=="chooseCard" then
         local choice=a.choice
+        if choice.book then return book(a) end
         local id=a.run.gambits[choice.index]
         local title=Cards[id]
         local _,y=UI.dialog(a:t(title.name,title.en),820,264+#choice.options*53)

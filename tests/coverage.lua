@@ -3,7 +3,8 @@
 return function()
     local Cards=require("src.cards")
     local covered={}
-    for _,suite in ipairs({"shop","passives","movements","gambits"}) do
+    for _,suite in ipairs({"effects","shop","passives","movements","gambits",
+                            "legend_actions","legend_moves","legend_economy"}) do
         for id,hit in pairs(require("tests."..suite)()) do
             if hit then covered[id]=true end
         end
@@ -13,6 +14,7 @@ return function()
         local ids={}
         local totals={0,0,0}
         for _,id in ipairs(Cards[group]) do
+            assert(covered[id],"Efeito sem teste: "..id)
             if id:match("^[GC]%d%d$") then
                 assert(covered[id],"Efeito sem teste: "..id)
                 local i=Cards[id].rarity
@@ -23,5 +25,6 @@ return function()
         assert(totals[1]==(group=="jokers" and 19 or 20) and totals[2]==10 and totals[3]==5)
         print("OK",#ids,group,table.concat(ids," "))
     end
-    print("OK  69/69 cartas da expansão, incluindo testes de loja e de combate")
+    assert(#Cards.gambits==67 and #Cards.jokers==65)
+    print("OK  132/132 cartas, incluindo as dez lendárias, loja e combate")
 end

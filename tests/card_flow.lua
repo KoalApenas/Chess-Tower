@@ -202,7 +202,7 @@ return function(a,t)
         t.click(group.."1")
         assert(#a.practice.build[group]==0)
     end
-    print("OK  Loja especial e editor de 62 gambitos e 60 coringas")
+    print("OK  Loja especial e editor de 67 gambitos e 65 coringas")
     t.click("tab_jokers")
     t.click("catalog_monitor")
     assert(not a.cardUI.slots.catalog_monitor and a.cardUI.slots.jokers1.id=="monitor")

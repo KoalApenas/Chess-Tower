@@ -202,6 +202,8 @@ return function(a)
         assert(#a.run.gambits==5 and #a.run.jokers==3 and #a.run.tokens==1)
         capture("deck")
         require("tests.tactics_flow")(a,click,move,frame,capture)
+        require("tests.legend_ui")(a,{frame=frame,click=click,move=move,hover=hover,drag=drag,
+            resize=resize,capture=capture,waitUntil=waitUntil})
         -- Check the area preview with an otherwise unchanged practice hand.
         a.run.gambits[1]="pandemic"
         frame()

@@ -1,5 +1,4 @@
--- A contact sheet of the live game textures, at exactly 2x with nearest
--- sampling. The source checkout exports this during --smoke.
+-- Export the live game textures at integer scales during --smoke.
 local g=love.graphics
 local Cards=require("src.cards")
 local Faces=require("src.card_art")
@@ -8,8 +7,7 @@ local View=require("src.viewport")
 
 return function()
     if love.filesystem.isFused() then return end
-    local w,h=1800,1840
-    local canvas=g.newCanvas(w,h,{dpiscale=1})
+    local w,canvas
     local fonts={}
     local function rect(x,y,width,height,color)
         Art.color(color)
@@ -37,17 +35,19 @@ return function()
         title(heading,x+57,y+31,42,color)
         title(detail,x+width-8,y+31,29,"c7bfeb","right")
     end
-    local function row(list,y)
-        local left=math.floor((w-#list*172)/2)
+    local function row(list,y,scale)
+        scale=scale or 2
+        local step=scale==4 and 304 or 172
+        local left=math.floor((w-#list*step)/2)
         for i,id in ipairs(list) do
-            local cx=left+(i-1)*172+86
+            local cx=left+(i-1)*step+step/2
             local face=Faces.image(id)
             local min,mag=face:getFilter()
             assert(min=="nearest" and mag=="nearest" and face==Faces.image(id),id)
-            rect(cx-56,y+11,116,155,"090820")
+            rect(cx-30*scale+4,y+11,60*scale-4,80*scale-5,"090820")
             g.setColor(1,1,1)
-            g.draw(face,cx-60,y,0,2,2)
-            title(Cards[id].name,cx,y+182,29,"f0ebff","center",156)
+            g.draw(face,cx-30*scale,y,0,scale,scale)
+            title(Cards[id].name,cx,y+85*scale+12,scale==4 and 40 or 29,"f0ebff","center",step-16)
         end
     end
     local function batch(prefix,first,last)
@@ -58,19 +58,34 @@ return function()
         end
         return ids
     end
-    g.push("all")
-    g.origin()
-    g.setScissor()
-    g.setCanvas(canvas)
-    View.resize(1280,720)
-    g.clear(0.060,0.049,0.141,1)
     local gold,blue,pink="ffd16b","94dcff","ff96be"
-    rect(22,20,w-44,76,"211d44")
-    Art.icon("tower",79,59,5,gold)
-    title("CHESS TOWER",126,55,67,gold)
-    title("69 NOVAS CARTAS",w-285,57,40,"fff4dc","right")
-    rect(w-249,34,2,48,"574f7c")
-    title("v0.2.3",w-61,56,52,gold,"right")
+    local function beginPage(width,height,version,heading)
+        w=width
+        canvas=g.newCanvas(w,height,{dpiscale=1})
+        g.push("all")
+        g.origin()
+        g.setScissor()
+        g.setCanvas(canvas)
+        View.resize(1280,720)
+        g.clear(0.060,0.049,0.141,1)
+        rect(22,20,w-44,76,"211d44")
+        Art.icon("tower",79,59,5,gold)
+        title("CHESS TOWER",126,55,67,gold)
+        title(heading,w-285,57,40,"fff4dc","right")
+        rect(w-249,34,2,48,"574f7c")
+        title(version,w-61,56,52,gold,"right")
+    end
+    local function export(path)
+        g.pop()
+        View.resize(g.getPixelDimensions())
+        local data=canvas:newImageData()
+        local out=assert(io.open(path,"wb"))
+        out:write(data:encode("png"):getString())
+        out:close()
+        data:release()
+        canvas:release()
+    end
+    beginPage(1800,1840,"v0.2.3","69 NOVAS CARTAS")
     section(40,118,1720,"bolt","Gambitos",blue,"20 comuns    /    10 incomuns")
     row(batch("G",1,10),183)
     row(batch("G",11,20),397)
@@ -85,13 +100,19 @@ return function()
     for _,id in ipairs(batch("C",31,35)) do rare[#rare+1]=id end
     row(rare,1603)
     rect(40,1819,w-80,2,"514879")
-    g.pop()
-    View.resize(g.getPixelDimensions())
-    local data=canvas:newImageData()
-    local out=assert(io.open("captures/cartas-v0.2.3.png","wb"))
-    out:write(data:encode("png"):getString())
-    out:close()
-    data:release()
-    canvas:release()
+    export("captures/cartas-v0.2.3.png")
+
+    beginPage(1600,1080,"v0.2.4","10 NOVAS LENDÁRIAS")
+    Art.icon("crown",800,58,4,gold)
+    for _,side in ipairs({-1,1}) do
+        rect(758+side*84,57,84,2,"73547b")
+        rect(797+side*136,55,6,6,gold)
+    end
+    section(40,118,w-80,"joker","Coringas",pink,"Efeitos passivos    /    $20")
+    row({"battery","phalanx","press","phoenix","tripleCrown"},192,4)
+    section(40,590,w-80,"bolt","Gambitos",blue,"Uso único    /    $10")
+    row({"compass","council","ultimatum","wormhole","grimoire"},664,4)
+    rect(40,1056,w-80,2,"514879")
+    export("captures/cartas-v0.2.4.png")
     for _,font in pairs(fonts) do font:release() end
 end

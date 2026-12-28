@@ -70,8 +70,8 @@ gambit("mistress",3,"Amante secreta","Secret lover",
 gambit("time4",3,"Tempo extra aprimorado++","Extra time++",
     "Some 4 minutos ao seu relógio.", "Add 4 minutes to your clock.")
 gambit("quake",3,"Terremoto","Earthquake",
-    "Cause 2 rachaduras em cada peça numa área de 3 × 3 casas.",
-    "Inflict 2 cracks on each piece in a 3 × 3 area.")
+    "Cause 2 rachaduras em 3 × 3. Aguarde 2 rodadas para atingir a mesma peça com Terremoto ou Pandemia.",
+    "Deal 2 cracks in a 3 × 3 area. Wait 2 rounds to hit the same piece with Earthquake or Pandemic.")
 gambit("virus",3,"Vírus","Virus",
     "Infecte uma peça. Ela perde 1 de vida por turno. Reis são imunes.",
     "Infect a piece. It loses 1 HP per turn. Kings are immune.")
@@ -90,8 +90,8 @@ gambit("infinity",4,"Distorção no espaço-tempo","Space-time warp",
     "Tempo infinito nesta partida. Em rede, 10 minutos sem mover resultam em derrota.",
     "Unlimited time this match. Online, 10 minutes without moving means defeat.")
 gambit("pandemic",4,"Pandemia","Pandemic",
-    "Infecte as peças rivais vulneráveis ao vírus em uma área de 3 × 3 casas.",
-    "Infect vulnerable enemy pieces in a 3 × 3 area.")
+    "Infecte rivais vulneráveis em 3 × 3. Aguarde 2 rodadas para atingir a mesma peça com Pandemia ou Terremoto.",
+    "Infect vulnerable enemies in a 3 × 3 area. Wait 2 rounds to hit the same piece with Pandemic or Earthquake.")
 
 local joker = category("joker")
 joker("goldQ",1,"Rainha de ouro","Golden queen",
@@ -190,4 +190,35 @@ for _,group in ipairs({"gambits","jokers"}) do
 end
 
 require("src.expansion")(gambit,joker)
+-- Short codes are shared by the move log and the illustrated guide.
+joker("battery",4,"Bateria Imperial","Imperial Battery",
+    "Suas torres capturam e dão xeque através de uma peça. Após disparar, a torre não se move no seu próximo turno.",
+    "Your rooks can capture and check through one piece. After firing, that rook cannot move on your next turn.").shortCode="C1"
+joker("phalanx",4,"A Falange","The Phalanx",
+    "Peões lado a lado podem avançar ou capturar nas três casas à frente. Promoção normal.",
+    "Side-by-side pawns can move or capture on any of the three squares ahead. Normal promotion.").shortCode="C2"
+joker("press",4,"Gráfica Clandestina","Underground Press",
+    "Copie o primeiro gambito pago incomum ou raro usado. Chega no próximo turno se houver vaga e dura esta partida.",
+    "Copy the first paid uncommon or rare gambit used. Arrives next turn if space permits. Expires after this match.").shortCode="C3"
+joker("phoenix",4,"Fênix","Phoenix",
+    "Sua dama capturada renasce no início do seu segundo turno se a origem estiver livre e segura, sem outra dama nem xeque imediato. Uma tentativa.",
+    "Your captured queen returns on your second turn if her home is empty and safe, without another queen or immediate check. One attempt.").shortCode="C4"
+joker("tripleCrown",4,"Tríplice Coroa","Triple Crown",
+    "Ao rocar, ganhe $8 no Rapid, um gambito raro grátis no Blitz se houver vaga, ou 90 s no Bullet.",
+    "Castle for $8 in Rapid, a free rare gambit in Blitz if space permits, or 90s in Bullet.").shortCode="C5"
+gambit("compass",4,"Rosa dos Ventos","Compass Rose",
+    "Gire uma área de 3 × 3 em 90° para um dos lados. Sem reis, promoção ou xeque. Encerra a vez.",
+    "Rotate a 3 × 3 area by 90° either way. No kings, promotion or check. Ends your turn.").shortCode="G1"
+gambit("council",4,"Conselho de Guerra","War Council",
+    "Troque sua dama por uma torre e coloque um bispo e um cavalo nas casas vizinhas livres. Sem xeque. Encerra a vez.",
+    "Replace your queen with a rook and place a bishop and knight on empty adjacent squares. No check. Ends your turn.").shortCode="G2"
+gambit("ultimatum",4,"Ultimato","Ultimatum",
+    "Marque dois rivais móveis, exceto o rei. Quem ficar parado na próxima vez sofre 3 de dano. Encerra sua vez. Sem Controle de mentes.",
+    "Mark two mobile enemies except the king. Each takes 3 damage unless moved next turn. Ends your turn. No Mind control.").shortCode="G3"
+gambit("wormhole",4,"Buraco de Minhoca","Wormhole",
+    "Ligue duas casas vazias em metades opostas por 3 rodadas. Exceto reis e peões, ambos podem atravessar sem captura ou xeque e encerrar a vez.",
+    "Link empty squares in opposite halves for 3 rounds. Both sides may cross, except kings and pawns. No captures or checks. Crossing ends the turn.").shortCode="G4"
+gambit("grimoire",4,"Livro Proibido","Forbidden Book",
+    "Escolha um gambito raro ou um comum e um incomum. Use antes de mover. As cópias expiram nesta vez. O relógio continua.",
+    "Pick one rare or one common plus one uncommon gambit. Use before moving. Copies expire this turn. The clock keeps running.").shortCode="G5"
 return Cards

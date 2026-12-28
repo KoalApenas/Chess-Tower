@@ -46,6 +46,12 @@ O Stockfish 19 rejeita posições nas quais seria possível capturar o rei adver
 
 A geração de variantes usa uma corrotina com pausas entre quadros. Durante a vez humana, buscas com vários ramos repetem rodadas com orçamentos crescentes. Uma troca de posição cancela a análise anterior e descarta respostas atrasadas.
 
+## Lendárias
+
+O árbitro calcula xeques, cravadas e fugas com Bateria Imperial e A Falange. No portal, o destino UCI é a saída e a notação da partida registra a entrada. O planejador examina a resposta pelas duas pontas enquanto o portal estiver ativo. Em Ultimato, avalia a posição após o dano, incluindo escudo e lance extra. A partida real conserva a última palavra sobre os efeitos de fim de turno.
+
+O Stockfish continua sendo o motor original. A avaliação das continuações especiais tem horizonte limitado e não antecipa a escolha de cartas ainda na mão. Quando faltam peões para justificar as peças criadas pelo Conselho nas regras tradicionais, o planejador usa as opções legais e o material enquanto não puder enviar uma posição compatível.
+
 ## Verificação
 
 ```powershell

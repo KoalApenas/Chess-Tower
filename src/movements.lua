@@ -90,6 +90,20 @@ local function clear(cells,a,b,step)
     return true
 end
 
+-- The screen may be of either colour. Always count physical pieces, even
+-- those marked Intangible: that card must not buy a second screen.
+function M.beyondScreen(cells,screen,step)
+    local p=screen+step
+    while names[p] and not cells[p] do p=p+step end
+    if names[p] then return p end
+end
+
+function M.phalanx(cells,from,side)
+    local pawn=side=="w" and "P" or "p"
+    return rank(from)~=(side=="w" and 7 or 2) and cells[from]==pawn
+        and (cells[from-1]==pawn or cells[from+1]==pawn)
+end
+
 function M.curfew(r,p)
     return r.G28 and (r.G28[names[p]] or r.G28[names[p]:sub(1,1)])
 end

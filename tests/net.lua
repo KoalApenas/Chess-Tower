@@ -159,7 +159,9 @@ local function cardMatch(expansion)
         },{__index=Game})
         return a
     end
-    local a=client("Ana",expansion and {"C27","C19","C35","G03","G30","G20","G35","G10"}
+    local legends=expansion=="legends"
+    local a=client("Ana",legends and {"battery","phalanx","press","phoenix","tripleCrown",
+        "grimoire","wormhole","ultimatum","council","compass"} or expansion and {"C27","C19","C35","G03","G30","G20","G35","G10"}
         or {"doublePawn","timeBoost","freeze","time4","time4","control","infinity"})
     local b
     local function step()
@@ -168,7 +170,7 @@ local function cardMatch(expansion)
         if b and b.net then b:networkStep(0) end
     end
     waitUntil(function() return a.net.state=="waiting" end,step)
-    b=client("Bia",expansion and {"G19","G35","G13"} or {"pawnLeap","fischer"})
+    b=client("Bia",legends and {"time"} or expansion and {"G19","G35","G13"} or {"pawnLeap","fischer"})
     waitUntil(function() return a.screen=="battle" and b.screen=="battle" end,step)
     local function sync(n)
         waitUntil(function() return a.received==n and b.received==n end,step)
@@ -176,6 +178,46 @@ local function cardMatch(expansion)
         assert(a.run.clocks.w==b.run.clocks.w and a.run.clocks.b==b.run.clocks.b)
     end
     sync(0)
+    if legends then
+        local book=require("src.grimoire")
+        local function key(id,k)
+            for _,o in ipairs(book.options(a.run,k)) do if o.id==id then return o.key end end
+            error(id)
+        end
+        local function same(n)
+            sync(n)
+            local x,y=a.run.effects,b.run.effects
+            assert(x.turn==y.turn and a.net.turn==a.run.board.turn)
+            assert(table.concat(a.run.gambits)==table.concat(y.players.w.gambits))
+            assert(x.players.w.cash==y.players.w.cash)
+        end
+        assert(b.net.loadout.jokers[5]=="tripleCrown" and b.net.loadout.gambits[1]=="grimoire")
+        assert(a.net:card(1,nil,"9999"))
+        waitUntil(function() return not a.net.pending end,step)
+        assert(a.received==0 and #a.run.gambits==5)
+        assert(a:useGambit(1,nil,key("time2",key("time")))) same(1)
+        assert(#a.run.gambits==6 and a:useGambit(6)) same(2)
+        assert(a.run.clocks.w==720 and not a.run.effects.players.w.printNext)
+        assert(a:useGambit(1,"c3","f5")) same(3)
+        a:submit("b1f5") same(4)
+        assert(#a.run.gambits==3 and b.run.board:piece("f5")=="N")
+        b:submit("a7a6") same(5)
+        assert(a:useGambit(1,"b7","c7")) same(6)
+        assert(b:canAct() and b.run.effects.marks.b7.ultimatum)
+        b:submit("b7b6") same(7)
+        assert(not a.run.board:piece("c7"))
+        a:submit("d2d4") same(8)
+        b:submit("h7h6") same(9)
+        a:submit("e2e4") same(10)
+        b:submit("g7g6") same(11)
+        assert(a:useGambit(1,"d1","d2e2")) same(12)
+        assert(b.run.board:piece("d2")=="B" and b.run.board:piece("e2")=="N")
+        b:submit("a6a5") same(13)
+        assert(a:useGambit(1,"b3","r")) same(14)
+        assert(b:canAct() and not a.run.effects.wormhole)
+        a.net:close() b.net:close() server:close()
+        return
+    end
     if expansion then
         assert(a.run.clocks.w==630 and b.net.loadout.gambits[4]=="G35")
         for _=1,62 do
@@ -289,6 +331,7 @@ return function()
     testServer()
     cardMatch()
     cardMatch(true)
+    cardMatch("legends")
     testHost()
     print("OK  TCP, filas, lances, relógios, resultados e hospedagem")
 end

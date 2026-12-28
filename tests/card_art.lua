@@ -6,6 +6,7 @@ local collections={
     {"art_jokers_common",1,19,"joker"},
     {"art_uncommon",2,20},
     {"art_rare",3,10},
+    {"art_legendary",4,10},
 }
 
 return function()
@@ -29,7 +30,7 @@ return function()
         end
         assert(n==group[3],group[1])
     end
-    local count,illustrated=0,0
+    local count,illustrated,codes=0,0,{}
     for _,group in ipairs({"gambits","jokers","packs","tokens"}) do
         for _,id in ipairs(Cards[group]) do
             local pixels=Art.pixels(id)
@@ -39,7 +40,15 @@ return function()
             local key=pixels:getString()
             assert(not seen[key],"Duplicate face "..id.." and "..tostring(seen[key]))
             seen[key]=id
-            if id:match("^[CG]%d%d$") then
+            local card=Cards[id]
+            if card.shortCode then
+                local prefix=card.kind=="joker" and "C" or "G"
+                assert(card.rarity==4 and card.shortCode:match("^"..prefix.."[1-5]$"),id)
+                assert(not codes[card.shortCode],"Duplicate code "..card.shortCode)
+                codes[card.shortCode]=id
+                assert(require("src.art_legendary")[id],id)
+            end
+            if id:match("^[CG]%d%d$") or card.shortCode then
                 assert(masks[id],id.." missing a hand-drawn subject")
                 illustrated=illustrated+1
             end
@@ -47,6 +56,6 @@ return function()
             count=count+1
         end
     end
-    assert(illustrated==69 and count==132 and not Cards.C06)
-    print("OK  69 ilustrações únicas, 122 cartas, 4 tokens e 6 pacotes")
+    assert(illustrated==79 and count==142 and not Cards.C06)
+    print("OK  132 cartas ilustradas, incluindo 10 novas lendárias, 4 tokens e 6 pacotes")
 end

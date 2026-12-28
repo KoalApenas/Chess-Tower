@@ -48,9 +48,9 @@ local function draw(r,kind,n,skip)
     return chosen,seed
 end
 
-function G.give(r,side,id)
+function G.give(r,side,id,expiry)
     local p=r.effects.players[side]
-    if #p.gambits>=5 then return false end
+    if #p.gambits>=(expiry=="turn" and 6 or 5) then return false end
     if not Cards[id] then
         local ids,seed=draw(r,id,1)
         id,r.effects.drawSeed=ids[1],seed
@@ -59,6 +59,11 @@ function G.give(r,side,id)
     p.gambits[#p.gambits+1]=id
     p.free=p.free or {}
     p.free[#p.gambits]=true
+    if expiry or p.expiry then
+        p.expiry=p.expiry or {}
+        for i=#p.expiry+1,#p.gambits-1 do p.expiry[i]=false end
+        p.expiry[#p.gambits]=expiry or false
+    end
     if r.side==side and r.paid then table.insert(r.paid.gambits,0) end
     return true
 end
@@ -71,7 +76,17 @@ function G.remove(r,side,index)
     end
     table.remove(p.gambits,index)
     table.remove(p.free,index)
+    if p.expiry then table.remove(p.expiry,index) end
     if r.side==side and r.removeCost then r:removeCost("gambits",index) end
+end
+
+function G.expire(r,side,all)
+    local p=r.effects.players[side]
+    if not p.expiry then return end
+    for i=#p.gambits,1,-1 do
+        local limit=p.expiry[i]
+        if limit and (all or limit=="turn") then G.remove(r,side,i) end
+    end
 end
 
 -- An exchange option is identified by a hand index and a pick number. G30
@@ -102,7 +117,8 @@ function G.exchange(r,index,choice)
     local side=r.board.turn
     local p=r.effects.players[side]
     local id=p.gambits[index]
-    if type(choice)~="string" or not choice:match(id=="G19" and "^[1-5]$" or "^[1-5][1-3]$") then return false end
+    if type(choice)~="string" or not choice:match(id=="G19" and "^[1-6]$" or "^[1-6][1-3]$") then return false end
+    if id=="G19" and #p.gambits>5 then return false end
     local slot=tonumber(choice:sub(1,1))
     local valid=false
     for _,item in ipairs(G.options(r,index)) do if tonumber(item.key)==slot then valid=true end end
@@ -237,7 +253,7 @@ function G.after(r,side,info,to,damage)
     local e=r.effects
     for _,m in pairs(e.marks) do m.maneuver=nil end
     if info.special=="G26" then damage(r,to,1,"crack") end
-    if info.special=="G33" and e.marks[to] then e.marks[to].freezeNext=true end
+    if (info.special=="G33" or info.special=="battery") and e.marks[to] then e.marks[to].freezeNext=true end
     if info.special then
         local p=e.players[side]
         p.special=p.special or {}

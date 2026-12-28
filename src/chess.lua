@@ -53,7 +53,13 @@ local function persistent(rules)
     end
     local result = {queenKnight = queenKnight, emperor = rules.emperor, frozen = rules.frozen,
         rookMan = rules.rookMan, extraPawn = rules.extraPawn, doublePawn = rules.doublePawn,
-        doubleKnight = rules.doubleKnight}
+        doubleKnight = rules.doubleKnight, battery = rules.battery, phalanx = rules.phalanx}
+    -- This snapshot describes the opponent's reply. shiftRules, used for
+    -- continuations inside the current turn, keeps the original duration.
+    local gate = rules.wormhole
+    if gate and gate.left > 1 then
+        result.wormhole = {a=gate.a, b=gate.b, left=gate.left-1}
+    end
     if Mov.active(rules) then Mov.keep(result,rules) end
     return result
 end
@@ -84,12 +90,33 @@ function Chess.shiftRules(rules, move, info, side)
         end
         Mov.shift(updated,rules,from,to,info,side)
     end
+    -- An Ultimatum mark disappears when its piece moves, rather than
+    -- following it. Castling, swaps and Twins can rescue two pieces.
+    if rules.ultimatum then
+        if not updated then
+            updated={}
+            for k,v in pairs(rules) do updated[k]=v end
+        end
+        local remaining
+        for sq in pairs(rules.ultimatum) do
+            if sq~=from and not (info and (sq==info.rookFrom or sq==info.twin or sq==info.capture
+                or info.swap and sq==to)) then
+                remaining=remaining or {}
+                remaining[sq]=true
+            end
+        end
+        updated.ultimatum=remaining
+    end
     return updated or rules
 end
 
 local function attacked(cells, pos, side, rules, collect)
     rules = rules or empty
     local start = pos + (side == "w" and -10 or 10)
+    if rules.phalanx and rules.phalanx[side] and Mov.phalanx(cells,start,side)
+        and movement(cells[start],start,rules)=="P" then
+        if collect then collect[start]=true else return true end
+    end
     for from = start - 1, start + 1, 2 do
         local p = cells[from]
         if owner[p] == side and (movement(p, from, rules) == "P"
@@ -109,6 +136,7 @@ local function attacked(cells, pos, side, rules, collect)
     end
     for i, step in ipairs(rays) do
         local target = pos + step
+        local battery = i<=4 and rules.battery and rules.battery[side]
         while name[target] do
             local p = cells[target]
             if owner[p] == side then
@@ -119,7 +147,18 @@ local function attacked(cells, pos, side, rules, collect)
                     if collect then collect[target]=true else return true end
                 end
             end
-            if p and not at(rules.intangible, target) then break end
+            if p then
+                if not at(rules.intangible, target) then
+                    if battery then
+                        local gun=Mov.beyondScreen(cells,target,step)
+                        if gun and owner[cells[gun]]==side and kind[cells[gun]]=="R" then
+                            if collect then collect[gun]=true else return true end
+                        end
+                    end
+                    break
+                end
+                battery=false
+            end
             target = target + step
         end
     end
@@ -199,15 +238,32 @@ function Chess:legal(rules, describe)
     -- Turn-only movement privileges never belong to the defending side.
     local defense = rules ~= empty and persistent(rules) or empty
     local extended = rules ~= empty and Mov.active(rules)
+    local casualties=rules.ultimatum and {}
 
-    local function push(uci, to, extra, dest, special)
+    -- A crossing uses the UCI destination of the exit. First enumerate
+    -- ordinary legal entries and keep direct routes if both are available.
+    local gate, entries = rules.wormhole
+    if gate and gate.left>0 and not cells[index[gate.a]] and not cells[index[gate.b]] then
+        entries={}
+    end
+
+    local function push(uci, to, extra, dest, special, via)
         if seen then
             if seen[uci] then return end
             seen[uci] = true
         end
         moves[#moves + 1] = uci
+        if entries and not via and (name[to]==gate.a or name[to]==gate.b) then
+            local origin=index[uci:sub(1,2)]
+            local k=kind[cells[origin]]
+            if k~="K" and k~="P" and not extra then
+                local exit=name[to]==gate.a and gate.b or gate.a
+                entries[#entries+1]={from=origin,to=index[exit],via=name[to],special=special}
+            end
+        end
         if describe == uci then
             info = {special=special}
+            if via then info.portal,info.entry=true,via end
             if not self.again and rules.C21 and rules.C21[side] then
                 info.outposts=Mov.outposts(cells,rules,side)
             end
@@ -222,9 +278,9 @@ function Chess:legal(rules, describe)
         return true
     end
 
-    local function add(from, to, extra, dest, special)
+    local function add(from, to, extra, dest, special, via)
         local p = cells[from]
-        if extended then
+        if extended and not via then
             if special~="G34" and (at(rules.G11,from) or special=="G24" and at(rules.G11,to)) then
                 -- A wrapped diagonal travels one file for each rank.
                 if math.abs(math.floor(from/10)-math.floor(to/10))>3
@@ -255,7 +311,30 @@ function Chess:legal(rules, describe)
         local taken, moved = moveCells(cells, from, to, extra, dest, special)
         local king = kind[p] == "K" and to or self.kings[side]
         local safe = not attacked(cells, king, enemy, defense)
-        if safe and special=="G34" and attacked(cells,self.kings[enemy],side,defense) then safe=false end
+        local noCheck = special=="G34" or via
+        local post=defense
+        if safe and noCheck then
+            -- Check at the final square, including discovered attacks and
+            -- the moving bishop's permanent Widow mark.
+            if at(rules.C23,from) then
+                post=persistent(Chess.shiftRules(rules,name[from]..name[to],{special=special},side))
+            end
+            safe=not attacked(cells,self.kings[enemy],side,post)
+        end
+        if safe and casualties then
+            -- Every move must be safe to hand off, even if the player
+            -- declines a bonus move. An unmoved shielded piece expected
+            -- to survive is deliberately omitted from rules.ultimatum.
+            for sq in pairs(rules.ultimatum) do
+                local pos=index[sq]
+                if pos~=from and pos~=extra and (pos~=to or special=="G34") and cells[pos] then
+                    casualties[pos],cells[pos]=cells[pos],nil
+                end
+            end
+            safe=not attacked(cells,king,enemy,defense)
+                and not (noCheck and attacked(cells,self.kings[enemy],side,post))
+            for pos,letter in pairs(casualties) do cells[pos],casualties[pos]=letter,nil end
+        end
         -- Capturing the first original bishop immediately arms its partner.
         -- A king may not end the capture on that new orthogonal attack.
         local bishops=rules.bishops
@@ -274,9 +353,10 @@ function Chess:legal(rules, describe)
         if kind[p] == "P" and ((side == "w" and to > 80) or (side == "b" and to < 20)) then
             for _, promo in ipairs(promotions) do push(uci .. promo, to, extra, dest, special) end
         else
-            local added=push(uci, to, extra, dest, special)
+            local added=push(uci, to, extra, dest, special, via)
             if added and kind[p]=="P" and rules.C31 and rules.C31[side] and math.floor(to/10)==(side=="w" and 6 or 3)
-                and special~="G32" and special~="G26" and special~="G03" and special~="C17" and special~="C33" then
+                and special~="G32" and special~="G26" and special~="G03" and special~="C17" and special~="C33"
+                and special~="phalanx" then
                 for _,promo in ipairs(promotions) do push(uci..promo,to,extra,dest,"C31") end
             end
         end
@@ -308,6 +388,10 @@ function Chess:legal(rules, describe)
             if k == "P" or kind[p] == "N" and at(rules.yang, from) then
                 local step = side == "w" and 10 or -10
                 local nextPos = from + step
+                local formation=rules.phalanx and rules.phalanx[side] and Mov.phalanx(cells,from,side)
+                if formation and cells[nextPos] and canLand(nextPos) then
+                    add(from,nextPos,nil,nil,"phalanx")
+                end
                 if name[nextPos] and (not cells[nextPos] or at(rules.intangible, nextPos)) then
                     if not cells[nextPos] then add(from, nextPos) end
                     local home = side == "w" and 2 or 7
@@ -317,7 +401,10 @@ function Chess:legal(rules, describe)
                 end
                 for to = nextPos - 1, nextPos + 1, 2 do
                     local ep = to == self.ep and not cells[to] and cells[to - step] == (side == "w" and "p" or "P")
-                    if canLand(to) and (cells[to] or ep) then add(from, to, ep and to - step or nil) end
+                    if canLand(to) then
+                        if cells[to] or ep then add(from, to, ep and to - step or nil)
+                        elseif formation then add(from,to,nil,nil,"phalanx") end
+                    end
                 end
             end
             if k == "N" or k == "Q" and rules.queenKnight and rules.queenKnight[side] then
@@ -335,14 +422,32 @@ function Chess:legal(rules, describe)
                 for i = k == "B" and 5 or 1, k == "R" and 4 or 8 do
                     local step = rays[i]
                     local to = from + step
+                    local battery = k=="R" and rules.battery and rules.battery[side]
                     while name[to] do
                         if canLand(to) then add(from, to) end
-                        if single or cells[to] and not at(rules.intangible, to) then break end
+                        if single then break end
+                        if cells[to] then
+                            if not at(rules.intangible, to) then
+                                if battery then
+                                    local target=Mov.beyondScreen(cells,to,step)
+                                    if target and canLand(target) then add(from,target,nil,nil,"battery") end
+                                end
+                                break
+                            end
+                            battery=false
+                        end
                         to = to + step
                     end
                 end
             end
             if extended then Mov.moves(self,rules,from,add,attacked) end
+        end
+    end
+    if entries then
+        for _,entry in ipairs(entries) do
+            if not seen[name[entry.from]..name[entry.to]] then
+                add(entry.from,entry.to,nil,nil,entry.special or "wormhole",entry.via)
+            end
         end
     end
     return moves, info
@@ -474,6 +579,7 @@ end
 
 local function notation(self, moves, from, to, promo, info)
     local k = kind[self.cells[from]]
+    if info.portal then return k..info.entry..">"..name[to] end
     if info.rookFrom then return to > from and "O-O" or "O-O-O" end
     if info.swap then return k..name[from].."<>"..name[to] end
     if info.twin then return name[to].."/"..info.twinTo end
@@ -516,6 +622,14 @@ function Chess:pass()
     return true
 end
 
+-- A whole-turn gambit consumes the en passant opportunity, without
+-- pretending to be a second chess move or a castle.
+function Chess:finishGambit()
+    assert(not self.again)
+    self.ep=nil
+    endTurn(self)
+end
+
 function Chess:play(uci, rules)
     local moves, info = self:legal(rules, uci)
     if not info then return false, "illegal_move" end
@@ -541,10 +655,10 @@ function Chess:play(uci, rules)
         and not self.cells[from+step] and not info.capture and from+step or nil
 
     -- Only the first move may grant a continuation. Checks always transfer the turn.
-    local shifted=rules and Mov.active(rules) and Chess.shiftRules(rules,uci,info,self.turn)
+    local shifted=rules and (Mov.active(rules) or rules.ultimatum) and Chess.shiftRules(rules,uci,info,self.turn)
     local nextTurn = persistent(shifted or rules)
     local check = attacked(self.cells, self.kings[opposite[self.turn]], self.turn, nextTurn)
-    if not check and not self.again and rules and not Mov.ends(info.special) then
+    if not check and not self.again and rules and not info.portal and not Mov.ends(info.special) then
         self.againSame = not rookMan and (rules.again == origin
             or kind[p] == "P" and promo == "" and rules.doublePawn and rules.doublePawn[self.turn]
             or kind[p] == "N" and rules.doubleKnight and rules.doubleKnight[self.turn])
