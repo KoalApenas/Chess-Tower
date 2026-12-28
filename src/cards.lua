@@ -162,17 +162,56 @@ joker("zombie",4,"Vírus zombie","Zombie virus",
 joker("valuable",4,"Peças valiosas","Valuable pieces",
     "Todas as suas peças passam a valer $9.", "All of your pieces are worth $9.")
 
-local token = category("token")
-token("space",1,"Token de espaço","Space token",
+local registerToken = category("token")
+local function token(id,name,en,desc,descEn)
+    local t=registerToken(id,1,name,en,desc,descEn)
+    t.base,t.level=id,1
+end
+local function upgrade(id,desc,descEn)
+    local original=Cards[id]
+    local t=registerToken(id.."2",1,original.name.." II",original.en.." II",desc,descEn)
+    t.base,t.level=id,2
+    original.upgrade=t.id
+end
+token("space","Token de espaço","Space token",
     "A loja oferece uma carta a mais.", "The shop offers one more card.")
-token("reroll",1,"Token do reroll","Reroll token",
+token("reroll","Token do reroll","Reroll token",
     "Cada reroll custa $2 a menos.", "Each reroll costs $2 less.")
-token("discount",1,"Token do desconto","Discount token",
+token("discount","Token do desconto","Discount token",
     "Itens da loja custam metade do preço, arredondado para cima.",
     "Shop items cost half price, rounded up.")
-token("luck",1,"Token da sorte","Luck token",
+token("luck","Token da sorte","Luck token",
     "Chances maiores para incomuns (+25%), raros (+50%) e lendários (+100%).",
     "Higher odds for uncommon (+25%), rare (+50%) and legendary (+100%) cards.")
+token("falseBottom","Fundo Falso","False Bottom",
+    "Revele mais uma opção em cada pacote comprado. A quantidade que pode levar é a mesma.",
+    "Reveal one more option in each purchased pack. You keep the same number of picks.")
+token("royalMail","Correio Real","Royal Mail",
+    "Recompre o último gambito que usou na partida anterior pelo preço atual da loja.",
+    "Buy back the last gambit you used in the previous game at the current shop price.")
+token("hourglass","Ampulheta da Vitrine","Shop Hourglass",
+    "A cada nova visita, a carta reservada fica $1 mais barata. Preço mínimo de $1.",
+    "Your reserved card costs $1 less with each new visit. Minimum price $1.")
+token("counteroffer","Contraproposta","Counteroffer",
+    "Uma vez por visita, troque grátis uma avulsa sem reserva por outra da mesma família e raridade.",
+    "Once per visit, replace an unreserved single with another of the same family and rarity for free.")
+
+upgrade("space","Mais uma avulsa. A loja oferece 4 cartas no total.",
+    "One more single. The shop now offers 4 cards in total.")
+upgrade("reroll","Economize mais $2 por reroll. Desconto total de $4, com preço mínimo de $1.",
+    "Save another $2 per reroll. Total discount $4, minimum price $1.")
+upgrade("discount","Aplique metade do preço outra vez. Os itens custam um quarto do preço, arredondado para cima.",
+    "Halve prices again. Items cost a quarter of their original price, rounded up.")
+upgrade("luck","Bônus totais de chance para incomuns (+50%), raros (+100%) e lendários (+200%).",
+    "Total odds bonuses for uncommon (+50%), rare (+100%) and legendary (+200%) cards.")
+upgrade("falseBottom","Revele 2 opções extras por pacote comprado. A quantidade que pode levar é a mesma.",
+    "Reveal 2 extra options in each purchased pack. You keep the same number of picks.")
+upgrade("royalMail","Recompre os 2 últimos gambitos que usou na partida anterior pelos preços atuais da loja.",
+    "Buy back the last 2 gambits you used in the previous game at current shop prices.")
+upgrade("hourglass","A cada nova visita, a carta reservada fica $2 mais barata. Preço mínimo de $1.",
+    "Your reserved card costs $2 less with each new visit. Minimum price $1.")
+upgrade("counteroffer","Duas vezes por visita, troque grátis uma avulsa sem reserva por outra da mesma família e raridade.",
+    "Twice per visit, replace an unreserved single with another of the same family and rarity for free.")
 
 local pack = category("pack")
 for _,group in ipairs({"gambits","jokers"}) do

@@ -16,7 +16,7 @@ local function catalog()
     check("gambits","26,20,12,9",{1,2,5,10})
     check("jokers","26,16,12,11",{4,7,10,20})
     assert(not Cards.C06)
-    check("tokens","4,0,0,0",{10})
+    check("tokens","16,0,0,0",{10})
     check("packs","2,2,2,0",{4,6,8})
 end
 
@@ -97,10 +97,11 @@ local function tokens()
     assert(table.concat(r:odds(false),",")=="6550,2500,750,200")
     assert(table.concat(r:odds(true),",")=="3575,3750,1875,800")
     for _=1,3 do r:begin() r:finish("w","mate") end
-    assert(r.ante==3 and r.token=="discount")
+    assert(r.ante==3 and r:tokenWeight(r.token)>0)
+    r.token="discount"
     assert(r:buy("token"))
     for _=1,3 do r:begin() r:finish("w","time") end
-    assert(r.ante==4 and not r.token and #r.tokens==4)
+    assert(r.ante==4 and #r.tokens==4 and r:tokenWeight(r.token)>0)
 end
 
 local function packs()
@@ -465,6 +466,7 @@ return function()
     catalog()
     inventory()
     tokens()
+    require("tests.tokens")()
     packs()
     salesInPack()
     legacyOffers()
@@ -473,6 +475,6 @@ return function()
     shopJokers()
     rewardsFromBoard()
     codec()
-    print("OK  132 cartas, 4 tokens, 6 pacotes, preços, probabilidades, compra e venda")
+    print("OK  132 cartas, 16 tokens, 6 pacotes, preços, probabilidades, compra e venda")
     return covered
 end

@@ -114,5 +114,33 @@ return function()
     row({"compass","council","ultimatum","wormhole","grimoire"},664,4)
     rect(40,1056,w-80,2,"514879")
     export("captures/cartas-v0.2.4.png")
+
+    local tokens={
+        {"space","Espaço","1 vaga extra","2 vagas extras"},
+        {"reroll","Reroll","−$2 por reroll","−$4 por reroll"},
+        {"discount","Desconto","Metade do preço","Um quarto do preço"},
+        {"luck","Sorte","Chance de lendária ×2","Chance de lendária ×3"},
+        {"falseBottom","Fundo Falso","+1 opção por pacote","+2 opções por pacote"},
+        {"royalMail","Correio Real","Recompre 1 gambito","Recompre 2 gambitos"},
+        {"hourglass","Ampulheta da Vitrine","Reserva −$1 por visita","Reserva −$2 por visita"},
+        {"counteroffer","Contraproposta","1 troca por visita","2 trocas por visita"},
+    }
+    beginPage(1904,844,"v0.2.5","8 TOKENS E 8 EVOLUÇÕES")
+    section(40,118,w-80,"coin","Tokens básicos",gold,"Uma oferta por ante    /    $10")
+    section(40,475,w-80,"crown","Tokens aprimorados",blue,"Após comprar o original    /    25% menos chance por item")
+    for i,token in ipairs(tokens) do
+        local cx=154+(i-1)*228
+        for level=1,2 do
+            local id=token[1]..(level==1 and "" or "2")
+            local y=188+(level-1)*357
+            assert(Cards[id].level==level and Cards[id].base==token[1],id)
+            g.setColor(1,1,1)
+            g.draw(Faces.image(id),cx-90,y,0,3,3)
+            title(token[2]..(level==1 and "" or " II"),cx,y+211,36,"f0ebff","center",198)
+            title(token[level+2],cx,y+245,27,level==1 and gold or blue,"center",204)
+        end
+    end
+    rect(40,820,w-80,2,"514879")
+    export("captures/tokens-v0.2.5.png")
     for _,font in pairs(fonts) do font:release() end
 end

@@ -9,15 +9,24 @@ local function indexOf(list,id)
     end
 end
 
+-- An upgrade replaces its basic medal. Older saves already store one ID per family.
+function Shop:tokenLevel(base)
+    for i,id in ipairs(self.tokens) do
+        if Cards[id].base==base then return Cards[id].level,i end
+    end
+    return 0
+end
+
 function Shop:has(id)
     local card=Cards[id]
+    if card and card.kind=="token" then return self:tokenLevel(card.base)>=card.level end
     return card~=nil and card.group~=nil and card.kind~="pack" and indexOf(self[card.group],id)~=nil
 end
 
 function Shop:cost(id)
     local card=Cards[id]
     if not card or not card.price then return nil end
-    local price=self:has("discount") and math.ceil(card.price/2) or card.price
+    local price=math.ceil(card.price/2^self:tokenLevel("discount"))
     return math.max(1,price-self:discount())
 end
 
@@ -29,17 +38,43 @@ function Shop:discount()
 end
 
 function Shop:price()
-    return math.max(1,5+self.rerolls-(self:has("reroll") and 2 or 0)-(self.perks.slow and 2 or 0))
+    return math.max(1,5+self.rerolls-2*self:tokenLevel("reroll")-(self.perks.slow and 2 or 0))
 end
 
 -- Relative boosts use the common pool as their source. Weights are basis
 -- points so the two independent boosts remain exact when multiplied.
 function Shop:odds(inPack)
-    local lucky = self:has("luck")
-    local uncommon=2000*(inPack and 1.5 or 1)*(lucky and 1.25 or 1)
-    local rare=500*(inPack and 2.5 or 1)*(lucky and 1.5 or 1)
-    local legendary=100*(inPack and 4 or 1)*(lucky and 2 or 1)
+    local lucky=self:tokenLevel("luck")
+    local uncommon=2000*(inPack and 1.5 or 1)*(1+.25*lucky)
+    local rare=500*(inPack and 2.5 or 1)*(1+.5*lucky)
+    local legendary=100*(inPack and 4 or 1)*(1+lucky)
     return {10000-uncommon-rare-legendary,uncommon,rare,legendary}
+end
+
+function Shop:packCount(id)
+    return Cards[id].count+self:tokenLevel("falseBottom")
+end
+
+-- One possible entry per family. Weights are relative to each other, not a
+-- separate 75% roll that could leave a shop without its offer.
+function Shop:tokenWeight(id)
+    local card=Cards[id]
+    if not card or card.kind~="token" or self:tokenLevel(card.base)~=card.level-1 then return 0 end
+    return card.level==1 and 100 or 75
+end
+
+local function drawToken(r)
+    local total,weights=0,{}
+    for i,id in ipairs(Cards.tokens) do
+        weights[i]=r:tokenWeight(id)
+        total=total+weights[i]
+    end
+    if total==0 then return end
+    local roll=love.math.random(total)
+    for i,id in ipairs(Cards.tokens) do
+        roll=roll-weights[i]
+        if roll<=0 then return id end
+    end
 end
 
 local function pick(list)
@@ -59,13 +94,18 @@ local function available(r,group,id,seen)
     return Shop.inMode(r,id)
 end
 
-local function specific(r,group,rarity,seen,count)
-    local pool,choices={},{}
+local function specificPool(r,group,rarity,seen)
+    local pool={}
     for _,id in ipairs(Cards[group]) do
         if Cards[id].rarity==rarity and not indexOf(seen,id) and available(r,group,id,seen) then
             pool[#pool+1]=id
         end
     end
+    return pool
+end
+
+local function specific(r,group,rarity,seen,count)
+    local pool,choices=specificPool(r,group,rarity,seen),{}
     if #pool<count then return end
     for i=1,count do choices[i]=table.remove(pool,love.math.random(#pool)) end
     return choices
@@ -128,7 +168,7 @@ local function restock(r)
     r.offers={}
     local hold=r.reserved
     if hold then r.offers[1]=hold.id end
-    for _=#r.offers+1,r:has("space") and 3 or 2 do addOffer(r) end
+    for _=#r.offers+1,2+r:tokenLevel("space") do addOffer(r) end
     if hold then r.offers[1],r.offers[hold.slot]=r.offers[hold.slot],r.offers[1] end
 end
 
@@ -146,6 +186,8 @@ function Shop:visit(player)
     player=player or {}
     self.perks={front=player.C04,slow=player.C11,mirror=player.C20,collector=player.C28}
     self.rerolls,self.pack=0,nil
+    local hold=self.reserved
+    if hold then hold.discount=(hold.discount or 0)+self:tokenLevel("hourglass") end
     restock(self)
     self.packs={}
     for _,group in ipairs({"gambits","jokers"}) do
@@ -156,11 +198,7 @@ function Shop:visit(player)
     -- A sold token stays sold until the ante changes. Rerolls affect only
     -- individual cards, never the two sealed packs or this ante's token.
     if self.tokenAnte~=self.ante then
-        local available={}
-        for _,id in ipairs(Cards.tokens) do
-            if not self:has(id) then table.insert(available,id) end
-        end
-        self.tokenAnte,self.token=self.ante,#available>0 and pick(available) or nil
+        self.tokenAnte,self.token=self.ante,drawToken(self)
     end
 end
 
@@ -179,6 +217,9 @@ local function canAdd(r,id)
     local card=Cards[id]
     if not card or not card.group or card.kind=="pack" then return false,"invalid" end
     if card.kind~="gambit" and r:has(id) then return false,"duplicate" end
+    if card.kind=="token" and not (r.mode=="test" and r.phase=="ready") and r:tokenWeight(id)==0 then
+        return false,"invalid"
+    end
     if card.kind~="token" and #r[card.group]>=5 then return false,"full" end
     return true
 end
@@ -187,6 +228,13 @@ function Shop:add(id,paid)
     local ok,err=canAdd(self,id)
     if not ok then return false,err end
     local group=Cards[id].group
+    if group=="tokens" and Cards[id].level==2 then
+        local _,slot=self:tokenLevel(Cards[id].base)
+        if slot then
+            self.tokens[slot]=id
+            return true
+        end
+    end
     -- Store the paid price per copy so later discounts, duplicate gambits,
     -- swaps and consumptions cannot change another card's sale value.
     if group~="tokens" then
@@ -242,14 +290,24 @@ end
 
 local function offer(r,group,i)
     if group=="token" then return r.token end
+    if group=="mail" and (i==1 or i==2) and i<=r:tokenLevel("royalMail") then return r.mail[i] end
     if group=="offers" or group=="packs" then return r[group][i] end
+end
+
+-- Reservation credit belongs to the slot, never to other copies of that card.
+function Shop:offerPrice(group,i)
+    local id=offer(self,group,i)
+    if not id then return end
+    local hold=self.reserved
+    local credit=group=="offers" and hold and hold.slot==i and hold.discount or 0
+    return math.max(1,self:cost(id)-credit)
 end
 
 function Shop:canBuy(group,i)
     local id=offer(self,group,i)
     if self.phase~="shop" or not id then return false,"invalid" end
     if self.pack then return false,"pack" end
-    if self.cash<self:cost(id) then return false,"funds" end
+    if self.cash<self:offerPrice(group,i) then return false,"funds" end
     if group=="packs" then return true end
     return canAdd(self,id)
 end
@@ -258,14 +316,15 @@ function Shop:buy(group,i)
     local ok,err=self:canBuy(group,i)
     if not ok then return false,err end
     local id=offer(self,group,i)
-    local card,price=Cards[id],self:cost(id)
+    local card,price=Cards[id],self:offerPrice(group,i)
     if group=="token" then self.token=nil else self[group][i]=false end
     if group=="offers" and self.reserved and self.reserved.slot==i then self.reserved=nil end
     if group=="packs" then
         local choices,legendary={},false
         -- Only replace the last roll if the rest of the pack missed.
-        for n=1,card.count do
-            local guarantee=n==card.count and not legendary and self.dryPacks>=self.legendaryInterval-1
+        local count=self:packCount(id)
+        for n=1,count do
+            local guarantee=n==count and not legendary and self.dryPacks>=self.legendaryInterval-1
             local choice=deal(self,card.family,choices,true,guarantee)
             choices[n]=choice
             if Cards[choice].rarity==4 then legendary=true end
@@ -276,8 +335,8 @@ function Shop:buy(group,i)
             self.pack.light,self.lightPack=true,nil
         end
     else
-        self:add(id)
-        if id=="space" then addOffer(self) end
+        self:add(id,price)
+        if card.base=="space" then addOffer(self) end
     end
     self.cash=self.cash-price
     if not self.perks.bought then
@@ -345,6 +404,30 @@ function Shop:mirror(group,i)
     if id=="C18" then self.stamps=0 end
     self[group][i],self.perks.mirror=choices[1],nil
     if group=="jokers" then self:repairJokers() end
+    return true
+end
+
+function Shop:counterLeft()
+    return self:tokenLevel("counteroffer")-(self.perks.counters or 0)
+end
+
+local function counterOptions(r,i)
+    local id=r.offers[i]
+    if r.phase~="shop" or r.pack or not id or r:counterLeft()<=0
+        or (r.reserved and r.reserved.slot==i) then return {} end
+    local c=Cards[id]
+    return specificPool(r,c.group,c.rarity,r.offers)
+end
+
+function Shop:canCounter(i)
+    return #counterOptions(self,i)>0
+end
+
+function Shop:counter(i)
+    local options=counterOptions(self,i)
+    if #options==0 then return false,"invalid" end
+    self.offers[i]=pick(options)
+    self.perks.counters=(self.perks.counters or 0)+1
     return true
 end
 

@@ -271,7 +271,7 @@ local function shop(r,stats)
         end
     end
     local copy=assert(Run.restore(r:snapshot()))
-    for _,k in ipairs({"offers","packs","token","paid","cash","gambits","jokers","tokens","permanent"}) do
+    for _,k in ipairs({"offers","packs","token","paid","cash","gambits","jokers","tokens","permanent","mail"}) do
         assert(equal(r[k],copy[k]),k)
     end
     return copy

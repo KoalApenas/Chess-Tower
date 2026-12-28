@@ -96,7 +96,7 @@ local function home(a)
     end)
     UI.rect(196,666,2,21,c.edge)
     icon(a.prefs.volume==0 and "mute" or "sound",235,676,2,sound and c.gold or c.pale)
-    label("v0.2.4",1245,677,"e5d6ed","right",nil,16)
+    label("v0.2.5",1245,677,"e5d6ed","right",nil,16)
     if preview and r then campaign(a,r) end
 end
 
@@ -169,7 +169,7 @@ local function practice(a)
     end
     local build=p.build
     local count=#build.gambits+#build.jokers+#build.tokens
-    button("build",a:t("Montar baralho","Build deck").."   "..count.."/14",376,y+414,306,43,function() a:go("build") end,nil,"joker")
+    button("build",a:t("Montar baralho","Build deck").."   "..count.."/18",376,y+414,306,43,function() a:go("build") end,nil,"joker")
     button("trialShop",a:t("Loja de teste","Test shop"),694,y+414,210,43,function() a:testGame(true) end,nil,"coin")
     button("back",a:t("Voltar","Back"),376,y+469,177,53,function() a:back() end)
     button("start",a:t("Jogar","Play"),571,y+469,333,53,function() a:testGame() end,"gold","play")

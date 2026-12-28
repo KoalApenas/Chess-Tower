@@ -375,6 +375,11 @@ function Effects.use(r,i,sq,promo,coin)
         p.replay=p.replay or {}
         p.replay[id]=true
     end
+    -- Keep both uses even before Royal Mail is bought. Only the active
+    -- player's shop may offer these cards, and each use can be bought once.
+    if b.turn==r.side and r.mail then
+        r.mail[2],r.mail[1]=r.mail[1],id
+    end
     P.used(r,id,sq,free,temporary)
     if closing[id] then
         local side=b.turn

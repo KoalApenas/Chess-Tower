@@ -28,6 +28,35 @@ As cópias temporárias não têm revenda e não servem de entrada em trocas ou 
 
 No **Modo teste**, abra **Montar baralho** e clique nas cartas para adicioná-las. Um clique em uma carta do inventário remove a cópia. Para experimentar o efeito de um token, conclua o baralho e entre na **Loja de teste**. Ela abre uma cópia com $50. Voltar descarta as compras. Jogar leva essa cópia para uma partida.
 
+## Tokens e evoluções
+
+A primeira oferta de cada ante fica na loja até você comprá-la ou mudar de ante. O preço base é $10 em ambos os níveis. Depois de comprar um token, a partir do ante seguinte você pode encontrar a versão II. Ela substitui a medalha básica e carrega o bônus total dos dois níveis.
+
+Cada token básico ainda disponível tem peso 100. Cada evolução liberada tem peso 75, uma chance 25% menor que a de cada básico individualmente. Por exemplo, depois de comprar apenas Espaço, há sete básicos com 12,90% cada e Espaço II com 9,68%. A Sorte afeta as cartas e mantém esses pesos de tokens.
+
+![Medalhas dos níveis I e II](tokens-v0.2.5.png)
+
+| Token | Nível I | Nível II, total |
+| --- | --- | --- |
+| Espaço | 3 avulsas | 4 avulsas |
+| Reroll | Desconto de $2 por renovação | Desconto de $4 por renovação |
+| Desconto | Metade do preço | Um quarto do preço |
+| Sorte | +25% para incomum, +50% para rara, +100% para lendária | +50%, +100% e +200%, respectivamente |
+| Fundo Falso | +1 opção por pacote comprado | +2 opções por pacote comprado |
+| Correio Real | Recompra do último gambito usado | Recompra dos dois últimos gambitos usados |
+| Ampulheta da Vitrine | A reserva cai $1 a cada nova visita | A reserva cai $2 a cada nova visita |
+| Contraproposta | 1 troca grátis por visita | 2 trocas grátis por visita |
+
+**Fundo Falso** mantém o limite de escolhas. Um pacote grande com o nível II mostra seis cartas e permite levar até duas. Recompensas de Colecionador e Fundição mantêm seu tamanho.
+
+**Correio Real** mostra os gambitos que você usou na partida anterior, do mais recente para o mais antigo. A recompra usa o preço atual da loja. Cada uso permite comprar uma cópia. Se usar o mesmo gambito duas vezes, ele pode ocupar as duas vagas. A oferta expira quando começa a próxima partida.
+
+**Ampulheta da Vitrine** acumula o desconto enquanto a mesma reserva continuar ativa. A melhoria afeta as próximas visitas. Liberar a carta ou trocar de reserva zera o desconto acumulado. O preço mínimo é $1. Um reroll mantém a reserva e seu desconto.
+
+**Contraproposta** troca a carta avulsa selecionada por outra da mesma família e raridade, inclusive lendária. A carta precisa estar sem reserva. O botão mostra os usos restantes. A troca preserva os demais itens, o desconto de Linha de Frente e o preço do próximo reroll.
+
+No treino, escolha qualquer nível no editor. Ao terminar a partida, **Loja de teste** mantém o inventário e renova o saldo para $50. Isso permite experimentar a reserva e a recompra sem afetar a campanha.
+
 ## Consultar e trocar cartas
 
 Passe o mouse sobre uma carta para ver nome, tipo, raridade e descrição ao lado dela. Na loja, clique na carta para manter a descrição aberta e mostrar o botão de ação abaixo. Use Esc, o botão direito ou clique de novo para cancelar a seleção.
@@ -83,8 +112,8 @@ A partida rende seu valor base mesmo em derrota. Os juros usam o saldo anterior 
 | Raro | $5 | $10 |
 | Lendário | $10 | $20 |
 
-- A loja tem duas ofertas avulsas e um pacote de cada família. O token de espaço adiciona uma oferta. O reroll troca apenas as avulsas e volta ao preço inicial a cada visita. O token do reroll reduz cada renovação em $2.
-- Um token de $10 fica disponível por ante. A mesma oferta permanece até a compra ou a troca de ante. O desconto reduz os preços dos itens pela metade, com arredondamento para cima e mínimo de $1.
+- A loja tem duas ofertas avulsas e um pacote de cada família. Cada nível de Espaço adiciona uma oferta. O reroll troca apenas as avulsas e volta ao preço inicial a cada visita. Cada nível de Reroll reduz a renovação em $2, até o mínimo de $1.
+- Um token de $10 fica disponível por ante. A mesma oferta permanece até a compra ou a troca de ante. Cada nível de Desconto reduz os preços dos itens pela metade, com arredondamento para cima e mínimo de $1.
 - A venda de uma carta paga rende metade do preço da cópia, arredondada para baixo e com mínimo de $1. Para cartas de pacote pago, vale o preço individual vigente na escolha. Gambitos gratuitos podem ser descartados por $0. Ficam fora de trocas e da Fundição. Tokens não são revendidos.
 - **Linha de Frente** e **Caderneta** acumulam descontos de $2 por item após o desconto do token, até o preço mínimo de $1. O reroll encerra Linha de Frente. O terceiro carimbo ativa Caderneta para as compras seguintes da visita, inclusive após o reroll. **Sem Pressa** reduz o preço do primeiro reroll.
 - **Espelho Quebrado** libera uma troca gratuita na próxima loja. Escolha uma carta paga do inventário. A substituta será aleatória, da mesma família e raridade. O custo original fica registrado. **Fundição** consome dois gambitos pagos do mesmo nível e abre três opções do nível seguinte. **Colecionador** abre duas opções incomuns. Essas escolhas não alteram a garantia de lendária.
@@ -96,10 +125,12 @@ A partida rende seu valor base mesmo em derrota. Os juros usam o saldo anterior 
 | --- | ---: | ---: | ---: | ---: |
 | Avulsa | 74% | 20% | 5% | 1% |
 | Avulsa com sorte | 65,5% | 25% | 7,5% | 2% |
+| Avulsa com Sorte II | 57% | 30% | 10% | 3% |
 | Pacote | 53,5% | 30% | 12,5% | 4% |
 | Pacote com sorte | 35,75% | 37,5% | 18,75% | 8% |
+| Pacote com Sorte II | 18% | 45% | 25% | 12% |
 
-Os bônus de sorte e de pacote se multiplicam. As cartas comuns recebem a chance restante. Quando uma raridade se esgota, o sorteio usa os pesos relativos das demais.
+Os bônus dos níveis de Sorte se somam antes de aplicar o multiplicador do pacote. As cartas comuns recebem a chance restante. Quando uma raridade se esgota, o sorteio usa os pesos relativos das demais.
 
 ## Arte e interação
 

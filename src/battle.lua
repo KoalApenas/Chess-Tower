@@ -551,8 +551,13 @@ local function result(a)
         label(summary,640,y+211,c.pale,"center",495)
         text("+$"..d.reward.."     "..a:t("Saldo","Balance").."  $"..r.cash,640,y+248,34,c.gold,"center",495)
     else
-        text(a:t("Modo teste","Practice"),640,y+192,39,c.gold,"center")
-        label(a:t("A campanha continua intacta.","Your run is unchanged."),640,y+236,c.muted,"center")
+        label(a:t("Continue o treino com seu inventário.","Keep practicing with your inventory."),640,y+169,c.pale,"center",490)
+        button("practiceReturn",a:t("Loja de teste  ·  $50","Practice shop  ·  $50"),452,y+196,376,56,function()
+            r.cash,r.phase=50,"shop"
+            r:visit()
+            a:go("shop")
+            audio.play("shop")
+        end)
     end
     button("home",a:t("Menu","Menu"),401,y+286,157,56,function() a:home() end)
     local action=done and a:t("Novo jogo","New game") or r.phase=="shop" and a:t("Ir à loja","Visit shop") or a:t("Jogar de novo","Play again")

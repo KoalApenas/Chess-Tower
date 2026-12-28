@@ -1,16 +1,16 @@
-# Chess Tower 0.2.4
+# Chess Tower 0.2.5
 
 Xadrez roguelike em Lua para Windows x64. Sobreviva a 12 partidas, monte um baralho e conquiste a torre com pelo menos uma vida.
 
-**[Baixar Chess Tower v0.2.4 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.4/Chess-Tower-v0.2.4-win64.zip)** · [Guia das cartas](docs/cards.md) · [Balanceamento](docs/balanceamento-v0.2.4.md)
+**[Baixar Chess Tower v0.2.5 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.5/Chess-Tower-v0.2.5-win64.zip)** · [Guia da loja](docs/cards.md#tokens-e-evoluções) · [Testes dos tokens](docs/tokens-v0.2.5.md)
 
-## Dez novas lendárias
+## Quatro novos tokens e oito evoluções
 
-Gire nove casas com **Rosa dos Ventos**, transforme a dama em três peças com **Conselho de Guerra** ou prepare o retorno dela com **Fênix**. Para experimentar as dez cartas, entre em **Modo teste → Montar baralho**.
+Recompre gambitos com **Correio Real**, encontre opções extras no **Fundo Falso**, espere uma carta reservada ficar mais barata com **Ampulheta da Vitrine** ou troque uma avulsa com **Contraproposta**. As oito famílias têm dois níveis, que você pode experimentar em **Modo teste → Montar baralho → Tokens**.
 
-![Cinco coringas e cinco gambitos lendários da v0.2.4](docs/cartas-v0.2.4.png)
+![Os oito tokens e suas evoluções](docs/tokens-v0.2.5.png)
 
-Veja também a [galeria das 69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.4 nos dois clientes e no servidor.
+Veja também as galerias das [dez lendárias da v0.2.4](docs/cartas-v0.2.4.png) e das [69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.5 nos dois clientes e no servidor.
 
 ## Jogar
 
@@ -20,7 +20,7 @@ No projeto, abra **Jogar.cmd**. Na primeira execução, o script baixa [LÖVE 11
 
 - **Multiplayer** pareia dois jogadores no mesmo ante e jogo. Um jogador pode hospedar a partida pelo menu. O outro informa o IPv4 e a porta. Há também um servidor dedicado. Consulte o [guia de rede](docs/multiplayer.md).
 - **Offline** começa com as brancas contra o Stockfish. A dificuldade aumenta conforme a tabela.
-- **Modo teste** permite escolher cor, relógio, nível e baralho. Clique no número para digitar um valor de 100 a 3190. A posição final do controle seleciona Máximo. Em **Montar baralho**, escolha cartas livremente. Para experimentar os tokens, entre na **Loja de teste** com $50. As compras valem para o treino iniciado dali. A campanha e as estatísticas ficam intactas.
+- **Modo teste** permite escolher cor, relógio, nível e baralho. Clique no número para digitar um valor de 100 a 3190. A posição final do controle seleciona Máximo. Em **Montar baralho**, escolha cartas livremente. Para experimentar os tokens, entre na **Loja de teste** com $50. Após a partida, volte à loja com $50 para testar a recompra e o desconto da reserva. A campanha e as estatísticas ficam intactas.
 - **Continuar** retoma a campanha local. Passe o mouse sobre a opção para ver a etapa, o saldo e as vidas.
 
 | Ante | Rapid · 10 min | Blitz · 5 min | Bullet · 2 min |
@@ -60,7 +60,7 @@ Comece com três vidas e $4. Toda partida avança uma etapa. Derrotas custam uma
 
 Rapid paga $1, Blitz $2 e Bullet $3. Some $3 por vitória por mate, $2 por vitória no tempo ou $1 por empate. Cada $4 em caixa antes do pagamento rende $1 de juros, até $5.
 
-A loja abre entre partidas. Há 67 gambitos, 65 coringas, 4 tokens e 6 pacotes. Você pode carregar até cinco gambitos e cinco coringas. O Livro Proibido admite uma sexta carta temporária. Um token fica à venda por ante. Reroll começa em $5 a cada visita e sobe $1 por uso. Veja as [regras das cartas e da loja](docs/cards.md).
+A loja abre entre partidas. Há 67 gambitos, 65 coringas, 16 tokens e 6 pacotes. Você pode carregar até cinco gambitos e cinco coringas. O Livro Proibido admite uma sexta carta temporária. Um token fica à venda por ante. Cada evolução ocupa a vaga do token original. Reroll começa em $5 a cada visita e sobe $1 por uso. Veja as [regras das cartas e da loja](docs/cards.md).
 
 ## Salvamento
 
@@ -90,7 +90,7 @@ Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1
 ```
 
-Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.4` ao comando para gerar a pasta `dist\Chess Tower v0.2.4` em paralelo.
+Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.5` ao comando para gerar a pasta `dist\Chess Tower v0.2.5` em paralelo.
 
 ## Nitidez da interface
 
@@ -101,7 +101,7 @@ O jogo usa coordenadas de 1280 × 720 para posicionar os elementos. `src/viewpor
 - `src/chess.lua` aplica as regras e gera a notação dos lances. `src/stages.lua`, `src/run.lua` e `src/storage.lua` controlam progressão e salvamento.
 - `src/game.lua` coordena os modos. `src/app.lua`, `src/menu.lua`, `src/options.lua` e `src/battle.lua` ligam a interface aos controles.
 - `src/cards.lua` e `src/expansion.lua` contêm preços, raridades e textos em português e inglês. `src/shop.lua` controla a loja. `src/effects.lua`, `src/gambits.lua`, `src/passives.lua` e `src/movements.lua` resolvem os efeitos em todos os modos. `src/tactics.lua` calcula as previsões do tabuleiro.
-- `src/card_art.lua` desenha as cartas em uma grade de 60 × 80 pixels. As ilustrações da expansão ficam em `src/art_gambits_common.lua`, `src/art_jokers_common.lua`, `src/art_uncommon.lua`, `src/art_rare.lua` e `src/art_legendary.lua`. Os efeitos de inclinação, brilho e queima ficam em `src/card_fx.lua` e `src/card_ui.lua`.
+- `src/card_art.lua` desenha as cartas em uma grade de 60 × 80 pixels. As medalhas usam 60 × 60 pixels e os quatro novos emblemas ficam em `src/art_tokens.lua`. As ilustrações da expansão ficam em `src/art_gambits_common.lua`, `src/art_jokers_common.lua`, `src/art_uncommon.lua`, `src/art_rare.lua` e `src/art_legendary.lua`. Os efeitos de inclinação, brilho e queima ficam em `src/card_fx.lua` e `src/card_ui.lua`.
 - `src/engine*.lua` adapta o protocolo UCI e avalia as restrições de movimento das cartas. `src/server.lua` valida as partidas online.
 - As peças, o logo e os ícones são desenhados em Lua em `src/art.lua`. Os efeitos são sintetizados em `src/audio.lua`. O cenário `assets/tower.png` foi criado com ImageGen integrado. O [prompt original](docs/art-prompt.txt) acompanha o projeto.
 - Jersey 10 e Chakra Petch usam a SIL Open Font License. As licenças estão em `assets/fonts` e no pacote portátil.

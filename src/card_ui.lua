@@ -100,7 +100,12 @@ local function buy(a,b)
     end
     if b.dragged and b.pose and b.group~="choice" then
         local group=Cards[b.id].group
-        s.transfers={[group..#s.run[group]]={id=b.id,pose=b.pose}}
+        local index=#s.run[group]
+        if group=="tokens" then
+            -- A level II token replaces level I in its original slot.
+            for i,id in ipairs(s.run.tokens) do if id==b.id then index=i break end end
+        end
+        s.transfers={[group..index]={id=b.id,pose=b.pose}}
         b.pose=nil
     end
 end
@@ -313,6 +318,12 @@ local function description(a,b,card)
         return desc..a:t(" Expira no fim desta partida."," Expires at the end of this match.")
     end
     if b.group=="packs" then
+        local count=r:packCount(card.id)
+        if count~=card.count then
+            local family=card.family=="gambits" and "gambitos" or "coringas"
+            desc=a:t("Revele "..count.." "..family.." e escolha até "..card.picks..".",
+                "Reveal "..count.." "..card.family.." and pick up to "..card.picks..".")
+        end
         local weights=r:odds(true)
         local function percent(points)
             return (tostring(points/100):gsub("%.",a:t(",","."))).."%"
@@ -324,7 +335,14 @@ local function description(a,b,card)
         return desc..a:t(" Chances base por carta de "," Base odds per draw are ")..percent(weights[3])..a:t(" rara e "," rare and ")
             ..percent(weights[4])..a:t(" lendária. Lendária em até "," legendary. Legendary within ")
             ..left..a:t(" pacotes."," packs.")
+    elseif b.group=="mail" then
+        return desc..a:t(" Correio Real permite recomprar este gambito da partida anterior.",
+            " Royal Mail lets you buy back this gambit from the previous match.")
     elseif b.group=="offers" and a.cardUI.selection==b.key then
+        if r.reserved and r.reserved.slot==b.i and r:tokenLevel("hourglass")>0 then
+            return desc..a:t(" A reserva fica mais barata a cada nova visita. Preço mínimo de $1.",
+                " This hold gets cheaper with each new visit. Minimum price $1.")
+        end
         return desc..a:t(" Reserve uma carta para mantê-la nos rerolls e nas próximas lojas.",
             " Reserve one card to keep it through rerolls and future visits.")
     elseif a.screen=="shop" and b.owned then
@@ -369,7 +387,11 @@ local function tooltip(a,b)
     local y=math.min(704-h,math.max(10,b.y-b.h/2-23))
     local mid=x+w/2
     local rank,tint=rarity(a,b.id)
-    if b.group=="offers" then rank=rank.."  /  $"..a.cardUI.run:cost(b.id) end
+    if card.kind=="token" then
+        rank=card.level==2 and a:t("Aprimorado","Upgraded") or a:t("Básico","Basic")
+        tint=card.level==2 and c.gold or c.mint
+    end
+    if b.group=="offers" or b.group=="mail" then rank=rank.."  /  $"..a.cardUI.run:offerPrice(b.group,b.i) end
     a.cardUI.tooltip={key=b.key,x=x,y=y,w=w,h=h}
     UI.panel(x,y,w,h,"16132e",tint)
     for i=0,3 do
@@ -488,16 +510,19 @@ end
 
 local function header(a)
     local r=a.cardUI.run
+    local slots=math.max(4,#r.tokens)
+    local step=math.min(64,348/slots)
+    local space=1217-728-step*slots-10
     UI.panel(704,22,530,79)
     if a.screen=="shop" then
-        text(r.mode=="test" and a:t("Treino","Practice") or "Ante "..r.ante.." / 4",728,47,32,c.white)
-        label(Stages.names[r.game].."   /   "..(Stages.seconds[r.game]/60).." min",729,77,c.pale)
+        text(r.mode=="test" and a:t("Treino","Practice") or "Ante "..r.ante.." / 4",728,47,32,c.white,nil,space)
+        label(Stages.names[r.game].."   /   "..(Stages.seconds[r.game]/60).." min",729,77,c.pale,nil,space)
     else
-        text(a:t("Sua seleção","Your loadout"),728,61,36,c.white)
+        text(a:t("Sua seleção","Your loadout"),728,61,36,c.white,nil,space)
     end
-    for i=1,4 do
-        local id,x=r.tokens[i],993+(i-1)*64
-        if id then face(a,id,"tokens",i,x,61,53)
+    for i=1,slots do
+        local id,x=r.tokens[i],1217-(slots-i+.5)*step
+        if id then face(a,id,"tokens",i,x,61,math.min(53,step-6))
         else
             UI.box(x-23,38,46,46,"232247",8)
             icon("coin",x,61,2,"4f4974")
@@ -534,46 +559,53 @@ local function shopAction(a,b)
     else
         key,style="buy","gold"
         ok,why=r:canBuy(b.group,b.i)
-        local verb=b.group=="packs" and a:t("Abrir","Open") or a:t("Comprar","Buy")
-        action=verb.." $"..r:cost(b.id)
+        local verb=b.group=="packs" and a:t("Abrir","Open")
+            or b.group=="mail" and a:t("Recomprar","Buy back") or a:t("Comprar","Buy")
+        action=verb.." $"..r:offerPrice(b.group,b.i)
     end
-    local w=b.owned and 98 or b.group=="choice" and 128 or 153
-    local x,y=b.x-w/2,b.y+b.h/2+10
     local reservable=b.group=="offers"
+    local stacked=reservable and #r.offers>3
+    local w=b.owned and 98 or b.actionWidth or 153
+    local x,y,h=b.x-w/2,b.y+b.h/2+10,stacked and 34 or 41
     if reservable then
-        x,w=b.x-100,108
+        if stacked then x,w=b.x-66,132 else x,w=b.x-100,108 end
         local held=r.reserved and r.reserved.slot==b.i
         local title=held and a:t("Liberar","Release") or a:t("Reservar","Reserve")
         local function toggle()
             if s.selection==b.key and r.offers[b.i]==b.id then commit(a,r:reserve(b.i)) end
         end
-        s.holdAction={id="reserve",x=x+114,y=y,w=86,h=41,fn=toggle}
-        button("reserve",title,x+114,y,86,41,toggle,held and "sale" or nil)
+        local left,top,width=stacked and x or x+114,stacked and y+41 or y,stacked and w or 86
+        s.holdAction={id="reserve",x=left,y=top,w=width,h=h,fn=toggle}
+        button("reserve",title,left,top,width,h,toggle,held and "sale" or nil)
     end
     local function confirm()
         if s.selection~=b.key or s.run.pack~=s.pack then return end
         if b.owned then remove(a,b) else buy(a,b) end
     end
     local fn=ok and confirm or nil
-    s.action={id=key,x=x,y=y,w=w,h=41,fn=fn}
-    local disabled=reservable and why=="funds" and (a:t("Falta $","Need $")..(r:cost(b.id)-r.cash))
-    button(key,ok and action or disabled or reason(a,why),x,y,w,41,fn,style)
+    s.action={id=key,x=x,y=y,w=w,h=h,fn=fn}
+    local disabled=why=="funds" and (a:t("Falta $","Need $")..(r:offerPrice(b.group,b.i)-r.cash))
+    button(key,ok and action or disabled or reason(a,why),x,y,w,h,fn,style)
 end
 
-local function displayItem(a,id,group,i,x,y)
+local function displayItem(a,id,group,i,x,y,spacing)
+    local w=spacing and 84 or group=="token" and 114 or 102
+    local limit=spacing and spacing-10 or 187
     if not id then
-        UI.box(x-50,y-65,100,130,"232247",7)
+        local width=spacing and 84 or 100
+        UI.box(x-width/2,y-width*.65,width,width*1.3,"232247",7)
         icon("tick",x,y,3,c.mint)
-        label(a:t("Vendido","Sold"),x,y+95,c.muted,"center")
+        label(a:t("Vendido","Sold"),x,y+95,c.muted,"center",limit)
         return
     end
-    local price=a.run:cost(id)
-    local hot=face(a,id,group,i,x,y,group=="token" and 114 or 102)
+    local price=a.run:offerPrice(group,i)
+    local hot=face(a,id,group,i,x,y,w)
+    if spacing then a.cardUI.slots[group..i].actionWidth=limit end
     if a.cardUI.selection==group..i then return end
-    caption(name(a,id),x,y+89,hot and c.gold or c.white,187,27,group=="packs")
+    caption(name(a,id),x,y+(spacing and 80 or 89),hot and c.gold or c.white,limit,spacing and 23 or 27,group=="packs")
     local held=group=="offers" and a.run.reserved and a.run.reserved.slot==i
     local prefix=held and a:t("Reservada  ","Reserved  ") or ""
-    text(prefix.."$"..price,x,y+121,27,held and c.mint or a.run.cash>=price and c.gold or c.pink,"center",186)
+    text(prefix.."$"..price,x,y+(spacing and 112 or 121),27,held and c.mint or a.run.cash>=price and c.gold or c.pink,"center",limit)
 end
 
 local function pack(a)
@@ -590,21 +622,23 @@ local function pack(a)
     label(a:t("Escolhas restantes","Picks left").."   "..p.remaining,64,141,c.gold,nil,nil,19)
     label(a:t("Espaços livres","Free slots").."   "..free,654,141,free>0 and c.mint or c.pink,"right",nil,19)
     local n=#p.choices
-    local w=n==2 and 146 or 118
+    local spacing=n==2 and 228 or math.min(153,612/n)
+    local w=n==2 and 146 or math.min(118,spacing-18)
     for i,id in ipairs(p.choices) do
-        local x=359+(i-(n+1)/2)*(n==2 and 228 or 153)
+        local x=359+(i-(n+1)/2)*spacing
         local y=292
         if id then
             local hot=face(a,id,"choice",i,x,y,w)
+            s.slots["choice"..i].actionWidth=math.min(128,spacing-8)
             if s.selection~="choice"..i then
-                caption(name(a,id),x,424,hot and c.gold or c.white,n==2 and 208 or 146,27)
+                caption(name(a,id),x,424,hot and c.gold or c.white,math.min(208,spacing-7),n>4 and 23 or 27)
             end
             local rank,color=rarity(a,id)
-            label(rank,x,469,color,"center")
+            label(rank,x,469,color,"center",spacing-8)
         else
             UI.box(x-w/2,y-w*2/3,w,w*4/3,c.panel,7)
             icon("tick",x,y,3,c.mint)
-            label(a:t("Escolhida","Taken"),x,424,c.muted,"center")
+            label(a:t("Escolhida","Taken"),x,424,c.muted,"center",spacing-8)
         end
     end
     UI.rect(62,507,594,2,"474269")
@@ -634,6 +668,33 @@ local function pack(a)
     inventory(a)
 end
 
+local function specials(a,r)
+    local level=r:tokenLevel("royalMail")
+    local mail=r.mail or {}
+    local slots=math.min(level,#mail)
+    if slots==0 and level>0 then slots=1 end
+    local spacing=slots>0 and 610/(3+slots) or nil
+    local x=spacing and 54+spacing/2 or 155
+    local y=spacing and 431 or 425
+    UI.rect(spacing and 53+spacing or 253,354,2,197,"474269")
+    displayItem(a,r.token,"token",1,x,y,spacing)
+    for i,id in ipairs(r.packs) do
+        displayItem(a,id,"packs",i,spacing and x+i*spacing or 353+(i-1)*207,y,spacing)
+    end
+    if slots==0 then return end
+    local left=54+spacing*3
+    UI.rect(left-1,354,2,197,"474269")
+    label(a:t("Correio Real","Royal Mail"),(left+664)/2,354,c.mint,"center",spacing*slots-8,16)
+    if #mail==0 then
+        local mid=(left+664)/2
+        icon("bolt",mid,420,3,c.muted)
+        label(a:t("Use um gambito","Use a gambit"),mid,470,c.pale,"center",spacing-14,16)
+        label(a:t("na partida.","in a match."),mid,492,c.pale,"center",spacing-14,16)
+    else
+        for i=1,slots do displayItem(a,mail[i],"mail",i,x+(i+2)*spacing,y,spacing) end
+    end
+end
+
 function CardUI.shop(a)
     local r=a.run
     local s=begin(a,r)
@@ -651,46 +712,77 @@ function CardUI.shop(a)
     if r.pocket>0 then notes[#notes+1]="+"..r.pocket.." s" end
     if #notes>0 then label(table.concat(notes,"   /   "),359,91,c.mint,"center",551,14) end
     UI.rect(62,102,594,2,"474269")
+    local spacing=#r.offers>3 and 153 or nil
     for i,id in ipairs(r.offers) do
-        displayItem(a,id,"offers",i,359+(i-(#r.offers+1)/2)*212,193)
+        displayItem(a,id,"offers",i,359+(i-(#r.offers+1)/2)*(spacing or 212),spacing and 185 or 193,spacing)
     end
     UI.rect(62,337,594,2,"474269")
-    UI.rect(253,354,2,197,"474269")
-    displayItem(a,r.token,"token",1,155,425)
-    for i,id in ipairs(r.packs) do displayItem(a,id,"packs",i,353+(i-1)*207,425) end
+    specials(a,r)
     UI.rect(62,565,594,2,"474269")
     local cost=r:price()
     button("reroll","Reroll   $"..cost,64,586,210,52,r.cash>=cost and function() commit(a,r:reroll()) end or nil,nil,"continue")
     local proceed=test and a:t("Jogar","Play") or a:t("Próximo jogo","Next game")
     button("next",proceed,290,586,364,52,function() a:resumeGame() end,"gold","play")
     local leave=test and a:t("Voltar ao treino","Back to practice") or a:t("Salvar e voltar ao menu","Save and return to menu")
-    local x=64
+    local counter=r:counterLeft()
+    local bazaar=r:has("C29") and not r.perks.barter
+    local crowded=counter>0 and bazaar and r.perks.collector
+    local x,w=64,crowded and 140 or 159
     if r.perks.collector then
-        tool(s,"collect",a:t("Gambito grátis","Free gambit"),x,650,159,function() commit(a,r:collect()) end,"gold")
-        x=x+169
+        tool(s,"collect",a:t("Gambito grátis","Free gambit"),x,650,w,function() commit(a,r:collect()) end,"gold")
+        x=x+w+9
     end
-    if r:has("C29") and not r.perks.barter then
-        local selected=s.slots[s.selection]
-        local allowed=selected and selected.group=="offers" and r:canBarter(selected.i)
-        tool(s,"barter",a:t("Bazar Noturno","Night Market"),x,650,159,allowed and function()
-            commit(a,r:barter(selected.i))
+    local selected=s.slots[s.selection]
+    local index=selected and selected.group=="offers" and selected.i
+    if bazaar then
+        tool(s,"barter",a:t("Bazar Noturno","Night Market"),x,650,w,index and r:canBarter(index) and function()
+            commit(a,r:barter(index))
         end or nil)
-        x=x+169
+        x=x+w+9
     end
+    if counter>0 then
+        w=crowded and 169 or 186
+        local title=a:t("Contraproposta","Counteroffer").."  "..counter
+        tool(s,"counter",title,x,650,w,index and r:canCounter(index) and function()
+            commit(a,r:counter(index))
+        end or nil)
+        x=x+w+9
+    end
+    if crowded then leave=test and a:t("Voltar","Back") or a:t("Salvar e sair","Save and exit") end
     local hot=UI.hit("save",x,651,654-x,44,function() if test then a:back() else a:home() end end)
     label(leave,(x+654)/2,673,hot and c.gold or c.pale,"center",650-x)
     header(a)
     inventory(a)
 end
 
-local function catalogue(a)
-    local s=a.cardUI
-    local titles={a:t("Gambitos","Gambits"),a:t("Coringas","Jokers"),"Tokens"}
-    for i,group in ipairs({"gambits","jokers","tokens"}) do
-        button("tab_"..group,titles[i],60+(i-1)*201,106,193,43,function()
-            s.category,s.page,s.selection=group,1,nil
-        end,group==s.category and "gold" or nil)
+-- Keep both tiers next to each other. Selecting an upgrade takes the same
+-- inventory slot as its base, even when the practice loadout is full.
+local function tokenCatalogue(a)
+    local r=a.cardUI.run
+    local n=0
+    for _,id in ipairs(Cards.tokens) do
+        local card=Cards[id]
+        if card.level==1 then
+            local x,y=134+150*(n%4),258+184*math.floor(n/4)
+            local owned=r:tokenLevel(id)
+            UI.box(x-71,y-84,142,164,c.panel,6)
+            caption(name(a,id),x,y-58,owned>0 and c.gold or c.white,130,24)
+            for level,token in ipairs({id,card.upgrade}) do
+                local cx=x+(level==1 and -34 or 34)
+                local active=owned==level
+                local hot=face(a,token,"catalog",n*2+level,cx,y+4,58)
+                local color=active and c.mint or hot and c.gold or c.muted
+                if active then icon("tick",cx-11,y+57,2,color) end
+                text(level==1 and "I" or "II",active and cx+11 or cx,y+56,26,color,"center")
+            end
+            n=n+1
+        end
     end
+    label(a:t("Escolha o nível I ou II.","Choose level I or II."),65,581,c.pale,nil,288,19)
+end
+
+local function cardCatalogue(a)
+    local s=a.cardUI
     local list=Cards[s.category]
     local pages=math.ceil(#list/10)
     for i=1,10 do
@@ -714,10 +806,25 @@ local function catalogue(a)
         text(s.page.."  /  "..pages,188,581,28,c.white,"center")
         button("pageNext","",244,562,68,40,s.page<pages and function() s.page=s.page+1 end or nil,nil,"next")
     end
+end
+
+local function catalogue(a)
+    local s=a.cardUI
+    local titles={a:t("Gambitos","Gambits"),a:t("Coringas","Jokers"),"Tokens"}
+    for i,group in ipairs({"gambits","jokers","tokens"}) do
+        button("tab_"..group,titles[i],60+(i-1)*201,106,193,43,function()
+            s.category,s.page,s.selection=group,1,nil
+        end,group==s.category and "gold" or nil)
+    end
+    local tokens=s.category=="tokens"
+    if tokens then tokenCatalogue(a) else cardCatalogue(a) end
     button("back",a:t("Concluir","Done"),367,555,287,53,function() a:back() end,"gold","tick")
     UI.rect(62,633,594,2,"474269")
-    label(a:t("Clique no inventário para remover. Arraste para reordenar.",
-        "Click an owned card to remove it. Drag to reorder."),359,665,c.muted,"center",599,16)
+    local hint=tokens and a:t("O nível II substitui o I. Clique no token à direita para remover.",
+        "Level II replaces I. Click a token on the right to remove it.")
+        or a:t("Clique no inventário para remover. Arraste para reordenar.",
+        "Click an owned card to remove it. Drag to reorder.")
+    label(hint,359,665,c.muted,"center",599,16)
 end
 
 function CardUI.build(a)
@@ -750,8 +857,8 @@ local function dropHint(a,b)
         note=limit and reason(a,limit) or a:t("Solte para adicionar","Drop to add")
     else
         local ok,why=s.run:canBuy(b.group,b.i)
-        note=ok and a:t("Solte para comprar","Drop to buy").."   $"..s.run:cost(b.id) or reason(a,why)
-        if ok and fullPack(s.run,b.id) then note=a:t("Abrir com inventário cheio","Open with full inventory").."   $"..s.run:cost(b.id) end
+        note=ok and a:t("Solte para comprar","Drop to buy").."   $"..s.run:offerPrice(b.group,b.i) or reason(a,why)
+        if ok and fullPack(s.run,b.id) then note=a:t("Abrir com inventário cheio","Open with full inventory").."   $"..s.run:offerPrice(b.group,b.i) end
     end
     if not note then return end
     local x,y,w,h=704,120,530,145

@@ -211,7 +211,7 @@ end
 
 -- Expansion subjects are individual pixel masks. The additional ramp is
 -- = midtone, @ shadow, % glint. Badges share the original silhouettes.
-for _,file in ipairs({"art_gambits_common","art_jokers_common","art_uncommon","art_rare","art_legendary"}) do
+for _,file in ipairs({"art_gambits_common","art_jokers_common","art_uncommon","art_rare","art_legendary","art_tokens"}) do
     for id,motif in pairs(require("src."..file)) do
         assert(Cards[id] and not motifs[id],"Unregistered or duplicate illustration "..id)
         motifs[id]=motif
@@ -254,7 +254,7 @@ function Art.pixels(id)
     end
 
     local kind=c.kind
-    local motif=motifs[c.id]
+    local motif=motifs[token and c.base or c.id]
     if pack then
         local g=c.family=="gambits"
         motif={g and "tide" or "rose",g and "bolt" or "jester",g and "gold" or "pearl"}
@@ -298,6 +298,7 @@ function Art.pixels(id)
     end
 
     if token then
+        local evolved=c.level==2
         disk(30,31,28,ink)
         disk(30,30,28,colors.gold[4])
         disk(30,28,27,colors.gold[1])
@@ -307,10 +308,35 @@ function Art.pixels(id)
         disk(30,29,17,sky[4])
         for i=1,16 do
             local t=i*math.pi/8
-            gem(30+math.floor(24*math.cos(t)+.5),29+math.floor(24*math.sin(t)+.5),1,i%2==0 and ink or colors.gold[1])
+            local x,y=30+math.floor(24*math.cos(t)+.5),29+math.floor(24*math.sin(t)+.5)
+            if evolved and i%2==0 then
+                gem(x,y,5,ink)
+                gem(x,y,4,colors.gold[2])
+                gem(x,y,3,colors.iron[5])
+                gem(x,y-1,2,colors.tide[3])
+                dot(x-1,y-1,"ffffff")
+            else
+                gem(x,y,1,i%2==0 and ink or colors.gold[1])
+            end
         end
-        stamp(motif[2],30,29,2,motif[3])
+        stamp(motif[2],30,29,2,motif[3],motif[6])
         glint(12,11,3,colors.gold[1])
+        if evolved then
+            -- The silk band stays legible when the shop compresses the token.
+            for _,x in ipairs({13,37}) do
+                box(x,48,11,9,2,ink)
+                box(x+1,49,9,7,1,colors.flame[4])
+            end
+            box(18,45,24,15,3,ink)
+            box(19,46,22,13,2,colors.gold[2])
+            box(20,47,20,11,2,colors.rose[5])
+            for _,x in ipairs({25,31}) do
+                rect(x,49,4,1,colors.gold[1])
+                rect(x+1,50,2,5,colors.gold[1])
+                rect(x,55,4,1,colors.gold[2])
+            end
+            glint(47,12,2,"ffffff")
+        end
     else
         box(0,0,60,80,5,ink)
         box(1,1,58,77,4,trim)

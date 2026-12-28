@@ -14,7 +14,7 @@ function Run.new(mode, game, rating, side)
         ante = 1, game = game or 1, lives = 3, cash = 4, rerolls = 0, dryPacks = 0,
         mode = mode, phase = "ready", level = rating, side = side or "w",
         moves = {}, san = {}, gambits = {}, jokers = {}, tokens = {},
-        offers = {}, packs = {}, paid = {gambits={},jokers={}}, permanent = {},
+        offers = {}, packs = {}, mail = {}, paid = {gambits={},jokers={}}, permanent = {},
         perks = {}, stamps = 0, pocket = 0,
     }, Run)
 end
@@ -27,7 +27,7 @@ function Run:begin(side)
     if self.pack or (self.phase~="ready" and self.phase~="shop") then return false end
     self.side = side or self.side
     self.phase, self.board, self.moves, self.san = "match", Chess.new(), {}, {}
-    self.effects = nil
+    self.effects,self.mail=nil,{}
     local seconds = Stages.seconds[self.game]
     self.clocks = {w = seconds, b = seconds}
     return true
@@ -102,7 +102,7 @@ function Run:snapshot()
     if self.mode == "test" or self.phase == "won" or self.phase == "lost" then return {} end
     local data = {mode = self.mode, ante = self.ante, game = self.game, phase = self.phase,
         cash = self.cash, lives = self.lives, rerolls = self.rerolls, side = self.side}
-    local state = {}
+    local state = {mail=self.mail}
     for _,key in ipairs(inventory) do state[key]=self[key] end
     if self.phase=="shop" then
         state.offers,state.packs,state.pack=self.offers,self.packs,self.pack
@@ -146,6 +146,18 @@ local function restore(data)
         s=Codec.decode(data.state)
         if not s or not validList(s.gambits,"gambits",data.phase=="match" and 6 or 5) or not validList(s.jokers,"jokers",5)
             or not validList(s.tokens,"tokens",4) then return end
+        local families={}
+        for _,id in ipairs(s.tokens) do
+            local base=Cards[id].base
+            if families[base] then return end
+            families[base]=true
+        end
+        if s.mail~=nil then
+            if type(s.mail)~="table" or #s.mail>2 then return end
+            for i,id in pairs(s.mail) do
+                if (i~=1 and i~=2) or (id~=false and (not Cards[id] or Cards[id].kind~="gambit")) then return end
+            end
+        end
         if #s.gambits>5 then
             local player=s.effects and s.effects.players[data.side]
             local expiry=data.mode=="online" and s.temporary or player and player.expiry
@@ -165,12 +177,14 @@ local function restore(data)
         if hold then
             local card=Cards[hold.id]
             if not card or (card.kind~="gambit" and card.kind~="joker")
-                or hold.slot%1~=0 or hold.slot<1 or hold.slot>(r:has("space") and 3 or 2)
+                or hold.slot%1~=0 or hold.slot<1 or hold.slot>2+r:tokenLevel("space")
+                or (hold.discount and (hold.discount<0 or hold.discount%1~=0))
                 or (data.phase=="shop" and s.offers[hold.slot]~=hold.id) then return end
         end
     end
     if data.phase == "match" then
         r:begin()
+        r.mail=s.mail or {}
         if data.mode == "online" then
             -- A terminated connection cannot be resumed against a live opponent.
             if s.temporary then
@@ -205,11 +219,14 @@ local function restore(data)
         r.clocks.w, r.clocks.b = data.w, data.b
     elseif data.phase == "ready" or data.phase == "shop" then
         r.phase = data.phase
+        r.mail=s.mail or {}
         if r.phase=="shop" then
             if s.offers then
                 r.offers,r.packs,r.pack=s.offers,s.packs,s.pack
                 r.perks=s.perks or {}
                 if type(r.perks)~="table" then return end
+                local used=r.perks.counters or 0
+                if used%1~=0 or used<0 or used>r:tokenLevel("counteroffer") then return end
                 r:repairJokers()
             else
                 r:visit()
