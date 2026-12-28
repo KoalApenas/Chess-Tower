@@ -52,12 +52,15 @@ local function evaluation(a)
     text(a.engine.score and value or "–",681,cp>=0 and 665 or 55,21,c.pale,"center",38)
 end
 
-local function pieceState(a,square,x,y,hovered)
+local function pieceState(a,square,x,y,hovered,quakeRisk)
     local m=a.run.effects.marks[square]
     if not m then return end
     local names={}
     local function tag(pt,en)
         if hovered then names[#names+1]=a:t(pt,en) end
+    end
+    if quakeRisk then
+        tag("Outro Terremoto aqui pode derrubar a peça","Another quake here could destroy this piece")
     end
     if m.ultimatum then
         marks(x+5,y+5,62,c.pink,18)
@@ -109,8 +112,17 @@ local function pieceState(a,square,x,y,hovered)
         UI.box(x+2,y+38,26,20,c.ink,3)
         text("$"..m.value,x+15,y+48,21,c.gold,"center",24)
     end
+    if quakeRisk then
+        -- Keep the HP bar, poison counters and corner status icons readable.
+        UI.box(x+52,y+46,18,21,c.ink,3)
+        text("!",x+61,y+56,23,"ff8568","center")
+    end
     if hovered and (#names>0 or m.value) then
         local v=Effects.value(a.run,square)
+        if quakeRisk then
+            return {square=square.."   /   "..a:t("Risco de dano","Damage risk"),
+                first=names[1],second=table.concat(names,"   ·   ",2)}
+        end
         return {square=square..(v>0 and "   /   $"..v or ""),
             first=table.concat(names,"   ·   ",1,math.min(#names,3)),
             second=#names>3 and table.concat(names,"   ·   ",4) or nil}
@@ -118,16 +130,16 @@ local function pieceState(a,square,x,y,hovered)
 end
 
 local colors={ally="42edc0",enemy="ff526d",watch="ffdc46",pin="df80ff"}
-local function candidate(a,id,square)
+local function candidate(a,id,square,index)
     local key=id=="G30" and a.aimChoice or id
     local cache=a.aimCache
-    if not cache or cache.id~=key then
-        cache={id=key}
+    if not cache or cache.id~=key or cache.index~=index then
+        cache={id=key,index=index}
         a.aimCache=cache
     end
     if cache[square]==nil then
         local first,choice=a:aimParams(id,square)
-        cache[square]=not not (Effects.canTarget(a.run,id,first,choice)
+        cache[square]=not not (Effects.canTarget(a.run,id,first,choice,index)
             and (not G.motion[key] or G.canArm(a.run,key,square,Effects.rules)))
     end
     return cache[square]
@@ -190,27 +202,32 @@ local function board(a,hint)
     local palette = themes[a.prefs.theme]
     local last = r.moves[#r.moves] or ""
     local check = r.board:inCheck(Effects.rules(r))
+    local quakeRisk=require("src.danger").scan(r)
     local mine=Effects.controller(r)==r.side
     local aim=a.aim and r.gambits[a.aim]
+    local aimIndex=a.aim
     local grab=a.cardUI and a.cardUI.grab
-    if grab and a:canGambit() and Cards[grab.id].kind=="gambit" then aim=grab.id end
+    if grab and a:canGambit() and Cards[grab.id].kind=="gambit" then
+        local slot=a.cardUI.slots[grab.key]
+        aim,aimIndex=grab.id,slot and slot.i or tonumber(grab.key:match("(%d+)$"))
+    end
     if not Effects.targets[aim] then aim=nil end
     local status
     evaluation(a)
     local over=Battle.square(r,UI.mouseX,UI.mouseY)
-    local area=Effects.targets[aim]=="area" and over and Effects.canTarget(r,aim,over)
+    local area=Effects.targets[aim]=="area" and over and Effects.canTarget(r,aim,over,nil,aimIndex)
     local centerAim,preview
     if aim=="compass" then
         if a.aimFirst and a.aim and r.gambits[a.aim]==aim then
             centerAim=a.aimFirst
-            candidate(a,aim,centerAim)
+            candidate(a,aim,centerAim,aimIndex)
             for _,item in ipairs(rotations) do
                 if a.aimCache[item.key]==nil then
                     a.aimCache[item.key]=Legends.rotation(r,centerAim,item.key,Effects.rules) or false
                 end
             end
             preview=rotationPreview(a)
-        elseif over and candidate(a,aim,over) then
+        elseif over and candidate(a,aim,over,aimIndex) then
             centerAim=over
         end
     end
@@ -247,12 +264,12 @@ local function board(a,hint)
                 UI.box(x+44,y+44,25,24,c.ink,4)
                 icon("time",x+56,y+56,1.5,c.gold)
             end
-            if aim and candidate(a,aim,square) and not preview then
+            if aim and candidate(a,aim,square,aimIndex) and not preview then
                 marks(x,y,cell,over==square and c.white or "30c594",14)
                 if over==square then UI.hot="target" end
             end
             if area and Effects.inArea(over,square) and (not piece
-                or Effects.areaHit(r,aim,over,square)) then
+                or Effects.areaHit(r,aim,over,square,aimIndex)) then
                 UI.rect(x,y,cell,cell,aim=="pandemic" and c.mint or c.pink,.55)
             end
             if centerAim and Effects.inArea(centerAim,square) then
@@ -275,7 +292,7 @@ local function board(a,hint)
             end
             if piece and not (drag and square==a.selected) and not (a.motion and a.motion.to==square) then
                 Art.piece(piece,x+36,y+36,cell)
-                status=pieceState(a,source,x,y,square==over and UI.active) or status
+                status=pieceState(a,source,x,y,square==over and UI.active,quakeRisk and quakeRisk[source]) or status
             end
             status=legendarySquare(a,square,x,y,square==over and UI.active) or status
             if aim=="council" and square==a.aimSecond then
@@ -541,7 +558,17 @@ local function result(a)
     local titles={won=a:t("Torre conquistada!","Tower conquered!"),lost=a:t("Fim da campanha","Run over"),
         win=a:t("Vitória","Victory"),loss=a:t("Derrota","Defeat"),draw=a:t("Empate","Draw")}
     local _,y=UI.dialog(titles[r.phase] or titles[d.outcome],560,384)
-    label("Ante "..d.ante.."   /   "..Stages.names[d.game].."   /   "..messages[d.reason],640,y+119,c.pale,"center",500,20)
+    local timeDraw=d.reason=="time" and d.outcome=="draw"
+    if timeDraw then
+        messages.time=r.clocks.w==0 and a:t("Tempo das brancas esgotado","White ran out of time")
+            or a:t("Tempo das pretas esgotado","Black ran out of time")
+    end
+    label("Ante "..d.ante.."   /   "..Stages.names[d.game].."   /   "..messages[d.reason],640,y+(timeDraw and 103 or 119),c.pale,"center",500,20)
+    if timeDraw then
+        local why=r.clocks.w==0 and a:t("As pretas não tinham material para dar mate.","Black lacked the material to checkmate.")
+            or a:t("As brancas não tinham material para dar mate.","White lacked the material to checkmate.")
+        label(why,640,y+132,c.mint,"center",500,17)
+    end
     if r.mode~="test" then
         UI.lives(610,y+173,r.lives)
         local p=d.pay

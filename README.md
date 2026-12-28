@@ -1,16 +1,24 @@
-# Chess Tower 0.2.5
+# Chess Tower 0.2.6
 
 Xadrez roguelike em Lua para Windows x64. Sobreviva a 12 partidas, monte um baralho e conquiste a torre com pelo menos uma vida.
 
-**[Baixar Chess Tower v0.2.5 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.5/Chess-Tower-v0.2.5-win64.zip)** · [Guia da loja](docs/cards.md#tokens-e-evoluções) · [Testes dos tokens](docs/tokens-v0.2.5.md)
+**[Baixar Chess Tower v0.2.6 para Windows x64](https://github.com/KoalApenas/Chess-Tower/releases/download/v0.2.6/Chess-Tower-v0.2.6-win64.zip)** · [Mudanças e testes](docs/balanceamento-v0.2.6.md) · [Guia da loja](docs/cards.md#tokens-e-evoluções)
 
-## Quatro novos tokens e oito evoluções
+## Resposta ao Terremoto e revenda de pacotes
+
+Uma exclamação indica as peças que podem cair com a repetição de um Terremoto. Passe o mouse para ver o risco. O bot agora procura rotas de fuga, e a cópia da Gráfica Clandestina precisa esperar três rodadas para atingir de novo a mesma peça. Terremoto e Martelada usados juntos no mesmo turno deixam pelo menos 1 de vida.
+
+Na loja, compare a revenda de cada escolha com o reembolso por pular. A revenda imediata das cartas do mesmo pacote tem como limite o preço pago pelo pacote. Após uma partida, volta a valer o preço individual.
+
+![Duas escolhas com um limite compartilhado](docs/pacote-v0.2.6.png)
+
+## Tokens e evoluções
 
 Recompre gambitos com **Correio Real**, encontre opções extras no **Fundo Falso**, espere uma carta reservada ficar mais barata com **Ampulheta da Vitrine** ou troque uma avulsa com **Contraproposta**. As oito famílias têm dois níveis, que você pode experimentar em **Modo teste → Montar baralho → Tokens**.
 
 ![Os oito tokens e suas evoluções](docs/tokens-v0.2.5.png)
 
-Veja também as galerias das [dez lendárias da v0.2.4](docs/cartas-v0.2.4.png) e das [69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.5 nos dois clientes e no servidor.
+Veja também as galerias das [dez lendárias da v0.2.4](docs/cartas-v0.2.4.png) e das [69 cartas da v0.2.3](docs/cartas-v0.2.3.png). Para jogar em rede, use a v0.2.6 nos dois clientes e no servidor.
 
 ## Jogar
 
@@ -74,14 +82,13 @@ No PowerShell, a partir da raiz do projeto, prepare os executáveis e rode as su
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Setup.ps1
-.\tools\love-11.5-win64\lovec.exe . --test chess run coverage card_art matches net engine
+.\lab\run.ps1 -Name regras -Suite calibration,chess,run,coverage,card_art,matches,net,engine,danger,impact,response_net,resale,tokens
 ```
 
-A verificação de interface usa um perfil temporário separado. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas e as galerias das cartas em `captures`.
+O [laboratório privado](https://github.com/KoalApenas/Chess-Tower/tree/v0.2.6/lab) roda sem som em uma área de trabalho separada. A verificação de interface usa um perfil temporário. Ela compara os textos com os glifos das fontes na resolução final e testa o alinhamento das casas, cliques, arraste, promoção, configurações, compra, venda, pacotes, queima, baralho, turno extra e dois clientes em loopback. No projeto, ela grava as telas e as galerias das cartas em `build/lab/tela/captures`.
 
 ```powershell
-New-Item -ItemType Directory -Force captures
-.\tools\love-11.5-win64\lovec.exe . --smoke
+.\lab\run.ps1 -Name tela -Visual
 ```
 
 Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
@@ -90,7 +97,7 @@ Para criar a pasta portátil e o ZIP em `dist`, execute o comando abaixo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Build.ps1
 ```
 
-Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.5` ao comando para gerar a pasta `dist\Chess Tower v0.2.5` em paralelo.
+Com uma versão anterior aberta, acrescente `-SideBySideVersion 0.2.6` ao comando para gerar a pasta `dist\Chess Tower v0.2.6` em paralelo.
 
 ## Nitidez da interface
 

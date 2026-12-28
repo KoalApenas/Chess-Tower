@@ -44,6 +44,8 @@ Contra uma peça congelada ou uma zona de ataque ampliada, o adaptador restringe
 
 O Stockfish 19 rejeita posições nas quais seria possível capturar o rei adversário, há peões nas fileiras extremas ou o material excede as promoções possíveis. Nesses casos a análise tenta primeiro as posições após cada lance legal. Se a FEN continuar incompatível, o árbitro examina as respostas legais do adversário e seleciona a ameaça mais forte por material e xeque. Uma captura pode restabelecer uma posição compatível com a UCI. Caso contrário, o árbitro estima a vantagem localmente, incluindo mate e afogamento.
 
+A partir da v0.2.6, o jogador automático avalia quais peças podem cair se o adversário repetir um Terremoto no mesmo centro. A previsão usa a região atingida, o turno do impacto, a vida e a proteção públicas. Considera a segurança de uma retirada legal e, quando há tempo, a possibilidade de abrir uma saída para a jogada seguinte. A análise exibida ao jogador continua em centipeões e a preferência por fuga não suplanta um mate forçado.
+
 A geração de variantes usa uma corrotina com pausas entre quadros. Durante a vez humana, buscas com vários ramos repetem rodadas com orçamentos crescentes. Uma troca de posição cancela a análise anterior e descarta respostas atrasadas.
 
 ## Lendárias
@@ -55,7 +57,7 @@ O Stockfish continua sendo o motor original. A avaliação das continuações es
 ## Verificação
 
 ```powershell
-.\tools\love-11.5-win64\lovec.exe . --test chess engine effects
+.\lab\run.ps1 -Name motor -Suite chess,engine,effects,danger,impact
 ```
 
 Os testes verificam as regras comuns, as cartas, a compatibilidade UCI dos candidatos e as sugestões. O teste de engine abre o Stockfish real e cobre níveis de força, mate, cancelamento, bloqueio, segunda jogada, posições incompatíveis e ausência do executável.

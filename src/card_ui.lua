@@ -315,6 +315,10 @@ local function description(a,b,card)
     if b.expiry=="turn" then
         return desc..a:t(" Expira no fim deste turno."," Expires at the end of this turn.")
     elseif b.expiry=="match" then
+        if card.id=="quake" then
+            return a:t("Cópia da Gráfica. Cause 2 de dano em 3 × 3, inclusive a aliados. Reis são imunes. Aguarde 3 rodadas para repetir Terremoto na mesma peça. Expira nesta partida.",
+                "Press copy. Deal 2 damage in a 3 × 3 area, including allies. Kings are immune. Wait 3 rounds to repeat Earthquake on a piece. Expires after this match.")
+        end
         return desc..a:t(" Expira no fim desta partida."," Expires at the end of this match.")
     end
     if b.group=="packs" then
@@ -346,7 +350,7 @@ local function description(a,b,card)
         return desc..a:t(" Reserve uma carta para mantê-la nos rerolls e nas próximas lojas.",
             " Reserve one card to keep it through rerolls and future visits.")
     elseif a.screen=="shop" and b.owned then
-        if b.group~="tokens" and r:sale(b.group,b.i)==0 then
+        if b.group~="tokens" and r:normalSale(b.group,b.i)==0 then
             desc=desc..a:t(" Carta grátis, sem revenda."," Free card, no resale value.")
         end
         if b.id=="C18" then
@@ -367,6 +371,84 @@ local function description(a,b,card)
     return desc
 end
 
+local damageCards={hammer=true,quake=true,virus=true,strongVirus=true,pandemic=true,
+    ultimatum=true,G09=true,G18=true,G26=true,G27=true,C09=true,C25=true}
+
+-- The shop previews the next starting position. During play, count the
+-- pieces still on the board instead, including promotions and conversions.
+local function details(a,b,card)
+    local r=a.cardUI.run
+    local lines={}
+    local function add(s,tint)
+        lines[#lines+1]={s,tint or c.mint}
+    end
+    if damageCards[b.id] then
+        add(a:t("Cada peça começa com 3 de vida.","Pieces start with 3 HP."),c.amber)
+        add(a:t("Ao chegar a 0, ela cai.","At 0 HP, the piece falls."),c.amber)
+    elseif b.id=="goldR" then
+        if a.screen=="battle" then
+            local rook=r.side=="w" and "r" or "R"
+            local n=0
+            for sq in pairs(r.effects.marks) do
+                if r.board:piece(sq)==rook then n=n+1 end
+            end
+            add(a:t("Torres rivais em jogo","Enemy rooks in play").."   "..n)
+        elseif r:has("evilRook") then
+            add(a:t("0 alvos no início da partida.","0 targets at the start of the match."),c.pink)
+            add(a:t("EvilRookMan remove as duas torres.","EvilRookMan removes both rooks."),c.pink)
+        else
+            add(a:t("2 torres rivais no início da partida.","2 enemy rooks at the start of the match."))
+            add(a:t("Com EvilRookMan, restam 0.","With EvilRookMan, 0 remain."),c.amber)
+        end
+    elseif b.id=="evilRook" and a.screen~="battle" then
+        add(a:t("Torres de ouro   ·   0 alvos iniciais","Golden rooks   ·   0 starting targets"),c.pink)
+        add(a:t("A remoção não conta como captura.","Removing a rook is not a capture."),c.amber)
+    elseif b.id=="doubleGold" then
+        local n=0
+        for _,id in ipairs(r.gambits) do if id=="midas" then n=n+1 end end
+        add(a:t("Toque de Midas na mão","Midas touch in hand").."   "..n,n>0 and c.mint or c.amber)
+        if a.screen=="battle" then
+            local gold=0
+            for sq,m in pairs(r.effects.marks) do
+                local p=r.board:piece(sq)
+                if m.gold and p and (p==p:upper())==(r.side=="w") then gold=gold+1 end
+            end
+            add(a:t("Suas peças douradas","Your golden pieces").."   "..gold,c.gold)
+        else
+            add(a:t("Capturar um cavalo de $3 rende $6.","Taking a $3 knight earns $6."),c.gold)
+        end
+    end
+    if a.screen~="shop" then return lines end
+    if b.group=="token" and card.base=="royalMail" then
+        for i=1,card.level do
+            local price=r:mailPrice(i,true)
+            if price then
+                add(name(a,r.mail[i]).."   ·   $"..price)
+            end
+        end
+        if #lines==0 then
+            add(a:t("Nenhuma recompra nesta visita.","No buybacks this visit."),c.amber)
+        elseif card.level==2 and not r.mail[2] then
+            add(a:t("Sem segunda opção nesta visita.","No second option this visit."),c.amber)
+        end
+    elseif b.group=="choice" or b.owned and card.kind~="token" then
+        local now,normal,shared
+        if b.group=="choice" then
+            now,normal=r:packSale(b.i)
+        else
+            now,normal=r:sale(b.group,b.i),r:normalSale(b.group,b.i)
+            shared=r:sharedBudget(b.group,b.i)
+        end
+        if shared then
+            add(a:t("Limite do pacote nesta loja","Shared pack limit this visit").."   $"..shared,c.amber)
+        end
+        if now<normal then
+            add(a:t("Revenda agora","Resell now").."   $"..now.."   /   "..a:t("Após a partida","After a match").."   $"..normal,c.gold)
+        end
+    end
+    return lines
+end
+
 -- Anchor to the card slot, so the panel stays steady while the illustration
 -- tilts. Mirror the whole tip near the right edge, never over the selected card.
 local function tooltip(a,b)
@@ -380,11 +462,17 @@ local function tooltip(a,b)
         else line=joined end
     end
     lines[#lines+1]=line
-    local h=math.max(157,103+#lines*23)
-    local gap=b.group=="offers" and a.cardUI.selection==b.key and 116 or b.w/2+18
+    local extra=details(a,b,card)
+    local body=math.max(157,103+#lines*23)
+    local h=body+(#extra>0 and 17+#extra*23 or 0)
+    local gap=math.max(b.w/2+18,(b.captionWidth or 0)/2+10)
+    if b.group=="offers" and a.cardUI.selection==b.key then gap=116 end
     local right=b.x+gap+w<=1266
     local x=right and b.x+gap or b.x-gap-w
-    local y=math.min(704-h,math.max(10,b.y-b.h/2-23))
+    local bottom=704
+    if b.group=="token" or b.group=="packs" or b.group=="mail" then bottom=565 end
+    if a.screen=="battle" and x<660 then bottom=648 end -- Keep the active clock visible.
+    local y=math.min(bottom-h,math.max(10,b.y-b.h/2-23))
     local mid=x+w/2
     local rank,tint=rarity(a,b.id)
     if card.kind=="token" then
@@ -403,9 +491,15 @@ local function tooltip(a,b)
     label(kind(a,b.id).."  /  "..rank,mid,y+53,tint,"center",w-26,16)
     UI.rect(x+19,y+72,w-38,2,"40395b")
     UI.rect(mid-7,y+71,14,4,tint)
-    local cy=y+73+(h-73)/2-1
+    local cy=y+73+(body-73)/2-1
     for i,v in ipairs(lines) do
         label(v,mid,cy+(i-(#lines+1)/2)*23,c.pale,"center",w-34,18)
+    end
+    if #extra>0 then
+        UI.rect(x+19,y+body-2,w-38,2,"40395b")
+        for i,row in ipairs(extra) do
+            label(row[1],mid,y+body-4+i*23,row[2],"center",w-34,17)
+        end
     end
 end
 
@@ -451,7 +545,7 @@ local function inventoryTools(a,group,y)
         x=x-7
     end
     if r.perks.mirror then
-        local allowed=selected and r:sale(group,selected)>0
+        local allowed=selected and r:normalSale(group,selected)>0
         tool(s,"mirror_"..group,a:t("Espelho","Mirror"),x-105,y-18,105,allowed and function()
             commit(a,r:mirror(group,selected))
         end or nil)
@@ -508,6 +602,10 @@ function CardUI.battle(a)
     inventory(a)
 end
 
+local function pace(r)
+    return Stages.names[r.game].."  "..(Stages.seconds[r.game]/60).." min"
+end
+
 local function header(a)
     local r=a.cardUI.run
     local slots=math.max(4,#r.tokens)
@@ -516,7 +614,8 @@ local function header(a)
     UI.panel(704,22,530,79)
     if a.screen=="shop" then
         text(r.mode=="test" and a:t("Treino","Practice") or "Ante "..r.ante.." / 4",728,47,32,c.white,nil,space)
-        label(Stages.names[r.game].."   /   "..(Stages.seconds[r.game]/60).." min",729,77,c.pale,nil,space)
+        local nextGame=space<170 and pace(r) or a:t("Próxima","Next").."  ·  "..pace(r)
+        label(nextGame,729,77,c.pale,nil,space)
     else
         text(a:t("Sua seleção","Your loadout"),728,61,36,c.white,nil,space)
     end
@@ -600,6 +699,7 @@ local function displayItem(a,id,group,i,x,y,spacing)
     end
     local price=a.run:offerPrice(group,i)
     local hot=face(a,id,group,i,x,y,w)
+    a.cardUI.slots[group..i].captionWidth=limit
     if spacing then a.cardUI.slots[group..i].actionWidth=limit end
     if a.cardUI.selection==group..i then return end
     caption(name(a,id),x,y+(spacing and 80 or 89),hot and c.gold or c.white,limit,spacing and 23 or 27,group=="packs")
@@ -619,8 +719,15 @@ local function pack(a)
     text(name(a,p.reward or p.id),116,64,40,c.white,nil,421)
     UI.gold(566,64,s.run.cash)
     UI.rect(62,102,594,2,"474269")
-    label(a:t("Escolhas restantes","Picks left").."   "..p.remaining,64,141,c.gold,nil,nil,19)
-    label(a:t("Espaços livres","Free slots").."   "..free,654,141,free>0 and c.mint or c.pink,"right",nil,19)
+    label(a:t("Escolhas restantes","Picks left").."   "..p.remaining,64,132,c.gold,nil,nil,19)
+    label(a:t("Espaços livres","Free slots").."   "..free,654,132,free>0 and c.mint or c.pink,"right",nil,19)
+    local budget=s.run:packBudget()
+    if budget and not p.reward then
+        local limit=Cards[p.id].picks>1 and a:t("Limite de revenda das duas cartas nesta loja","Combined resale limit this visit")
+            or a:t("Limite de revenda nesta loja","Resale limit this visit")
+        if budget<p.paid then limit=a:t("Limite de revenda restante nesta loja","Resale limit left for this pack") end
+        label(limit.."   ·   $"..budget,359,168,c.pale,"center",580,18)
+    end
     local n=#p.choices
     local spacing=n==2 and 228 or math.min(153,612/n)
     local w=n==2 and 146 or math.min(118,spacing-18)
@@ -629,19 +736,23 @@ local function pack(a)
         local y=292
         if id then
             local hot=face(a,id,"choice",i,x,y,w)
-            s.slots["choice"..i].actionWidth=math.min(128,spacing-8)
+            local slot=s.slots["choice"..i]
+            slot.actionWidth=math.min(128,spacing-8)
+            slot.captionWidth=math.min(208,spacing-7)
             if s.selection~="choice"..i then
-                caption(name(a,id),x,424,hot and c.gold or c.white,math.min(208,spacing-7),n>4 and 23 or 27)
+                caption(name(a,id),x,424,hot and c.gold or c.white,slot.captionWidth,n>4 and 23 or 27)
             end
             local rank,color=rarity(a,id)
-            label(rank,x,469,color,"center",spacing-8)
+            label(rank,x,460,color,"center",spacing-8)
+            local sale=s.run:packSale(i)
+            label(a:t("Revenda","Resale").." $"..sale,x,489,sale>0 and c.gold or c.muted,"center",spacing-8,17)
         else
             UI.box(x-w/2,y-w*2/3,w,w*4/3,c.panel,7)
             icon("tick",x,y,3,c.mint)
             label(a:t("Escolhida","Taken"),x,424,c.muted,"center",spacing-8)
         end
     end
-    UI.rect(62,507,594,2,"474269")
+    UI.rect(62,516,594,2,"474269")
     local note
     if free==0 then
         note=family=="gambits" and a:t("Venda um gambito à direita para liberar espaço.","Sell a gambit on the right to free a slot.")
@@ -654,8 +765,7 @@ local function pack(a)
         note=a:t("Selecione uma carta ou arraste para o inventário.","Select a card or drag it to your inventory.")
     end
     label(note,359,551,free==0 and c.pink or c.pale,"center",570,19)
-    local refund=s.run:refund()
-    local skip=a:t("Pular","Skip")..(refund and refund>0 and "   +$"..refund or "")
+    local skip=a:t("Pular","Skip").."   +$"..(s.run:refund() or 0)
     button("skip",skip,p.light and 393 or 228,590,262,54,function() commit(a,s.run:skip()) end,nil,"next")
     if p.light then
         local b=s.slots[s.selection]
@@ -721,7 +831,7 @@ function CardUI.shop(a)
     UI.rect(62,565,594,2,"474269")
     local cost=r:price()
     button("reroll","Reroll   $"..cost,64,586,210,52,r.cash>=cost and function() commit(a,r:reroll()) end or nil,nil,"continue")
-    local proceed=test and a:t("Jogar","Play") or a:t("Próximo jogo","Next game")
+    local proceed=a:t("Jogar","Play").."   ·   "..pace(r)
     button("next",proceed,290,586,364,52,function() a:resumeGame() end,"gold","play")
     local leave=test and a:t("Voltar ao treino","Back to practice") or a:t("Salvar e voltar ao menu","Save and return to menu")
     local counter=r:counterLeft()
@@ -851,6 +961,10 @@ local function dropHint(a,b)
         elseif b.group~="tokens" then
             local price=s.run:sale(b.group,b.i)
             note=price==0 and a:t("Solte para descartar","Drop to discard") or a:t("Solte para vender","Drop to sell").."   $"..price
+            local normal=s.run:normalSale(b.group,b.i)
+            if price<normal then
+                note=note..a:t("   /   Após a partida $","   /   After a match $")..normal
+            end
         end
     elseif a.screen=="build" then
         local limit=buildLimit(s.run,b.id)

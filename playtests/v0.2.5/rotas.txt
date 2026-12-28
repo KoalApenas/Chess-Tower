@@ -1,0 +1,89 @@
+CLOCK 74.00s / 0.747s = 99.01x
+RESULT | 1 | 1 | win | mate | 37 | cash | 75 | earned | 10 | seed | 90730 | token | space2
+SPACE+REROLL | 1 | 3 | offers | 3 | next | 4
+UPGRADE | space | 10 | balance | 62
+CLOCK 202.00s / 2.027s = 99.67x
+RESULT | 1 | 2 | win | mate | 101 | cash | 73 | earned | 11 | seed | 90831 | token | reroll2
+SPACE+REROLL | 2 | 4 | offers | 3 | next | 4
+UPGRADE | reroll | 10 | balance | 60
+CLOCK 194.00s / 1.946s = 99.69x
+RESULT | 1 | 3 | win | mate | 97 | cash | 69 | earned | 9 | seed | 90930 | token | -
+SPACE+REROLL | 3 | 4 | offers | 1 | next | 2
+CLOCK 162.00s / 1.628s = 99.51x
+RESULT | 2 | 1 | win | mate | 81 | cash | 75 | earned | 10 | seed | 91730 | token | falseBottom2
+PACK+LUCK | 1 | gambits2 | 4 | 5 | picks | 1 | legendary/10000 | 200 | 800 | wormhole,G23,hammer,G32,G01
+UPGRADE | falseBottom | 10 | balance | 59
+CLOCK 158.00s / 1.586s = 99.63x
+RESULT | 2 | 2 | win | mate | 79 | cash | 70 | earned | 11 | seed | 91841 | token | luck2
+PACK+LUCK | 2 | gambits1 | 2 | 4 | picks | 1 | legendary/10000 | 200 | 800 | mistress,midas,G26,G28
+UPGRADE | luck | 10 | balance | 56
+CLOCK 154.00s / 1.546s = 99.58x
+RESULT | 2 | 3 | win | mate | 77 | cash | 65 | earned | 9 | seed | 91935 | token | -
+PACK+LUCK | 3 | gambits3 | 4 | 6 | picks | 2 | legendary/10000 | 300 | 1200 | G26,G35,G28,council,G34,G24
+CLOCK 194.00s / 1.947s = 99.64x
+RESULT | 3 | 1 | win | mate | 97 | cash | 75 | earned | 10 | seed | 92730 | token | royalMail2
+MAIL+DISCOUNT | 1 | 1 | time2 | price | 1 | normal token price | 5
+UPGRADE | royalMail | 5 | balance | 69
+CLOCK 170.00s / 1.708s = 99.55x
+RESULT | 3 | 2 | win | mate | 85 | cash | 80 | earned | 11 | seed | 92833 | token | discount2
+MAIL+DISCOUNT | 2 | 1 | time2 | price | 1 | normal token price | 5
+MAIL+DISCOUNT | 2 | 2 | freeze | price | 1 | normal token price | 5
+UPGRADE | discount | 5 | balance | 73
+CLOCK 258.00s / 2.588s = 99.68x
+RESULT | 3 | 3 | win | mate | 129 | cash | 82 | earned | 9 | seed | 92930 | token | -
+MAIL+DISCOUNT | 3 | 1 | freeze | price | 1 | normal token price | 3
+MAIL+DISCOUNT | 3 | 2 | time2 | price | 1 | normal token price | 3
+CLOCK 150.00s / 1.507s = 99.56x
+RESULT | 4 | 1 | win | mate | 75 | cash | 75 | earned | 10 | seed | 93730 | token | counteroffer2
+COUNTER | 1 | 1 | cheat | G30 | rarity | 2
+HOURGLASS | 1 | C30 | 7 | paid offer | 6
+UPGRADE | counteroffer | 10 | balance | 60
+CLOCK 182.00s / 1.827s = 99.64x
+RESULT | 4 | 2 | win | mate | 91 | cash | 71 | earned | 11 | seed | 93843 | token | hourglass2
+COUNTER | 2 | 1 | C16 | C17 | rarity | 1
+COUNTER | 2 | 2 | C17 | C10 | rarity | 1
+HOURGLASS | 2 | C30 | 7 | paid offer | 5
+UPGRADE | hourglass | 10 | balance | 56
+CLOCK 174.00s / 1.747s = 99.57x
+RESULT | 4 | 3 | win | mate | 87 | cash | 65 | earned | 9 | seed | 93930 | token | -
+COUNTER | 3 | 1 | G02 | G14 | rarity | 1
+COUNTER | 3 | 2 | G14 | G04 | rarity | 1
+HOURGLASS | 3 | C30 | 7 | paid offer | 3
+DONE | 12 | wins | 12 | draws | 0 | losses | 0 | plies | 1036 | shop returns | 12 | upgrades | 8 | restores | 61 | gambits | 6
+
+[Validação técnica posterior à amostra]
+CLOCK 150.00s / 1.500s = 100.01x
+CLOCK 98.00s / 0.989s = 99.08x
+RESULT | 1 | 1 | win | mate | 49 | cash | 75 | earned | 10 | seed | 90730 | token | space2
+UPGRADE | space | 10 | balance | 62
+CLOCK 238.00s / 2.380s = 99.99x
+RESULT | 1 | 2 | loss | time | 118 | cash | 70 | earned | 8 | seed | 90831 | token | reroll2
+UPGRADE | reroll | 10 | balance | 57
+CLOCK 138.00s / 1.388s = 99.40x
+RESULT | 1 | 3 | win | mate | 69 | cash | 66 | earned | 9 | seed | 90930 | token | -
+CLOCK 62.00s / 0.628s = 98.71x
+RESULT | 2 | 1 | win | mate | 31 | cash | 75 | earned | 10 | seed | 91730 | token | falseBottom2
+UPGRADE | falseBottom | 10 | balance | 59
+CLOCK 130.00s / 1.309s = 99.34x
+RESULT | 2 | 2 | win | mate | 65 | cash | 70 | earned | 11 | seed | 91841 | token | luck2
+UPGRADE | luck | 10 | balance | 56
+CLOCK 162.00s / 1.627s = 99.56x
+RESULT | 2 | 3 | win | mate | 81 | cash | 65 | earned | 9 | seed | 91935 | token | -
+CLOCK 94.00s / 0.948s = 99.12x
+RESULT | 3 | 1 | win | mate | 47 | cash | 75 | earned | 10 | seed | 92730 | token | royalMail2
+UPGRADE | royalMail | 5 | balance | 69
+CLOCK 234.00s / 2.348s = 99.66x
+RESULT | 3 | 2 | win | mate | 117 | cash | 80 | earned | 11 | seed | 92833 | token | discount2
+UPGRADE | discount | 5 | balance | 73
+CLOCK 198.00s / 1.988s = 99.61x
+RESULT | 3 | 3 | win | mate | 99 | cash | 82 | earned | 9 | seed | 92930 | token | -
+CLOCK 78.00s / 0.788s = 98.96x
+RESULT | 4 | 1 | win | mate | 39 | cash | 75 | earned | 10 | seed | 93730 | token | counteroffer2
+UPGRADE | counteroffer | 10 | balance | 60
+CLOCK 102.00s / 1.028s = 99.26x
+RESULT | 4 | 2 | win | mate | 51 | cash | 71 | earned | 11 | seed | 93843 | token | hourglass2
+UPGRADE | hourglass | 10 | balance | 56
+CLOCK 166.00s / 1.668s = 99.53x
+RESULT | 4 | 3 | win | mate | 83 | cash | 65 | earned | 9 | seed | 93930 | token | -
+DONE | 12 | wins | 11 | draws | 0 | losses | 1 | plies | 849 | shop returns | 12 | upgrades | 8 | restores | 61 | gambits | 6
+LAB OK

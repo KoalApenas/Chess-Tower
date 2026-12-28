@@ -185,7 +185,7 @@ end
 function Shop:visit(player)
     player=player or {}
     self.perks={front=player.C04,slow=player.C11,mirror=player.C20,collector=player.C28}
-    self.rerolls,self.pack=0,nil
+    self.rerolls,self.pack,self.resale=0,nil,nil
     local hold=self.reserved
     if hold then hold.discount=(hold.discount or 0)+self:tokenLevel("hourglass") end
     restock(self)
@@ -258,6 +258,11 @@ function Shop:remove(group,i)
     if not cardAt(self,group,i) and not (group=="tokens" and self.tokens[i]) then return false,"invalid" end
     if self[group][i]=="C27" then self.pocket=0 end
     if self[group][i]=="C18" then self.stamps=0 end
+    local origins=self.resale and self.resale[group]
+    if origins then
+        -- Sparse by design. Singles and old cards do not belong to a pack.
+        for n=i,#self[group] do origins[n]=origins[n+1] end
+    end
     self:removeCost(group,i)
     table.remove(self[group],i)
     return true
@@ -269,23 +274,60 @@ function Shop:swap(group,i,j)
     local list,paid=self[group],self.paid[group]
     list[i],list[j]=list[j],list[i]
     paid[i],paid[j]=paid[j],paid[i]
+    if self.resale then
+        local origins=self.resale[group]
+        origins[i],origins[j]=origins[j],origins[i]
+    end
     return true
 end
 
-function Shop:sale(group,i)
+local function saleValue(paid)
+    return paid==0 and 0 or math.max(1,math.floor(paid/2))
+end
+
+function Shop:normalSale(group,i)
     local id=cardAt(self,group,i)
     if not id then return nil end
-    local paid=self.paid[group][i] or Cards[id].price
-    return paid==0 and 0 or math.max(1,math.floor(paid/2))
+    return saleValue(self.paid[group][i] or Cards[id].price)
+end
+
+function Shop:sale(group,i)
+    local normal=self:normalSale(group,i)
+    local cap=normal and self.resale and self.resale[group][i]
+    return cap and math.min(normal,self.resale.left[cap]) or normal
+end
+
+function Shop:sharedBudget(group,i)
+    local origins=self.resale and self.resale[group]
+    local cap=origins and origins[i]
+    if not cap then return nil end
+    if self.pack and self.pack.cap==cap then return self.resale.left[cap] end
+    for slot,other in pairs(origins) do
+        if slot~=i and other==cap then return self.resale.left[cap] end
+    end
 end
 
 function Shop:sell(group,i)
     if self.phase~="shop" then return false,"invalid" end
     local price=self:sale(group,i)
     if not price then return false,"invalid" end
+    local cap=self.resale and self.resale[group][i]
+    if cap then self.resale.left[cap]=self.resale.left[cap]-price end
     self:remove(group,i)
     self.cash=self.cash+price
     return true
+end
+
+-- The last two plays are recorded even before unlocking Royal Mail.
+-- A token bought as the first purchase can complete the stamp book.
+function Shop:mailPrice(i,preview)
+    local id=self.mail[i]
+    if not id then return nil end
+    local price=self:cost(id)
+    if preview and not self.perks.bought and self.stamps==2 and self:has("C18") then
+        price=math.max(1,price-2)
+    end
+    return price
 end
 
 local function offer(r,group,i)
@@ -298,6 +340,7 @@ end
 function Shop:offerPrice(group,i)
     local id=offer(self,group,i)
     if not id then return end
+    if group=="mail" then return self:mailPrice(i) end
     local hold=self.reserved
     local credit=group=="offers" and hold and hold.slot==i and hold.discount or 0
     return math.max(1,self:cost(id)-credit)
@@ -354,13 +397,42 @@ function Shop:canTake(i)
     return canAdd(self,self.pack.choices[i])
 end
 
+function Shop:packBudget()
+    local p=self.pack
+    if not p then return nil end
+    if p.reward then return 0 end
+    return p.cap and self.resale.left[p.cap] or p.paid
+end
+
+local function choiceCost(r,id)
+    return (r.pack.reward or r.pack.paid==0) and 0 or r:cost(id)
+end
+
+function Shop:packSale(i)
+    local id=self.pack and self.pack.choices[i]
+    if not id then return nil end
+    local normal=saleValue(choiceCost(self,id))
+    return math.min(normal,self:packBudget() or normal),normal
+end
+
 function Shop:take(i)
     local ok,err=self:canTake(i)
     if not ok then return false,err end
     local p=self.pack
     local id=p.choices[i]
     p.choices[i],p.remaining=false,p.remaining-1
-    self:add(id,p.reward and 0 or nil)
+    self:add(id,choiceCost(self,id))
+    -- Each purchase gets one shared balance. The picker keeps its index
+    -- even if the first card is sold before the second one is chosen.
+    if not p.reward and p.paid and p.paid>0 then
+        self.resale=self.resale or {left={},gambits={},jokers={}}
+        if not p.cap then
+            p.cap=#self.resale.left+1
+            self.resale.left[p.cap]=p.paid
+        end
+        local group=Cards[id].group
+        self.resale[group][#self[group]]=p.cap
+    end
     if p.remaining==0 then self.pack=nil end
     return true
 end
@@ -395,7 +467,7 @@ end
 
 function Shop:mirror(group,i)
     local id=cardAt(self,group,i)
-    if self.phase~="shop" or self.pack or not self.perks.mirror or not id or self:sale(group,i)==0 then
+    if self.phase~="shop" or self.pack or not self.perks.mirror or not id or self:normalSale(group,i)==0 then
         return false,"invalid"
     end
     local choices=specific(self,group,Cards[id].rarity,{id},1)

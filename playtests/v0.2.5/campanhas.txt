@@ -1,0 +1,116 @@
+[novo]
+CLOCK 38.00s / 0.380s = 100.04x
+FIM	1	win	mate	saldo	9	ganhos	5	vidas	3
+CLOCK 3.00s / 0.031s = 97.59x
+FIM	2	win	mate	saldo	6	ganhos	5	vidas	3
+ERROR	tests/novato.lua:31: attempt to concatenate a nil value
+[mestre]
+GAME interest #01 elo=100 win mate plies=107 clocks=438/441 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME interest #02 elo=300 win mate plies=15 clocks=276/279 start=9 gain=0 payout=7 interest=2 end=16 lives=3
+GAME interest #03 elo=500 win mate plies=47 clocks=48/51 start=16 gain=0 payout=10 interest=4 end=26 lives=3
+GAME interest #04 elo=500 win mate plies=35 clocks=546/549 start=22 gain=0 payout=9 interest=5 end=31 lives=3
+GAME interest #05 elo=750 win mate plies=57 clocks=213/216 start=21 gain=0 payout=10 interest=5 end=31 lives=3
+GAME interest #06 elo=1000 win mate plies=49 clocks=44/48 start=21 gain=0 payout=11 interest=5 end=32 lives=3
+GAME interest #07 elo=1000 win mate plies=21 clocks=596/570 start=16 gain=3 payout=8 interest=4 end=27 lives=3
+GAME interest #08 elo=1400 win mate plies=11 clocks=311/285 start=21 gain=3 payout=10 interest=5 end=34 lives=3
+GAME interest #09 elo=1800 win mate plies=61 clocks=56/30 start=24 gain=8 payout=11 interest=5 end=43 lives=3
+GAME interest #10 elo=1800 win mate plies=57 clocks=512/516 start=20 gain=11 payout=9 interest=5 end=40 lives=3
+GAME interest #11 elo=2200 win mate plies=55 clocks=255/219 start=14 gain=0 payout=8 interest=3 end=22 lives=3
+GAME interest #12 elo=2800 win mate plies=75 clocks=74/9 start=7 gain=6 payout=9 interest=3 end=22 lives=3
+END interest won wins=12 draws=0 losses=0 interest=47 cash=22
+GAME tempo #01 elo=100 win mate plies=45 clocks=531/534 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #02 elo=300 win mate plies=21 clocks=267/270 start=1 gain=0 payout=5 interest=0 end=6 lives=3
+GAME tempo #03 elo=500 win mate plies=51 clocks=42/45 start=2 gain=2 payout=7 interest=1 end=11 lives=3
+GAME tempo #04 elo=500 win mate plies=49 clocks=525/528 start=1 gain=2 payout=4 interest=0 end=7 lives=3
+GAME tempo #05 elo=750 win mate plies=41 clocks=237/240 start=3 gain=8 payout=7 interest=2 end=18 lives=3
+GAME tempo #06 elo=1000 win mate plies=53 clocks=39/42 start=6 gain=15 payout=11 interest=5 end=32 lives=3
+GAME tempo #07 elo=1000 win mate plies=47 clocks=527/531 start=7 gain=6 payout=7 interest=3 end=20 lives=3
+GAME tempo #08 elo=1400 win mate plies=59 clocks=209/213 start=10 gain=31 payout=10 interest=5 end=51 lives=3
+GAME tempo #09 elo=1800 win time plies=79 clocks=116/0 start=26 gain=20 payout=10 interest=5 end=56 lives=3
+GAME tempo #10 elo=1800 win mate plies=95 clocks=454/459 start=22 gain=25 payout=9 interest=5 end=56 lives=3
+GAME tempo #11 elo=2200 win mate plies=41 clocks=237/240 start=31 gain=14 payout=10 interest=5 end=55 lives=3
+GAME tempo #12 elo=2800 win mate plies=61 clocks=266/30 start=27 gain=12 payout=11 interest=5 end=50 lives=3
+END tempo won wins=12 draws=0 losses=0 interest=37 cash=50
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=4 material=39:39->39:22 fen=r3kbnr/p3pppp/8/2p5/4P3/5Q2/PPPP1PPP/RNB1KBNR w KQkq - 0 3
+GAME press #01 elo=1800 win mate plies=19 clocks=568/573 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+ REBUY quake $5
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=4 material=39:39->39:22 fen=r3kbnr/p3pppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3
+GAME press #02 elo=2200 win mate plies=47 clocks=226/231 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+END press shop wins=2 draws=0 losses=0 interest=2 cash=10
+CLOCK 3918.00s / 75.480s = 51.91x
+LAB OK
+[rapido]
+GAME interest #01 elo=100 win mate plies=23 clocks=564/567 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME interest #02 elo=300 win mate plies=57 clocks=213/216 start=9 gain=0 payout=7 interest=2 end=16 lives=3
+GAME interest #03 elo=500 win mate plies=61 clocks=27/30 start=6 gain=0 payout=7 interest=1 end=13 lives=3
+GAME interest #04 elo=500 win mate plies=53 clocks=519/522 start=13 gain=0 payout=7 interest=3 end=20 lives=3
+GAME interest #05 elo=750 win mate plies=55 clocks=216/219 start=18 gain=0 payout=9 interest=4 end=27 lives=3
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+GAME interest #06 elo=1000 win mate plies=53 clocks=38/42 start=23 gain=0 payout=11 interest=5 end=34 lives=3
+GAME interest #07 elo=1000 win mate plies=85 clocks=471/474 start=21 gain=0 payout=9 interest=5 end=30 lives=3
+GAME interest #08 elo=1400 win mate plies=67 clocks=228/201 start=28 gain=2 payout=10 interest=5 end=40 lives=3
+GAME interest #09 elo=1800 win mate plies=73 clocks=39/12 start=30 gain=14 payout=11 interest=5 end=55 lives=3
+GAME interest #10 elo=1800 win mate plies=49 clocks=525/528 start=34 gain=10 payout=9 interest=5 end=53 lives=3
+GAME interest #11 elo=2200 win mate plies=101 clocks=147/150 start=32 gain=16 payout=10 interest=5 end=58 lives=3
+GAME interest #12 elo=2800 win mate plies=61 clocks=27/30 start=28 gain=6 payout=11 interest=5 end=45 lives=3
+END interest won wins=12 draws=0 losses=0 interest=46 cash=45
+GAME tempo #01 elo=100 win mate plies=37 clocks=543/546 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+GAME tempo #02 elo=300 win mate plies=39 clocks=240/243 start=1 gain=0 payout=5 interest=0 end=6 lives=3
+GAME tempo #03 elo=500 win mate plies=21 clocks=87/90 start=0 gain=0 payout=6 interest=0 end=6 lives=3
+GAME tempo #04 elo=500 win mate plies=65 clocks=501/504 start=0 gain=0 payout=4 interest=0 end=4 lives=3
+GAME tempo #05 elo=750 win mate plies=27 clocks=258/261 start=0 gain=0 payout=5 interest=0 end=5 lives=3
+GAME tempo #06 elo=1000 win mate plies=57 clocks=33/36 start=1 gain=10 payout=8 interest=2 end=19 lives=3
+GAME tempo #07 elo=1000 win mate plies=53 clocks=519/522 start=7 gain=11 payout=8 interest=4 end=26 lives=3
+GAME tempo #08 elo=1400 win mate plies=53 clocks=219/222 start=11 gain=18 payout=10 interest=5 end=39 lives=3
+GAME tempo #09 elo=1800 loss time plies=78 clocks=0/3 start=12 gain=21 payout=8 interest=5 end=41 lives=2
+GAME tempo #10 elo=1800 win mate plies=63 clocks=504/507 start=17 gain=29 payout=9 interest=5 end=55 lives=2
+GAME tempo #11 elo=2200 win mate plies=67 clocks=198/201 start=35 gain=24 payout=10 interest=5 end=69 lives=2
+GAME tempo #12 elo=2800 win time plies=79 clocks=269/0 start=36 gain=18 payout=10 interest=5 end=64 lives=2
+END tempo won wins=11 draws=0 losses=1 interest=32 cash=64
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=4 material=39:39->39:22 fen=r3kbnr/p4ppp/4p3/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3
+GAME press #01 elo=1800 win mate plies=61 clocks=505/510 start=4 gain=0 payout=5 interest=1 end=9 lives=3
+ REBUY quake $5
+ USE quake c7 paid ply=0 material=39:39->39:39 fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ USE quake c7 free ply=4 material=39:39->39:21 fen=r3kb1r/p3pppp/8/3nP3/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3
+GAME press #02 elo=2200 win mate plies=19 clocks=268/273 start=4 gain=0 payout=6 interest=1 end=10 lives=3
+END press shop wins=2 draws=0 losses=0 interest=2 cash=10
+CLOCK 4383.00s / 122.139s = 35.89x
+LAB OK
+[colecao]
+END	73500	pacotes	1	100	draw	stalemate	57	3	4	0	3	1	7	513	544
+END	73500	pacotes	2	300	draw	material	180	3	3	0	3	0	6	30	120
+END	73500	pacotes	3	500	draw	time	78	3	2	0	4	0	6	0	42
+END	73500	pacotes	4	500	loss	mate	36	2	2	0	1	0	3	546	564
+END	73500	pacotes	5	750	loss	time	198	1	3	0	2	0	5	0	102
+END	73500	pacotes	6	1000	loss	mate	36	0	1	0	3	0	4	66	84
+FINAL	73500	pacotes	0	3	3	lost	4
+END	73500	poupar	1	100	draw	material	104	3	4	0	3	1	7	444	496
+END	73500	poupar	2	300	draw	stalemate	187	3	7	0	4	1	11	18	114
+END	73500	poupar	3	500	loss	time	78	2	1	0	3	0	4	0	42
+END	73500	poupar	4	500	draw	material	184	2	4	0	3	1	7	324	416
+END	73500	poupar	5	750	loss	time	198	1	7	0	3	1	10	0	102
+END	73500	poupar	6	1000	loss	time	78	0	0	0	3	0	3	0	42
+FINAL	73500	poupar	0	3	3	lost	3
+END	73600	pacotes	1	100	draw	material	196	3	4	0	3	1	7	306	404
+END	73600	pacotes	2	300	win	mate	129	3	1	10	7	2	18	105	172
+END	73600	pacotes	3	500	draw	time	106	3	4	10	7	3	21	0	14
+END	73600	pacotes	4	500	loss	mate	100	2	1	5	2	1	8	490	500
+END	73600	pacotes	5	750	draw	fifty	226	2	2	5	4	1	11	1	74
+END	73600	pacotes	6	1000	draw	time	106	2	1	0	4	0	5	0	14
+END	73600	pacotes	7	1000	loss	mate	56	1	1	0	1	0	2	556	544
+END	73600	pacotes	8	1400	loss	mate	48	0	2	0	2	0	4	228	252
+FINAL	73600	pacotes	1	4	3	lost	4
+END	73600	poupar	1	100	draw	material	218	3	4	0	3	1	7	273	382
+END	73600	poupar	2	300	draw	material	190	3	7	0	4	1	11	15	110
+END	73600	poupar	3	500	draw	time	78	3	1	0	4	0	5	0	42
+END	73600	poupar	4	500	draw	stalemate	49	3	5	0	3	1	8	525	552
+END	73600	poupar	5	750	draw	material	186	3	8	0	5	2	13	21	114
+END	73600	poupar	6	1000	loss	time	78	2	1	0	3	0	4	0	42
+END	73600	poupar	7	1000	loss	mate	54	1	4	0	2	1	6	519	546
+END	73600	poupar	8	1400	loss	mate	140	0	1	0	2	0	3	90	160
+FINAL	73600	poupar	0	5	3	lost	3
+CLOCK 8464.00s / 84.647s = 99.99x
+LAB OK

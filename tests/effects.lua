@@ -180,7 +180,7 @@ local function damage()
     assert(r.effects.marks.d7.hp==2)
     assert(not Effects.use(r,1,"d4"))
     use(r,"quake","e8")
-    assert(not r.board:piece("d7") and not r.effects.marks.d7)
+    assert(r.board:piece("d7")=="p" and r.effects.marks.d7.hp==1)
     for _,sq in ipairs({"d8","e7","f8","f7"}) do assert(r.effects.marks[sq].hp==1) end
     assert(r.effects.marks.e8.hp==3 and r.effects.marks.g8.hp==3)
 

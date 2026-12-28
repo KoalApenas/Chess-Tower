@@ -9,7 +9,7 @@ Cada servidor mantém 12 filas, uma por combinação de ante e jogo. Dois jogado
 3. Todos usam a mesma porta TCP, por padrão `32145`. Para testar no mesmo computador, conecte duas instâncias a `127.0.0.1`. Use perfis separados para evitar que uma instância sobrescreva a campanha da outra.
 4. Entre na fila com o mesmo ante e jogo do adversário. O relógio começa quando os dois se conectam à partida.
 
-Use a versão **0.2.5** nos dois clientes e no servidor. O protocolo 6 amplia o catálogo, admite a sexta carta temporária e transmite as escolhas do Livro, as duas casas do portal e os alvos de Conselho, Ultimato e Rosa. O servidor valida a ação completa e usa a mesma semente de sorteio dos clientes. Servidores da v0.2.3 usam o protocolo 5 e não são compatíveis. O relógio continua contando durante a consulta ao Livro e a simulação local de Casa de Fuga.
+Use a versão **0.2.6** nos dois clientes e no servidor. O protocolo 7 aplica a proteção entre Terremoto e Martelada e a espera das cópias da Gráfica. Os protocolos anteriores são incompatíveis. Atualize também o servidor dedicado. O árbitro valida cada ação completa e usa a mesma semente de sorteio dos clientes. O relógio continua contando durante a consulta ao Livro e a simulação local de Casa de Fuga.
 
 O programa aceita IPv4 e `localhost`. O servidor recebe nomes de até 24 caracteres, ante, jogo, cartas, imunidades e ações. Cada cliente recebe o baralho do rival para reproduzir a partida. Esta versão usa TCP em texto aberto, sem contas, autenticação ou reconexão. A campanha fica no cliente. O servidor valida o formato do inventário, mas não consegue confirmar o histórico das compras locais. Use uma rede de confiança. Não há servidor público incluído.
 

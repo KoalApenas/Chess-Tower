@@ -169,6 +169,7 @@ return function(a)
         click("save")
         click("new")
         click("test")
+        require("tests.shop_ui")(a,{frame=frame,click=click,hover=hover,resize=resize,capture=capture})
         require("tests.token_ui")(a,{frame=frame,click=click,hover=hover,resize=resize,capture=capture})
         require("tests.card_flow")(a,{frame=frame,click=click,move=move,hover=hover,drag=drag,
             resize=resize,capture=capture,waitUntil=waitUntil})

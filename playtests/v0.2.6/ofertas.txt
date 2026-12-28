@@ -1,0 +1,40 @@
+HISTORY	mestre/interest	income	31	interest	47
+HISTORY	mestre/tempo	income	135	interest	37
+HISTORY	rapido/interest	income	48	interest	46
+HISTORY	rapido/tempo	income	131	interest	32
+SIM	seeds	250	histories	4	initial	4	shops	11
+BASKET_SIM	mestre/interest	interest	interest	52	spent	76.496	packs	16.712	cash	70.504
+BASKET_SIM	mestre/interest	tempo	interest	20.088	spent	77.024	packs	17.136	cash	38.064
+BASKET_SIM	mestre/tempo	interest	interest	52	spent	80.096	packs	17.448	cash	169.904
+BASKET_SIM	mestre/tempo	tempo	interest	39.664	spent	91.864	packs	20.084	cash	145.8
+BASKET_SIM	rapido/interest	interest	interest	52	spent	76.176	packs	16.66	cash	87.824
+BASKET_SIM	rapido/interest	tempo	interest	20.8	spent	72.608	packs	16.228	cash	60.192
+BASKET_SIM	rapido/tempo	interest	interest	52	spent	76.496	packs	16.712	cash	166.504
+BASKET_SIM	rapido/tempo	tempo	interest	33.748	spent	82.88	packs	18.276	cash	141.868
+UPGRADE_SIM	interest	1	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	2	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	3	eligibleDraw	108	shown	4	affordable	4	bought	4
+UPGRADE_SIM	interest	4	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	5	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	6	eligibleDraw	708	shown	84	affordable	84	bought	84
+UPGRADE_SIM	interest	7	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	8	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	9	eligibleDraw	824	shown	128	affordable	128	bought	128
+UPGRADE_SIM	interest	10	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	interest	11	eligibleDraw	0	shown	0	affordable	0	bought	0
+MAIL_SIM	interest	surcharge	0	offers	1767	buys	1619	streakMax	8	thirdOrLater	856	extraPaid	0	freeze=357,hammer=179,infinity=12,midas=237,pandemic=24,poison=209,promote=4,quake=96,time2=151,time4=39,time=134,virus=177
+MAIL_SIM	interest	surcharge	1	offers	1767	buys	1619	streakMax	8	thirdOrLater	856	extraPaid	856	freeze=357,hammer=179,infinity=12,midas=237,pandemic=24,poison=209,promote=4,quake=96,time2=151,time4=39,time=134,virus=177
+UPGRADE_SIM	tempo	1	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	tempo	2	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	tempo	3	eligibleDraw	476	shown	60	affordable	0	bought	0
+UPGRADE_SIM	tempo	4	eligibleDraw	0	shown	60	affordable	20	bought	20
+UPGRADE_SIM	tempo	5	eligibleDraw	0	shown	40	affordable	13	bought	13
+UPGRADE_SIM	tempo	6	eligibleDraw	775	shown	103	affordable	85	bought	85
+UPGRADE_SIM	tempo	7	eligibleDraw	0	shown	18	affordable	7	bought	7
+UPGRADE_SIM	tempo	8	eligibleDraw	0	shown	11	affordable	8	bought	8
+UPGRADE_SIM	tempo	9	eligibleDraw	836	shown	139	affordable	139	bought	139
+UPGRADE_SIM	tempo	10	eligibleDraw	0	shown	0	affordable	0	bought	0
+UPGRADE_SIM	tempo	11	eligibleDraw	0	shown	0	affordable	0	bought	0
+MAIL_SIM	tempo	surcharge	0	offers	1974	buys	1747	streakMax	10	thirdOrLater	891	extraPaid	0	freeze=506,hammer=179,infinity=17,midas=151,pandemic=31,poison=218,promote=23,quake=40,time2=112,time4=55,time=184,virus=231
+MAIL_SIM	tempo	surcharge	1	offers	1969	buys	1740	streakMax	10	thirdOrLater	881	extraPaid	881	freeze=506,hammer=179,infinity=17,midas=152,pandemic=31,poison=218,promote=23,quake=40,time2=112,time4=55,time=185,virus=222
+LAB OK

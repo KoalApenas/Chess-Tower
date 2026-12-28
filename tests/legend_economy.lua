@@ -155,6 +155,8 @@ local function combos()
     play(r,"e2e4 g8f6")
     assert(not E.use(r,1,"g7") and r.effects.marks.f6.hp==1)
     play(r,"a2a3 a7a6")
+    assert(not E.use(r,1,"g7") and r.effects.marks.f6.hp==1)
+    play(r,"b2b3 b7b6")
     assert(E.use(r,1,"g7") and not r.board:piece("f6"))
     for _,i in ipairs({1,2}) do
         r=match("grimoire quake")

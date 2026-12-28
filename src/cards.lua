@@ -29,8 +29,8 @@ gambit("flip",1,"Cara ou coroa","Coin flip",
     "Receba uma sugestão. 50% de chance de ser o melhor lance e 50% de ser um erro.",
     "Get a hint. There is a 50% chance of the best move and a 50% chance of a mistake.")
 gambit("hammer",1,"Martelada","Hammer blow",
-    "Cause 1 rachadura em uma peça. Com 3, ela cai.",
-    "Crack a piece once. Three cracks destroy it.")
+    "Cause 1 de dano, exceto em reis. Junto com Terremoto no mesmo turno, deixa pelo menos 1 de vida.",
+    "Deal 1 damage, except to kings. Combining this with Earthquake in one turn leaves at least 1 HP.")
 gambit("antidote",1,"Antídoto","Antidote",
     "Remova o veneno de uma peça sua.", "Cure one of your poisoned pieces.")
 gambit("pawnLeap",2,"Gambito do peão","Pawn gambit",
@@ -65,13 +65,13 @@ gambit("yin",3,"Yin","Yin",
     "Neste turno, um peão seu só se move em L. Ganhe $3 por captura com ele.",
     "This turn, one pawn moves only as a knight. Earn $3 per capture with it.")
 gambit("mistress",3,"Amante secreta","Secret lover",
-    "Neste turno, mova um peão seu como uma dama.",
-    "Move one of your pawns like a queen this turn.")
+    "Neste lance, um peão seu pode se mover ou capturar como dama.",
+    "For this move, one of your pawns can move or capture like a queen.")
 gambit("time4",3,"Tempo extra aprimorado++","Extra time++",
     "Some 4 minutos ao seu relógio.", "Add 4 minutes to your clock.")
 gambit("quake",3,"Terremoto","Earthquake",
-    "Cause 2 rachaduras em 3 × 3. Aguarde 2 rodadas para atingir a mesma peça com Terremoto ou Pandemia.",
-    "Deal 2 cracks in a 3 × 3 area. Wait 2 rounds to hit the same piece with Earthquake or Pandemic.")
+    "Cause 2 de dano em 3 × 3, inclusive a aliados. Reis são imunes. Repetir com Terremoto ou Pandemia exige 2 rodadas, ou 3 com a cópia da Gráfica.",
+    "Deal 2 damage in a 3 × 3 area, including allies. Kings are immune. Wait 2 rounds to hit again with Earthquake or Pandemic, or 3 with a Press copy.")
 gambit("virus",3,"Vírus","Virus",
     "Infecte uma peça. Ela perde 1 de vida por turno. Reis são imunes.",
     "Infect a piece. It loses 1 HP per turn. Kings are immune.")
@@ -107,7 +107,8 @@ joker("goldP",1,"Peões de ouro","Golden pawns",
 joker("goldPromo",1,"Promoção dourada","Golden promotion",
     "Ganhe $5 ao promover um peão.", "Earn $5 when you promote a pawn.")
 joker("doubleGold",1,"Ouro em dobro","Double gold",
-    "Suas peças douradas rendem o dobro.", "Your golden pieces pay twice as much.")
+    "Uma peça dourada pelo Toque de Midas rende o dobro do valor de cada peça que captura.",
+    "A piece turned gold by Midas touch earns twice the value of each piece it captures.")
 joker("monitor",2,"Monitoramento em tempo real","Live analysis",
     "Veja a barra de avaliação do Stockfish durante a partida.",
     "See Stockfish's evaluation bar during play.")

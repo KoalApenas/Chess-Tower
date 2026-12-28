@@ -337,8 +337,14 @@ function Game:useGambit(i,square,promo)
         end
         square,promo=self:aimParams(id,square)
     end
-    if not Effects.canTarget(r,id,square,promo) then
-        self:message(self:t("Escolha um alvo válido.","Select a valid target."))
+    if not Effects.canTarget(r,id,square,promo,i) then
+        if id=="hammer" and Effects.hammerBlocked(r,square) then
+            self:message(self:t("Após Terremoto, espere sua próxima vez.","After Earthquake, wait until your next turn."))
+        elseif id=="quake" and Effects.printedQuake(r,i) and Effects.canTarget(r,id,square,promo) then
+            self:message(self:t("A cópia exige 3 rodadas para repetir o dano.","The copy needs 3 rounds to repeat damage."))
+        else
+            self:message(self:t("Escolha um alvo válido.","Select a valid target."))
+        end
         return false
     end
     if multi[id] and (not promo or id=="council" and #promo==2) then

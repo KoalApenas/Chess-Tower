@@ -179,6 +179,7 @@ function Effects.rules(r)
         elseif turn==e.turn+1 then enable(rules,"nextCurfew",file) end
     end
     P.rules(r,rules)
+    require("src.danger").prepare(r,rules)
     if e.hint=="bad" then rules.needBadHint=true end
     return rules
 end
@@ -235,21 +236,37 @@ end
 -- Cooldown follows the piece, not the board square. Both area cards share
 -- it for the same caster, so changing the order or using a copy cannot
 -- clear a whole flank before the opponent gets a move.
-function Effects.quakeEligible(r,sq)
+function Effects.quakeEligible(r,sq,side,turn,printed)
     local mark=r.effects.marks[sq]
     if not mark or r.board:piece(sq):upper()=="K" then return false end
-    local previous=mark.area and mark.area[r.board.turn]
-    return not previous or r.effects.turn-previous>=4
+    side=side or r.board.turn
+    local previous=mark.area and mark.area[side]
+    local repeatQuake=printed and mark.quakeCenter and mark.quakeCenter[side]
+    return not previous or (turn or r.effects.turn)-previous>=(repeatQuake and 6 or 4)
 end
 
-function Effects.areaHit(r,id,center,square)
-    if not Effects.inArea(center,square) or not Effects.quakeEligible(r,square) then return false end
+function Effects.printedQuake(r,index)
+    local p=r.effects.players[r.board.turn]
+    return p.gambits[index]=="quake" and p.expiry and p.expiry[index]=="match"
+end
+
+function Effects.hammerBlocked(r,sq)
+    local m=r.effects.marks[sq]
+    local side=r.board.turn
+    return m and m.hp==1 and not m.shield and m.quakeCenter and m.quakeCenter[side]
+        and m.area[side]==r.effects.turn
+end
+
+function Effects.areaHit(r,id,center,square,index)
+    if not Effects.inArea(center,square) then return false end
+    local printed=id=="quake" and index and Effects.printedQuake(r,index)
+    if not Effects.quakeEligible(r,square,nil,nil,printed) then return false end
     if id=="quake" then return true end
     local m=r.effects.marks[square]
     return owner(r.board:piece(square))~=r.board.turn and not m.virus and not m.vaccine
 end
 
-function Effects.canTarget(r,id,sq,choice)
+function Effects.canTarget(r,id,sq,choice,index)
     local target=targets[id]
     if not target then return true end
     if not sq or not sq:match("^[a-h][1-8]$") then return false end
@@ -263,7 +280,7 @@ function Effects.canTarget(r,id,sq,choice)
     if id:sub(1,1)=="G" then return G.target(r,id,sq,choice,Effects.rules) end
     if target=="area" then
         for square in pairs(r.effects.marks) do
-            if Effects.areaHit(r,id,sq,square) then return true end
+            if Effects.areaHit(r,id,sq,square,index) then return true end
         end
         return false
     end
@@ -273,6 +290,7 @@ function Effects.canTarget(r,id,sq,choice)
     if target=="enemy" then return not own and not m.frozen end
     if target=="mortal" then
         if p:upper()=="K" then return false end
+        if id=="hammer" then return not Effects.hammerBlocked(r,sq) end
         if id=="virus" then return not m.vaccine and not m.virus end
         if id=="poison" then return not m.immunity and not m.poison end
         return true
@@ -288,7 +306,7 @@ function Effects.canTarget(r,id,sq,choice)
     return false
 end
 
-local function use(r,id,sq,promo,coin)
+local function use(r,id,sq,promo,coin,index)
     local e,b=r.effects,r.board
     local side=b.turn
     local me=e.players[side]
@@ -320,14 +338,24 @@ local function use(r,id,sq,promo,coin)
     elseif id=="midas" then m.gold=true
     elseif id=="devalue" then m.value=1
     elseif id=="value" then m.value=9
-    elseif id=="hammer" then damage(r,sq,1,"crack")
+    elseif id=="hammer" then
+        m.hammerTurn=e.turn
+        damage(r,sq,1,"crack")
     elseif id=="quake" or id=="pandemic" then
         for _,s in ipairs(squares) do
-            if Effects.areaHit(r,id,sq,s) then
+            if Effects.areaHit(r,id,sq,s,index) then
                 local m=e.marks[s]
                 m.area=m.area or {}
                 m.area[side]=e.turn
-                if id=="quake" then damage(r,s,2,"crack") else infect(r,s,side) end
+                -- Public traces travel with the piece. No card inventory is exposed.
+                m.quakeCenter=m.quakeCenter or {}
+                m.quakeCenter[side]=id=="quake" and sq or nil
+                if id=="quake" then
+                    -- Reversing the card order must not bypass the response turn.
+                    local hp=m.hp+(m.shield and 1 or 0)
+                    local amount=m.hammerTurn==e.turn and math.min(2,hp-1) or 2
+                    if amount>0 then damage(r,s,amount,"crack") end
+                else infect(r,s,side) end
             end
         end
     elseif id=="poison" then m.poison=4
@@ -360,7 +388,7 @@ function Effects.use(r,i,sq,promo,coin)
     if b.again or e.controller then return false end
     local hand=e.players[b.turn].gambits
     local id=hand[i]
-    if not id or not Effects.canTarget(r,id,sq,promo) then return false end
+    if not id or not Effects.canTarget(r,id,sq,promo,i) then return false end
     local p=e.players[b.turn]
     local free,temporary=p.free and p.free[i],p.expiry and p.expiry[i]
     if id=="grimoire" then
@@ -368,7 +396,7 @@ function Effects.use(r,i,sq,promo,coin)
     elseif id=="G19" or id=="G20" then
         if not G.exchange(r,i,promo) then return false end
     else
-        if not use(r,id,sq,promo,coin) then return false end
+        if not use(r,id,sq,promo,coin,i) then return false end
         G.remove(r,b.turn,i)
     end
     if not temporary and G.motion[id] and id<="G07" then

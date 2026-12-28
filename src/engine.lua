@@ -67,7 +67,7 @@ function Engine:position(board, rating, rules)
                 coroutine.yield()
                 start = love.timer.getTime()
             end
-        end)
+        end,not rating)
         self.planning = nil
         if #branches == 0 then
             if self.initialized then self.status = "ready" end
@@ -118,6 +118,15 @@ local function limitRoot(self,job)
     if allowed==moves then return end
     local chosen,branches={},{}
     for _,move in ipairs(allowed) do chosen[move]=true end
+    -- Even a weak bot considers one concrete escape from a visible impact.
+    -- It can still miss other lines or prefer a tactical move.
+    local best,escape=0
+    for _,branch in ipairs(job.branches) do
+        if branch.rescue and branch.rescue>best then
+            best,escape=branch.rescue,branch.first
+        end
+    end
+    if escape then chosen[escape]=true end
     for _,branch in ipairs(job.branches) do
         if not branch.first then
             local subset={}
@@ -150,7 +159,13 @@ local function record(job, move, score)
         job.paired = score
     else
         if branch.guard then score = math.min(score,job.paired) end
-        if not job.best or score > job.best then job.best, job.move = score, move end
+        -- Keep the reported evaluation in Stockfish centipawns. The public
+        -- danger influences only bot selection, never mate scores or hints.
+        local rank=score
+        if branch.rescue and math.abs(score)<90000 and branch.terminal~=0 then
+            rank=rank+branch.rescue
+        end
+        if not job.rank or rank>job.rank then job.rank,job.best,job.move=rank,score,move end
         if not job.scores[move] or score > job.scores[move] then job.scores[move] = score end
     end
     job.index = job.index + 1
@@ -183,7 +198,7 @@ function Engine:_search()
             return
         end
         -- Com várias continuações, repita a rodada com mais tempo por posição.
-        job.index, job.round, job.best = 1, job.round + 1, nil
+        job.index, job.round, job.best, job.rank = 1, job.round + 1, nil, nil
         job.scores = {}
         return
     end

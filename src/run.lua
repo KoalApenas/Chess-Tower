@@ -27,7 +27,7 @@ function Run:begin(side)
     if self.pack or (self.phase~="ready" and self.phase~="shop") then return false end
     self.side = side or self.side
     self.phase, self.board, self.moves, self.san = "match", Chess.new(), {}, {}
-    self.effects,self.mail=nil,{}
+    self.effects,self.mail,self.resale=nil,{},nil
     local seconds = Stages.seconds[self.game]
     self.clocks = {w = seconds, b = seconds}
     return true
@@ -106,7 +106,7 @@ function Run:snapshot()
     for _,key in ipairs(inventory) do state[key]=self[key] end
     if self.phase=="shop" then
         state.offers,state.packs,state.pack=self.offers,self.packs,self.pack
-        state.perks=self.perks
+        state.perks,state.resale=self.perks,self.resale
     elseif self.phase=="match" and self.mode=="offline" then
         data.w, data.b = self.clocks.w, self.clocks.b
         data.moves = table.concat(self.moves, " ")
@@ -132,6 +132,27 @@ local function validList(list,group,limit)
         seen[id]=true
     end
     return true
+end
+
+-- A zero balance still identifies a paid card. Keep it until the shop
+-- closes, including when the first pick was sold before saving.
+local function validResale(r)
+    local sales,p=r.resale,r.pack
+    if not sales then return not (p and p.cap) end
+    if type(sales.left)~="table" then return false end
+    for i=1,#sales.left do
+        local left=sales.left[i]
+        if type(left)~="number" or left%1~=0 or left<0 or left>Cards.jokers3.price then return false end
+    end
+    local function validCap(cap)
+        return type(cap)=="number" and cap%1==0 and cap>=1 and cap<=#sales.left
+    end
+    for _,group in ipairs({"gambits","jokers"}) do
+        for slot,cap in pairs(sales[group]) do
+            if not r[group][slot] or not validCap(cap) or r.paid[group][slot]<=0 then return false end
+        end
+    end
+    return not p or not p.cap or (not p.reward and validCap(p.cap) and sales.left[p.cap]<=p.paid)
 end
 
 local function restore(data)
@@ -223,6 +244,8 @@ local function restore(data)
         if r.phase=="shop" then
             if s.offers then
                 r.offers,r.packs,r.pack=s.offers,s.packs,s.pack
+                r.resale=s.resale
+                if not validResale(r) then return end
                 r.perks=s.perks or {}
                 if type(r.perks)~="table" then return end
                 local used=r.perks.counters or 0

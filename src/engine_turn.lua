@@ -2,6 +2,7 @@
 -- O motor só recebe lances já aprovados pelo árbitro Lua.
 local Chess = require("src.chess")
 local Mov = require("src.movements")
+local Danger = require("src.danger")
 local value = {P=100, N=320, B=330, R=500, Q=900, K=0}
 local function material(b, side)
     local score = 0
@@ -91,8 +92,9 @@ local function threat(b, rules, legal, allowed, checkpoint)
     return worst,nextTurn
 end
 
-local function plan(board, rules, checkpoint)
+local function plan(board, rules, checkpoint, analysis)
     rules = rules or {}
+    local risk=not analysis and rules.quakeRisk or nil
     local branches = {}
     local enemy = board.turn=="w" and "b" or "w"
     local function add(b, moves, first, terminal)
@@ -123,7 +125,7 @@ local function plan(board, rules, checkpoint)
         end
     end
 
-    local function reply(b, first, afterRules)
+    local function reply(b, first, afterRules, remaining)
         local response=afterRules and Chess.persistent(afterRules) or opponent
         local doomed=(afterRules or rules).ultimatum
         if doomed then
@@ -150,8 +152,10 @@ local function plan(board, rules, checkpoint)
         response.G28=rules.nextCurfew
         local legal=b:legal(response)
         if #legal==0 then return add(b,{},first,b:inCheck(response) and 100000 or 0) end
+        local rescue=remaining and Danger.score(board,b,remaining,response,legal,value)
         local normal, _, allowed = split(b,response,legal)
         local ordinary=add(b,normal,first)
+        if ordinary then ordinary.rescue=rescue end
         -- An incompatible FEN has no ordinary branch. Examine all replies
         -- locally; a capture can bring the material back into UCI's range.
         local danger,following
@@ -165,16 +169,17 @@ local function plan(board, rules, checkpoint)
                 terminal=material(danger,board.turn) - (danger:inCheck(following) and 40 or 0)
             end
             local guard=add(danger,standard,first,terminal)
+            guard.rescue=rescue
             -- Both branches describe responses to the same action. The
             -- opponent, not the active player, chooses the worse outcome.
             if ordinary then ordinary.paired,guard.guard=true,true end
         elseif not ordinary then
-            add(b,{},first,material(b,board.turn))
+            add(b,{},first,material(b,board.turn)).rescue=rescue
         end
     end
 
     -- A normal queen or king move may still give a non-orthodox check.
-    local constrain = defend or restricted or opponent.queenKnight and opponent.queenKnight[board.turn]
+    local constrain = risk or defend or restricted or opponent.queenKnight and opponent.queenKnight[board.turn]
         or opponent.emperor and opponent.emperor[board.turn] or Mov.attackCards(opponent,board.turn)
         or opponent.battery and opponent.battery[board.turn] or opponent.phalanx and opponent.phalanx[board.turn]
     local legal=board:legal(rules)
@@ -183,7 +188,7 @@ local function plan(board, rules, checkpoint)
     if board.again then
         local passed=board:clone()
         assert(passed:pass())
-        reply(passed,"pass")
+        reply(passed,"pass",nil,risk)
     end
     for _,move in ipairs(legal) do
         local needsChild=constrain or not allowed[move]
@@ -192,20 +197,26 @@ local function plan(board, rules, checkpoint)
             local ok,reason,info=after:play(move,rules)
             assert(ok,reason)
             local nextRules=Chess.shiftRules(rules,move,info,board.turn)
+            local remaining=Danger.shift(risk,move,info)
             if after.again then
                 local second=after:legal(nextRules)
-                local regular, special=split(after,nextRules,second)
-                add(after,regular,move)
+                local special=second
+                if not risk then
+                    local regular
+                    regular,special=split(after,nextRules,second)
+                    add(after,regular,move)
+                end
                 for _,step in ipairs(special) do
                     local final=after:clone()
                     local accepted,why,stepInfo=final:play(step,nextRules)
                     assert(accepted,why)
-                    reply(final,move,Chess.shiftRules(nextRules,step,stepInfo,board.turn))
+                    reply(final,move,Chess.shiftRules(nextRules,step,stepInfo,board.turn),
+                        Danger.shift(remaining,step,stepInfo))
                     if checkpoint then checkpoint() end
                 end
                 assert(after:pass())
             end
-            if needsChild then reply(after,move,nextRules) end
+            if needsChild then reply(after,move,nextRules,remaining) end
             if checkpoint then checkpoint() end
         end
     end
